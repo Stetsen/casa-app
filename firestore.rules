@@ -4,9 +4,20 @@ service cloud.firestore {
 
     // ---- helpers ----
     function signedIn() { return request.auth != null; }
-    function house(hid) { return get(/databases/$(database)/documents/households/$(hid)).data; }
+    function houseDoc(hid) { return /databases/$(database)/documents/households/$(hid); }
+    function house(hid) { return get(houseDoc(hid)).data; }
     function member(hid) { return signedIn() && request.auth.uid in house(hid).members; }
     function text(v, max) { return v is string && v.size() <= max; }
+
+    function validNames(n) {
+      return n is map && n.keys().hasOnly(['L', 'S'])
+        && (!('L' in n) || text(n.L, 30))
+        && (!('S' in n) || text(n.S, 30));
+    }
+    function validQuick(d) {
+      return (!('quick' in d) || (d.quick is list && d.quick.size() <= 20))
+        && (!('equick' in d) || (d.equick is list && d.equick.size() <= 20));
+    }
 
     function validItem(d) {
       return d.keys().hasOnly(['title', 'due', 'w', 'part', 'owner', 'done', 'doneAt', 'createdAt'])
@@ -27,6 +38,34 @@ service cloud.firestore {
         && (!('skip' in d) || (d.skip is list && d.skip.size() <= 400));
     }
 
+    // A member changes names, household name or quick buttons. Never the member list.
+    function editingHouse() {
+      let d = request.resource.data;
+      return signedIn() && request.auth.uid in resource.data.members
+        && d.diff(resource.data).affectedKeys().hasOnly(['name', 'names', 'quick', 'equick'])
+        && text(d.get('name', ''), 40)
+        && validNames(d.get('names', {}))
+        && validQuick(d);
+    }
+
+    // Someone joins with a valid invite: only adds themselves, in the invite's slot, max 2 people.
+    function joiningHouse(hid) {
+      let d = request.resource.data;
+      let inv = getAfter(/databases/$(database)/documents/invites/$(d.joinCode)).data;
+      let added = d.members.diff(resource.data.members);
+      return signedIn() && !(request.auth.uid in resource.data.members)
+        && d.diff(resource.data).affectedKeys().hasOnly(['members', 'names', 'joinCode', 'joinedAt'])
+        && inv.household == hid
+        && inv.usedBy == request.auth.uid
+        && inv.expiresAt > request.time
+        && added.addedKeys().hasOnly([request.auth.uid])
+        && added.changedKeys().size() == 0 && added.removedKeys().size() == 0
+        && d.members[request.auth.uid] == inv.slot
+        && d.members.size() <= 2
+        && d.get('names', {}).diff(resource.data.get('names', {})).affectedKeys().hasOnly([inv.slot])
+        && validNames(d.get('names', {}));
+    }
+
     // ---- each person: which household they belong to (no email, no name) ----
     match /users/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
@@ -40,10 +79,14 @@ service cloud.firestore {
     match /households/{hid} {
       allow read: if signedIn() && request.auth.uid in resource.data.members;
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['name', 'members', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['name', 'names', 'members', 'createdAt', 'quick', 'equick'])
         && request.resource.data.members.keys().hasOnly([request.auth.uid])
-        && text(request.resource.data.name, 40);
-      allow update, delete: if false;   // joining a household comes with invites (step 2)
+        && request.resource.data.members[request.auth.uid] == 'L'
+        && text(request.resource.data.name, 40)
+        && validNames(request.resource.data.get('names', {}))
+        && validQuick(request.resource.data);
+      allow update: if editingHouse() || joiningHouse(hid);
+      allow delete: if false;
 
       match /items/{id} {
         allow read, delete: if member(hid);
@@ -59,6 +102,29 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['uid', 'who', 'updatedAt'])
           && request.resource.data.uid == request.auth.uid;
       }
+    }
+
+    // ---- invites: single use, 7 days, unguessable code ----
+    match /invites/{code} {
+      allow get: if signedIn();          // only with the exact code from the link
+      allow list: if false;              // nobody can browse invites
+      allow create: if signedIn() && code.size() >= 20
+        && request.resource.data.keys().hasOnly(['household', 'slot', 'fromName', 'householdName', 'createdAt', 'expiresAt', 'usedBy', 'usedAt'])
+        && request.auth.uid in house(request.resource.data.household).members
+        && request.resource.data.slot in ['L', 'S']
+        && !(request.resource.data.slot in house(request.resource.data.household).members.values())
+        && request.resource.data.usedBy == null
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt < request.time + duration.value(8, 'd')
+        && text(request.resource.data.fromName, 30)
+        && text(request.resource.data.householdName, 40);
+      allow update: if signedIn()
+        && resource.data.usedBy == null
+        && resource.data.expiresAt > request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usedBy', 'usedAt'])
+        && request.resource.data.usedBy == request.auth.uid
+        && getAfter(houseDoc(resource.data.household)).data.members[request.auth.uid] == resource.data.slot;
+      allow delete: if false;
     }
 
     // Everything else (including the old shared lists) is closed by default.

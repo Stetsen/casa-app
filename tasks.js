@@ -11,7 +11,7 @@ function taskMeta(it,t){
     if(it.due&&it.due>ds(addDays(new Date(),1)))m.push(it.w==='week'?'Até '+fmtD(it.due):fmtD(it.due));
     if(PL[it.part])m.push(PL[it.part]);
   }
-  if(it.owner)m.push(`<span class="tag"><i class="dot ${it.owner}"></i>${NAMES[it.owner]}</span>`);
+  if(it.owner)m.push(`<span class="tag"><i class="dot ${it.owner}"></i>${esc(NAMES[it.owner]||'Sem nome')}</span>`);
   return m.join(' · ');
 }
 function row(it,t){
@@ -63,7 +63,7 @@ function toggleDone(id){
 let tDay='today',tDate='',tPart='';
 $('tDay').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;if(b.closest('[data-n]').dataset.n==='wd')tDate=nextDow(+b.dataset.v);else{tDay=b.dataset.v;tDate=''}drawAdd()};
 $('tPart').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;tPart=b.dataset.v;drawAdd()};
-$('tQuick').innerHTML=TQ.map(q=>`<button type="button" data-q="${esc(q)}" aria-pressed="false">${esc(q)}</button>`).join('');
+function renderQuick(){$('tQuick').innerHTML=TQ.map(q=>`<button type="button" data-q="${esc(q)}" aria-pressed="false">${esc(q)}</button>`).join('');syncQuick()}
 function syncQuick(){const v=$('tIn').value.trim();for(const b of $('tQuick').children)b.setAttribute('aria-pressed',b.dataset.q===v)}
 $('tQuick').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;$('tIn').value=$('tIn').value.trim()===b.dataset.q?'':b.dataset.q;syncQuick()};
 $('tIn').oninput=syncQuick;
