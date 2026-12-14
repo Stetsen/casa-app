@@ -11,10 +11,10 @@ function drawSheet(){
   if(isT){
     c+=`<div class="f"><span class="lb">Quando</span>${seg('when',WHEN,s.when)}${s.when==='date'?wdSeg('wd',s.date)+(s.date&&s.date>ds(addDays(new Date(),7))?`<p class="hint">Agora: ${fmtD(s.date)}</p>`:''):''}${s.when===''?'<p class="hint">Data atual mantém-se. Escolhe uma opção para a mudar.</p>':''}</div>`;
     c+=`<div class="f"><span class="lb">A que altura</span>${seg('part',PARTS,s.part)}</div>`;
-    c+=`<div class="f"><span class="lb">Quem faz</span>${seg('who',[['','Qualquer um'],['L','Luis'],['S','Sofia']],s.who)}</div>`;
+    c+=`<div class="f"><span class="lb">Quem faz</span>${seg('who',taskWhoOpts(),s.who)}</div>`;
   }else{
     const m=monday(s.wo);
-    c+=`<div class="f"><span class="lb">Quem</span>${seg('who',[['A','Os dois'],['L','Luis'],['S','Sofia']],s.who)}</div>`;
+    c+=`<div class="f"><span class="lb">Quem</span>${seg('who',evWhoOpts(),s.who)}</div>`;
     c+=`<div class="f"><span class="lb">Repete</span>${seg('rep',[['1','Todas as semanas'],['0','Só uma vez']],s.rep?'1':'0')}</div>`;
     c+=`<div class="f"><span class="lb">${s.rep?'Em que dias':'Que dia'}</span>${seg('days',DN.map((d,i)=>[String(i),s.rep?d:`${d}<small>${addDays(m,i).getDate()}</small>`]),s.days.map(String),true)}${s.rep?'':`<p class="hint">Semana de ${m.getDate()} ${MES[m.getMonth()]}</p>`}</div>`;
     c+=`<div class="f"><span class="lb">Quando</span>${seg('part',EPARTS,s.part)}</div>`;
