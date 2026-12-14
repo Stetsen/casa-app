@@ -1,0 +1,45 @@
+name: Avisos da Casa
+
+on:
+  schedule:
+    # De 30 em 30 min, das 06:00 às 20:30 UTC (cobre as horas de Madrid no inverno e no verão).
+    - cron: '*/30 6-20 * * *'
+    # Um commit vazio por mês, para o GitHub não desligar os horários por falta de atividade.
+    - cron: '0 3 1 * *'
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'test = enviar um aviso de teste a ambos'
+        default: test
+        type: choice
+        options: [test, manha, almoco, fim, noite, auto]
+
+permissions:
+  contents: write
+
+jobs:
+  notify:
+    if: github.event.schedule != '0 3 1 * *'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - run: node scripts/notify.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          APP_URL: ${{ vars.APP_URL }}
+          SLOT: ${{ github.event.inputs.slot || 'auto' }}
+
+  keepalive:
+    if: github.event.schedule == '0 3 1 * *'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name "casa-bot"
+          git config user.email "casa-bot@users.noreply.github.com"
+          git commit --allow-empty -m "keepalive"
+          git push
