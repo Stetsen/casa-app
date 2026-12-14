@@ -21,7 +21,7 @@ h1{font:700 34px/1.05 Sora,sans-serif;margin:2px 0 4px}
 .filter{display:flex;gap:4px;margin-top:16px;background:rgba(0,0,0,.18);padding:4px;border-radius:12px}
 .bell{display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:12px;background:#ffc93c;color:#121a2b;font-weight:700;font-size:14px}
 .bell svg{width:18px;height:18px}
-.gate{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;place-items:center;padding:24px}
+.gate{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;place-items:center;padding:24px;overflow:auto}
 .gate .box{width:100%;max-width:380px}
 .gate h1{color:var(--ink);font-size:40px}
 .gate p{color:var(--mute);margin:6px 0 20px}
@@ -156,3 +156,24 @@ nav.tabs button[aria-current=page]{color:var(--ink)}
 .qedit{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .qedit span{display:inline-flex;align-items:center;gap:2px;min-height:38px;padding:0 4px 0 12px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;font-weight:600}
 .qedit button{min-height:34px;width:34px;color:var(--mute);font-size:18px}
+
+/* ---------- part 2: onboarding ---------- */
+.gate .box{padding:16px 0}
+.gate .step{font-size:13px;font-weight:700;color:#2b59c3;margin:0 0 4px}
+.gate .fine{font-size:13px;margin-top:18px}
+.gate .fine a{color:#2b59c3;font-weight:600}
+.gate .hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.gate textarea{display:block;width:100%;margin-top:10px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);font:inherit;font-size:16px;line-height:1.45;resize:vertical}
+.gate .row{display:flex;gap:8px;margin-top:6px}
+.gate .row input{flex:1;margin-top:10px}
+.gate .b3{margin-top:10px;padding:0 16px;border-radius:12px;background:var(--soft);font-weight:700}
+.og{margin-top:14px}
+.og h3{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--mute)}
+.og div{display:flex;flex-wrap:wrap;gap:6px}
+.og button{min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
+.og button[aria-pressed=true]{background:#2b59c3;border-color:#2b59c3;color:#fff}
+.how{margin:14px 0 0;padding-left:22px;line-height:1.6}
+.how li{margin-bottom:6px}
+.tip{margin-top:16px;display:flex;gap:10px;align-items:center;background:#ffc93c;color:#121a2b;padding:10px 10px 10px 16px;border-radius:14px;font-weight:600;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.tip span{flex:1}
+.tip button{min-height:40px;padding:0 14px;border-radius:10px;background:#121a2b;color:#fff;font-weight:700}

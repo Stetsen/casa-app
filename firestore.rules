@@ -42,10 +42,27 @@ service cloud.firestore {
     function editingHouse() {
       let d = request.resource.data;
       return signedIn() && request.auth.uid in resource.data.members
-        && d.diff(resource.data).affectedKeys().hasOnly(['name', 'names', 'quick', 'equick'])
+        && d.diff(resource.data).affectedKeys().hasOnly(['name', 'names', 'quick', 'equick', 'inviteSharedAt', 'notifOn', 'firstAction'])
         && text(d.get('name', ''), 40)
         && validNames(d.get('names', {}))
-        && validQuick(d);
+        && validQuick(d)
+        && onceDate(d, 'inviteSharedAt')
+        && oncePerPerson(d, 'notifOn')
+        && oncePerPerson(d, 'firstAction');
+    }
+
+    // Success-measure dates: each can be set once and never changed.
+    function onceDate(d, f) {
+      return !(f in d) || (d[f] is number && (!(f in resource.data) || resource.data[f] == d[f]));
+    }
+    function oncePerPerson(d, f) {
+      let before = resource.data.get(f, {});
+      let after = d.get(f, {});
+      let ch = after.diff(before);
+      let slot = resource.data.members[request.auth.uid];
+      return after is map && ch.changedKeys().size() == 0 && ch.removedKeys().size() == 0
+        && ch.addedKeys().hasOnly([slot])
+        && (!(slot in ch.addedKeys()) || after[slot] is number);
     }
 
     // Someone joins with a valid invite: only adds themselves, in the invite's slot, max 2 people.
@@ -70,8 +87,9 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['household'])
-        && text(request.resource.data.household, 40);
+        && request.resource.data.keys().hasOnly(['household', 'onboarded'])
+        && text(request.resource.data.household, 40)
+        && (!('onboarded' in request.resource.data) || request.resource.data.onboarded is bool);
       allow delete: if false;
     }
 
