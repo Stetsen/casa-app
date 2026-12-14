@@ -14,7 +14,7 @@ function renderWeek(){
     const d=addDays(m,i),k=ds(d);
     const evs=events.filter(x=>evOn(x,i,k)&&showP(x.who)).sort((a,b)=>((EPO[a.part]??PO[a.part||''])-(EPO[b.part]??PO[b.part||'']))||a.createdAt-b.createdAt);
     const ts=items.filter(x=>!x.done&&x.due===k&&x.w!=='week'&&showP(x.owner));
-    let c=evs.map(x=>`<button class="ev ${esc(x.who)}" data-ev="${esc(x.id)}" data-k="${k}"><b>${esc(x.title)}</b><small>${[x.who!=='A'?esc(NAMES[x.who]||''):'',epl(x.part)].filter(Boolean).join(' · ')}</small></button>`).join('');
+    let c=evs.map(x=>`<button class="ev ${esc(x.who)}" data-ev="${esc(x.id)}" data-k="${k}"><b>${esc(x.title)}</b><small>${[x.who!=='A'?NAMES[x.who]:'',epl(x.part)].filter(Boolean).join(' · ')}</small></button>`).join('');
     c+=ts.map(x=>`<div class="tk"><button class="tick" data-tick="${esc(x.id)}" aria-label="Marcar como feita: ${esc(x.title)}"><span></span></button><button class="open" data-task="${esc(x.id)}"><b>${esc(x.title)}</b>${PL[x.part]?' · '+PL[x.part]:''}</button></div>`).join('');
     h+=`<div class="day${k===t?' today':''}${k<t?' past':''}"><div class="dn"><small>${DN[i]}</small><b>${d.getDate()}</b></div><div class="dc">${c||'<span class="free">Nada marcado</span>'}</div></div>`;
   }
@@ -29,7 +29,7 @@ $('week').onclick=e=>{
 
 function render(){
   if(!db)return;
-  if(view==='tasks'){$('kick').textContent=(HOUSE.name||'').trim()||'Casa';renderTasks()}else renderWeek();
+  if(view==='tasks'){$('kick').textContent='Casa';renderTasks()}else renderWeek();
 }
 
 
@@ -38,7 +38,7 @@ let eWho='A',eDays=[],eRep=true,ePart='dia';
 $('eForm').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const n=b.closest('[data-n]').dataset.n,v=b.dataset.v;
   if(n==='ew')eWho=v;else if(n==='ep')ePart=v;else if(n==='days'){const i=+v;eDays=eDays.includes(i)?eDays.filter(x=>x!==i):[...eDays,i]}drawAdd()};
 $('eDaysC').onchange=e=>{if(e.target.id==='eRep'){eRep=e.target.checked;drawAdd()}};
-function renderEQuick(){$('eQuick').innerHTML=EQ.map(q=>`<button type="button" data-q="${esc(q)}" aria-pressed="false">${esc(q)}</button>`).join('');syncEQ()}
+$('eQuick').innerHTML=EQ.map(q=>`<button type="button" data-q="${esc(q)}" aria-pressed="false">${esc(q)}</button>`).join('');
 function syncEQ(){const v=$('eIn').value.trim();for(const b of $('eQuick').children)b.setAttribute('aria-pressed',b.dataset.q===v)}
 $('eQuick').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;$('eIn').value=$('eIn').value.trim()===b.dataset.q?'':b.dataset.q;syncEQ()};
 $('eIn').oninput=syncEQ;

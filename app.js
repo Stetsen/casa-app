@@ -19,13 +19,12 @@ function drawAdd(){
   $('tDay').innerHTML=seg('td',[['today','Hoje'],['tomorrow','Amanhã'],['date','Outro dia']],tDay)+(tDay==='date'?wdSeg('wd',tDate):'');
   $('tPart').innerHTML=seg('tp',PARTS,tPart);
   const m=monday(weekOff);
-  const eo=evWhoOpts();if(eo.length&&!eo.some(o=>o[0]===eWho))eWho=eo[0][0];
-  $('eWhoC').innerHTML=seg('ew',eo,eWho);
+  $('eWhoC').innerHTML=seg('ew',[['A','Os dois'],['L','Luis'],['S','Sofia']],eWho);
   $('eDaysC').innerHTML=seg('days',DN.map((d,i)=>[String(i),eRep?d:`${d}<small>${addDays(m,i).getDate()}</small>`]),eDays.map(String),true)+`<label class="chk"><input type="checkbox" id="eRep"${eRep?' checked':''}>Repetir todas as semanas</label>`;
   $('ePartC').innerHTML=seg('ep',EPARTS,ePart);
 }
 
-renderQuick();renderEQuick();drawAdd();
+drawAdd();
 for(const f of [$('tForm'),$('eForm')]){
   f.addEventListener('focusin',e=>{if(e.target.matches('.top input'))f.classList.remove('min')});
   f.addEventListener('click',e=>{if(e.target.closest('[data-open]')){f.classList.remove('min');f.querySelector('.top input').focus()}else if(e.target.closest('[data-close]')){f.classList.add('min');f.querySelector('.top input').value='';syncQuick();syncEQ();document.activeElement.blur()}});

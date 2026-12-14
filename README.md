@@ -47,7 +47,7 @@ Total time: about 45 minutes, done once on a computer.
 
 1. Open the app link in **Chrome**.
 2. Type your email and a password, then tap **Criar conta**. Next time, use **Entrar**.
-3. Write your name (and a household name if you like) and tap **Criar casa**. Then tap **Convidar** on the yellow banner to send your partner an invite link.
+3. Tap **Criar casa** (inviting your partner comes in a later update).
 4. Tap **Ativar avisos** (the yellow button at the top) and allow notifications.
 5. Chrome menu (⋮) > **Install app** or **Add to home screen**.
 
