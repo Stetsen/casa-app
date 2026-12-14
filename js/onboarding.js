@@ -4,10 +4,10 @@
 
 const STEPS={initiator:['quick','invite','notif','install'],partner:['notif','install']};
 const GROUPS=[
-  ['Roupa',['Lavar roupa','Estender roupa','Apanhar a roupa','Lavar os lençóis','Lavar as toalhas']],
-  ['Cozinha',['Pôr loiça a lavar','Arrumar loiça','Limpar a cozinha']],
+  ['Roupa',['Pôr a roupa a lavar','Estender a roupa','Apanhar a roupa','Lavar os lençóis','Lavar as toalhas']],
+  ['Cozinha',['Pôr a loiça a lavar','Arrumar a loiça','Limpar a cozinha']],
   ['Lixo',['Levar o lixo','Levar a reciclagem']],
-  ['Animais',['Dar comida ao animal','Passear o cão','Comprar comida do animal']],
+  ['Animais',['Dar comida aos animais','Passear o cão','Comprar comida para os animais']],
   ['Compras',['Fazer compras','Encher o frigorífico']],
   ['Casa',['Regar as plantas','Aspirar']],
 ];
@@ -58,18 +58,18 @@ function drawQuickPick(){
 $('oqGroups').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const q=b.dataset.q;onbQuick=onbQuick.includes(q)?onbQuick.filter(x=>x!==q):[...onbQuick,q];drawQuickPick()};
 $('oqF').onsubmit=e=>{e.preventDefault();const v=$('oqIn').value.trim();if(!v)return;if(!onbQuick.some(x=>x.toLowerCase()===v.toLowerCase())&&onbQuick.length<20)onbQuick.push(v);$('oqIn').value='';drawQuickPick()};
 $('oqNext').onclick=async()=>{
-  if(!onbQuick.length){toast('Escolhe pelo menos uma');return}
-  try{await houseRef().update({quick:onbQuick.slice(0,20)})}catch(e){toast('Não foi possível guardar');return}
+  if(!onbQuick.length){toast('Escolhe pelo menos uma tarefa');return}
+  try{await houseRef().update({quick:onbQuick.slice(0,20)})}catch(e){toast('Não deu para guardar. Verifica a ligação e tenta outra vez.');return}
   next();
 };
 
 // 2. convite
 async function prepInvite(){
   $('oiMsg').value='';$('oiH').textContent='A preparar o convite…';$('oiShare').disabled=true;
-  let c;try{c=await getInvite()}catch(e){$('oiH').textContent='Não foi possível criar o convite. Podes fazê-lo mais tarde nas definições.';return}
+  let c;try{c=await getInvite()}catch(e){$('oiH').textContent='Não deu para criar o convite. Podes fazê-lo mais tarde nas definições.';return}
   const link=location.origin+location.pathname+'#join-'+c.code,d=new Date(c.exp);
   $('oiMsg').value=`Criei o nosso Rembit. Assim nenhum de nós tem de lembrar o outro da roupa, do lixo e afins. Entra aqui: ${link}`;
-  $('oiH').textContent=`Válido até ${d.getDate()} ${MES[d.getMonth()]}, só pode ser usado uma vez. Podes mudar a mensagem.`;
+  $('oiH').textContent=`O link funciona até ${d.getDate()} ${MES[d.getMonth()]} e só uma vez. Podes mudar a mensagem antes de enviar.`;
   $('oiShare').disabled=false;
 }
 $('oiShare').onclick=async()=>{
@@ -102,13 +102,13 @@ function finishOnboarding(){
   if(!NAMES[me]){gate('gName');return}
   if(me==='L'&&!items.length){
     $('tForm').classList.remove('min');tipStage='add';
-    showTip('Adiciona a primeira coisa: escreve ou toca numa das tuas tarefas comuns.');
+    showTip('Adiciona a primeira tarefa: escreve-a ou toca numa tarefa rápida.');
   }else{
     tipStage='done';
-    showTip('Isto é o que há para fazer. Toca no círculo quando fizeres algo.');
+    showTip('Isto é o que há para fazer cá em casa. Quando fizeres alguma coisa, toca no círculo.');
   }
 }
-function tipAfterAdd(){if(tipStage==='add'){tipStage='done';setTimeout(()=>showTip('Toca no círculo quando estiver feito.'),400)}}
+function tipAfterAdd(){if(tipStage==='add'){tipStage='done';setTimeout(()=>showTip('Quando a fizeres, toca no círculo. O teu par vê logo.'),400)}}
 function showTip(t){$('tipT').textContent=t;$('tip').hidden=false}
 $('tipX').onclick=()=>{$('tip').hidden=true;if(tipStage==='done')tipStage=''};
 

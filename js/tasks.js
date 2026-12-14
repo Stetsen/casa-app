@@ -7,7 +7,7 @@ function taskMeta(it,t){
   const m=[];
   if(it.done)m.push(`Feita ${esc(ago(it.doneAt))}`);
   else{
-    if(it.due&&it.due<t){const d=Math.round((parse(t)-parse(it.due))/864e5);m.push(`<span class="late">${d===1?'Atrasada desde ontem':'Atrasada '+d+' dias'}</span>`)}
+    if(it.due&&it.due<t){const d=Math.round((parse(t)-parse(it.due))/864e5);m.push(`<span class="late">${d===1?'Atrasada desde ontem':'Atrasada há '+d+' dias'}</span>`)}
     if(it.due&&it.due>ds(addDays(new Date(),1)))m.push(it.w==='week'?'Até '+fmtD(it.due):fmtD(it.due));
     if(PL[it.part])m.push(PL[it.part]);
   }
@@ -33,9 +33,9 @@ function renderTasks(){
     const dt=always?doneToday:[];
     if(!g.length&&!dt.length&&!always)continue;
     h+=`<h2>${n}<span>${dt.length?`${dt.length} de ${g.length+dt.length} feitas`:g.length||''}</span></h2>`;
-    h+=g.length||dt.length?`<ul class="list">${g.map(i=>row(i,t)).join('')}${dt.map(i=>row(i,t)).join('')}</ul>`:`<div class="empty">Nada para hoje.</div>`;
+    h+=g.length||dt.length?`<ul class="list">${g.map(i=>row(i,t)).join('')}${dt.map(i=>row(i,t)).join('')}</ul>`:`<div class="empty">Tudo em dia. Nada para lembrar.</div>`;
   }
-  if(later){h+=`<button class="more" id="tgNext" aria-expanded="${showNext}">${showNext?'Esconder próximas':`Ver próximas (${later})`}</button>`;if(showNext)h+=laterH}
+  if(later){h+=`<button class="more" id="tgNext" aria-expanded="${showNext}">${showNext?'Esconder próximos dias':`Ver próximos dias (${later})`}</button>`;if(showNext)h+=laterH}
   const done=items.filter(i=>i.done&&i.doneAt<sod&&i.doneAt>Date.now()-7*864e5&&showP(i.owner)).sort((a,b)=>b.doneAt-a.doneAt);
   if(done.length){
     h+=`<button class="more" id="tgDone" aria-expanded="${showDone}">${showDone?'Esconder':'Ver'} feitas nos últimos 7 dias (${done.length})</button>`;
@@ -43,7 +43,7 @@ function renderTasks(){
   }
   $('list').innerHTML=h;
   const n=items.filter(i=>!i.done&&i.due&&i.due<=t).length,late=items.filter(i=>!i.done&&i.due&&i.due<t&&showP(i.owner)).length;
-  $('sub').textContent=n?`${n} para hoje`+(late?` · ${late} atrasada${late>1?'s':''}`:''):'Nada por fazer hoje';
+  $('sub').textContent=n?`${n} para hoje`+(late?` · ${late} atrasada${late>1?'s':''}`:''):'Tudo em dia';
 }
 $('list').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -55,7 +55,7 @@ $('list').onclick=e=>{
 function toggleDone(id){
   const it=items.find(i=>i.id===id);if(!it)return;
   if(it.done)patch('items',id,{done:false,doneAt:0});
-  else{patch('items',id,{done:true,doneAt:Date.now()});markFirst();toast('Feita: '+it.title,()=>patch('items',id,{done:false,doneAt:0}))}
+  else{patch('items',id,{done:true,doneAt:Date.now()});markFirst();toast('Menos uma: '+it.title,()=>patch('items',id,{done:false,doneAt:0}))}
 }
 
 
@@ -68,8 +68,8 @@ function syncQuick(){const v=$('tIn').value.trim();for(const b of $('tQuick').ch
 $('tQuick').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;$('tIn').value=$('tIn').value.trim()===b.dataset.q?'':b.dataset.q;syncQuick()};
 $('tIn').oninput=syncQuick;
 $('tForm').onsubmit=e=>{e.preventDefault();const title=$('tIn').value.trim();if(!title){toast('Escreve ou escolhe o que é preciso fazer');$('tIn').focus();return}if(addTask(title)){$('tIn').value='';syncQuick();$('tForm').classList.add('min');document.activeElement.blur()}};
-function addTask(title){if(!db){toast('Ainda sem ligação, tenta daqui a pouco');return}
+function addTask(title){if(!db){toast('Ainda a ligar… tenta daqui a uns segundos.');return}
   if(tDay==='date'&&!tDate){toast('Escolhe o dia');return}
   const due=tDay==='date'?tDate:dueFor(tDay),w=tDay;
   const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={title,due,w,part:tPart,owner:'',done:false,doneAt:0,createdAt:Date.now()};
-  items.push({id,...doc});markFirst();tipAfterAdd();db.doc('items/'+id).set(doc).catch(()=>toast('Não foi possível guardar'));tPart='';tDay='today';tDate='';drawAdd();render();toast('Adicionada'+(due!==todayK()?' para '+(w==='tomorrow'?'amanhã':fmtD(due)):'')+': '+title,()=>{items=items.filter(x=>x.id!==id);render();db.doc('items/'+id).delete()});return true}
+  items.push({id,...doc});markFirst();tipAfterAdd();db.doc('items/'+id).set(doc).catch(()=>toast('Não deu para guardar. Verifica a ligação e tenta outra vez.'));tPart='';tDay='today';tDate='';drawAdd();render();toast('Adicionada'+(due!==todayK()?' para '+(w==='tomorrow'?'amanhã':fmtD(due)):'')+': '+title,()=>{items=items.filter(x=>x.id!==id);render();db.doc('items/'+id).delete()});return true}

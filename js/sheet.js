@@ -9,7 +9,7 @@ function seg(name,opts,val,multi){
 function drawSheet(){
   const s=sh,isT=s.kind==='task';let c='';
   if(isT){
-    c+=`<div class="f"><span class="lb">Quando</span>${seg('when',WHEN,s.when)}${s.when==='date'?wdSeg('wd',s.date)+(s.date&&s.date>ds(addDays(new Date(),7))?`<p class="hint">Agora: ${fmtD(s.date)}</p>`:''):''}${s.when===''?'<p class="hint">Data atual mantém-se. Escolhe uma opção para a mudar.</p>':''}</div>`;
+    c+=`<div class="f"><span class="lb">Quando</span>${seg('when',WHEN,s.when)}${s.when==='date'?wdSeg('wd',s.date)+(s.date&&s.date>ds(addDays(new Date(),7))?`<p class="hint">Agora: ${fmtD(s.date)}</p>`:''):''}${s.when===''?(()=>{const o=items.find(x=>x.id===s.id);return o&&o.due?'<p class="hint">Está marcada para '+fmtD(o.due)+'. Escolhe outra opção para mudar.</p>':''})():''}</div>`;
     c+=`<div class="f"><span class="lb">A que altura</span>${seg('part',PARTS,s.part)}</div>`;
     c+=`<div class="f"><span class="lb">Quem faz</span>${seg('who',taskWhoOpts(),s.who)}</div>`;
   }else{
@@ -33,7 +33,7 @@ function openSheet(s){
   let sec='';
   if(!isNew&&isT)sec+=`<button type="button" class="del" data-act="del">Apagar tarefa</button>`;
   if(!isNew&&!isT){
-    if(s.rep&&s.dayK){const d=parse(s.dayK);sec+=`<button type="button" data-act="skip">Não acontece ${DNL[dow(d)]} ${d.getDate()}</button>`}
+    if(s.rep&&s.dayK){const d=parse(s.dayK);sec+=`<button type="button" data-act="skip">Saltar só ${DNL[dow(d)]} ${d.getDate()}</button>`}
     sec+=`<button type="button" class="del" data-act="del">${s.rep?'Apagar de todas as semanas':'Apagar evento'}</button>`;
   }
   $('shSec').innerHTML=sec;
@@ -69,8 +69,8 @@ $('shSec').onclick=e=>{
     const list=s.kind==='task'?items:events,old=list.find(x=>x.id===s.id);if(!old)return;
     const{id,...data}=old;
     if(s.kind==='task')items=items.filter(x=>x.id!==s.id);else events=events.filter(x=>x.id!==s.id);
-    closeSheet();render();db.doc(col+'/'+id).delete().catch(()=>toast('Não foi possível apagar'));
-    toast('Apagado: '+old.title,()=>{(s.kind==='task'?items:events).push(old);render();db.doc(col+'/'+id).set(data)});
+    closeSheet();render();db.doc(col+'/'+id).delete().catch(()=>toast('Não deu para apagar. Verifica a ligação e tenta outra vez.'));
+    toast((s.kind==='task'?'Apagada: ':'Apagado: ')+old.title,()=>{(s.kind==='task'?items:events).push(old);render();db.doc(col+'/'+id).set(data)});
   }else if(b.dataset.act==='skip'){
     const x=events.find(v=>v.id===s.id);if(!x)return;const k=s.dayK;
     closeSheet();patch('events',x.id,{skip:[...(x.skip||[]),k]});
@@ -80,20 +80,20 @@ $('shSec').onclick=e=>{
 $('shF').onsubmit=e=>{
   e.preventDefault();if(!sh)return;
   const title=$('shI').value.trim();if(!title){$('shI').focus();toast('Escreve o que é');return}
-  if(!db){toast('Ainda sem ligação, tenta daqui a pouco');return}
+  if(!db){toast('Ainda a ligar… tenta daqui a uns segundos.');return}
   const s=sh;
   if(s.kind==='task'){
     const ch={title,part:s.part,owner:s.who};
     if(s.when==='date'&&!s.date){toast('Escolhe o dia');return}
     if(s.when){ch.due=s.when==='date'?s.date:dueFor(s.when);ch.w=s.when}
     if(s.id)patch('items',s.id,ch);
-    else{const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={title,due:ch.due??null,w:s.when,part:s.part,owner:s.who,done:false,doneAt:0,createdAt:Date.now()};items.push({id,...doc});markFirst();db.doc('items/'+id).set(doc).catch(()=>toast('Não foi possível guardar'))}
+    else{const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={title,due:ch.due??null,w:s.when,part:s.part,owner:s.who,done:false,doneAt:0,createdAt:Date.now()};items.push({id,...doc});markFirst();db.doc('items/'+id).set(doc).catch(()=>toast('Não deu para guardar. Verifica a ligação e tenta outra vez.'))}
   }else{
     if(!s.days.length){toast('Escolhe pelo menos um dia');return}
     const m=monday(s.wo),days=[...s.days].sort((a,b)=>a-b);
     const ch={title,who:s.who,part:s.part,rep:s.rep,days:s.rep?days:[],dates:s.rep?[]:days.map(i=>ds(addDays(m,i)))};
     if(s.id)patch('events',s.id,ch);
-    else{const id='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={...ch,skip:[],createdAt:Date.now()};events.push({id,...doc});markFirst();db.doc('events/'+id).set(doc).catch(()=>toast('Não foi possível guardar'))}
+    else{const id='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={...ch,skip:[],createdAt:Date.now()};events.push({id,...doc});markFirst();db.doc('events/'+id).set(doc).catch(()=>toast('Não deu para guardar. Verifica a ligação e tenta outra vez.'))}
   }
   closeSheet();render();
 };

@@ -16,7 +16,7 @@ const WHEN=[['today','Hoje'],['tomorrow','Amanhã'],['date','Outro dia'],['any',
 const PARTS=[['','Qualquer altura'],['manha','Manhã'],['almoco','Almoço'],['fim','Fim do trabalho'],['noite','Noite']];
 const PL={manha:'De manhã',almoco:'Ao almoço',fim:'Fim do trabalho',noite:'À noite'};
 const PO={manha:1,almoco:2,fim:3,noite:4,'':9};
-const DEFAULT_TQ=['Lavar roupa','Estender roupa','Pôr loiça a lavar','Arrumar loiça','Levar o lixo','Lavar os lençóis'];
+const DEFAULT_TQ=['Pôr a roupa a lavar','Estender a roupa','Pôr a loiça a lavar','Arrumar a loiça','Levar o lixo','Lavar os lençóis'];
 const DEFAULT_EQ=['Ginásio','Escritório'];
 let TQ=DEFAULT_TQ.slice(),EQ=DEFAULT_EQ.slice();   // a casa pode personalizar
 let HOUSE={members:{}};
@@ -46,7 +46,7 @@ const showP=()=>true;
 function patch(col,id,ch){
   const list=col==='items'?items:events,it=list.find(i=>i.id===id);if(!it)return;
   Object.assign(it,ch);render();
-  db.doc(col+'/'+id).update(ch).catch(()=>toast('Não foi possível guardar'));
+  db.doc(col+'/'+id).update(ch).catch(()=>toast('Não deu para guardar. Verifica a ligação e tenta outra vez.'));
 }
 function toast(t,undo){
   $('toastT').textContent=t;undoFn=undo||null;$('undo').hidden=!undo;$('toast').hidden=false;
