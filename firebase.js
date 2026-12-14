@@ -1,5 +1,5 @@
 // Casa · firebase
-// Login, casa, dados e avisos (Firebase).
+// Login, criar casa, juntar-se por convite, dados da casa e avisos (Firebase).
 // Carregado como script normal: partilha variáveis com os outros ficheiros, pela ordem em index.html.
 
 /* ---------- Firebase ---------- */
@@ -7,21 +7,81 @@ const CFG=self.CASA_CONFIG;
 firebase.initializeApp(CFG.firebase);
 const auth=firebase.auth(),fs=firebase.firestore();
 let me='',hid='',unsub=[];
-function gate(which){for(const id of ['gLogin','gHouse','gWait'])$(id).hidden=id!==which;$('gate').hidden=!which}
+function gate(which){for(const id of ['gLogin','gHouse','gJoin','gName','gWait'])$(id).hidden=id!==which;$('gate').hidden=!which}
+
+/* ---------- convite pendente (link #join-CODIGO) ---------- */
+let joinCode='';
+{
+  const m=location.hash.match(/^#join-([A-Za-z0-9]{20,64})$/);
+  if(m){joinCode=m[1];try{sessionStorage.setItem('casa-join',joinCode)}catch(e){}history.replaceState(null,'',location.pathname+location.search)}
+  else{try{joinCode=sessionStorage.getItem('casa-join')||''}catch(e){}}
+  $('gInv').hidden=!joinCode;
+}
+addEventListener('hashchange',()=>{if(/^#join-/.test(location.hash))location.reload()});
+function clearJoin(){joinCode='';try{sessionStorage.removeItem('casa-join')}catch(e){}$('gInv').hidden=true}
+
+/* ---------- login ---------- */
 const ERR={'auth/invalid-credential':'Email ou palavra-passe errados.','auth/wrong-password':'Email ou palavra-passe errados.','auth/user-not-found':'Ainda não há conta com este email. Toca em "Criar conta".','auth/email-already-in-use':'Já existe conta com este email. Toca em "Entrar".','auth/weak-password':'A palavra-passe precisa de pelo menos 6 caracteres.','auth/invalid-email':'Esse email não parece válido.','auth/network-request-failed':'Sem internet.'};
 const showErr=e=>{$('gErr').textContent=ERR[e.code]||'Não deu: '+(e.code||e.message)};
 $('gForm').onsubmit=e=>{e.preventDefault();$('gErr').textContent='';auth.signInWithEmailAndPassword($('gEmail').value.trim(),$('gPass').value).catch(showErr)};
 $('gNew').onclick=()=>{if(!$('gForm').reportValidity())return;$('gErr').textContent='';auth.createUserWithEmailAndPassword($('gEmail').value.trim(),$('gPass').value).then(c=>c.user.sendEmailVerification().catch(()=>{})).catch(showErr)};
-$('gHouseBtn').onclick=async()=>{
-  const u=auth.currentUser;if(!u)return;$('gHouseBtn').disabled=true;
+
+/* ---------- criar casa ---------- */
+$('gHouseF').onsubmit=async e=>{
+  e.preventDefault();
+  const u=auth.currentUser;if(!u)return;
+  const name=$('gHName').value.trim(),house=$('gHHouse').value.trim();if(!name)return;
+  $('gHouseBtn').disabled=true;
   const ref=fs.collection('households').doc();
-  try{await ref.set({name:'Casa',members:{[u.uid]:'L'},createdAt:Date.now()});await fs.doc('users/'+u.uid).set({household:ref.id})}
-  catch(e){$('gHouseBtn').disabled=false;toast('Não foi possível criar a casa');return}
+  try{await ref.set({name:house,names:{L:name},members:{[u.uid]:'L'},createdAt:Date.now()});await fs.doc('users/'+u.uid).set({household:ref.id})}
+  catch(err){$('gHouseBtn').disabled=false;toast('Não foi possível criar a casa');return}
   hid=ref.id;me='L';start();
 };
+
+/* ---------- juntar-se por convite ---------- */
+let invite=null;
+async function showJoin(){
+  gate('gJoin');$('gJoinF').hidden=true;$('gJOut').hidden=true;$('gJT').textContent='Convite';$('gJP').textContent='A ver o convite…';
+  let s=null;try{s=await fs.doc('invites/'+joinCode).get()}catch(e){}
+  const inv=s&&s.exists?s.data():null;
+  const exp=inv&&inv.expiresAt&&inv.expiresAt.toMillis?inv.expiresAt.toMillis():0;
+  if(!inv||inv.usedBy||exp<Date.now()){
+    $('gJT').textContent='Convite sem efeito';
+    $('gJP').textContent=inv&&inv.fromName?`Este convite já foi usado ou expirou. Pede um novo a ${inv.fromName}.`:'Este convite já foi usado ou expirou. Pede um novo a quem te convidou.';
+    $('gJOut').hidden=false;clearJoin();return;
+  }
+  invite={code:joinCode,...inv};
+  const house=(inv.householdName||'').trim();
+  $('gJT').textContent='Bem-vindo';
+  $('gJP').textContent=house?`${inv.fromName} convidou-te para a ${house}.`:`${inv.fromName} convidou-te para partilharem a Casa.`;
+  $('gJoinBtn').textContent=house?`Juntar-me à ${house}`:'Juntar-me à Casa';
+  $('gJoinF').hidden=false;$('gJName').focus();
+}
+$('gJoinF').onsubmit=async e=>{
+  e.preventDefault();
+  const u=auth.currentUser,name=$('gJName').value.trim();if(!u||!invite||!name)return;
+  $('gJoinBtn').disabled=true;
+  const b=fs.batch(),now=Date.now();
+  b.update(fs.doc('households/'+invite.household),{['members.'+u.uid]:invite.slot,['names.'+invite.slot]:name,joinCode:invite.code,joinedAt:now});
+  b.update(fs.doc('invites/'+invite.code),{usedBy:u.uid,usedAt:now});
+  b.set(fs.doc('users/'+u.uid),{household:invite.household});
+  try{await b.commit()}
+  catch(err){$('gJoinBtn').disabled=false;toast('Não foi possível entrar. O convite pode ter expirado.');return}
+  hid=invite.household;me=invite.slot;clearJoin();invite=null;start();
+};
+$('gJOut').onclick=()=>auth.signOut();
+
+/* ---------- nome em falta (casas antigas) ---------- */
+$('gNameF').onsubmit=async e=>{
+  e.preventDefault();const n=$('gNName').value.trim();if(!n)return;
+  try{await fs.doc('households/'+hid).update({['names.'+me]:n})}catch(err){toast('Não foi possível guardar');return}
+  gate('');
+};
+
+/* ---------- arranque ---------- */
 auth.onAuthStateChanged(async u=>{
   unsub.forEach(f=>f());unsub=[];
-  if(!u){gate('gLogin');return}
+  if(!u){for(const id of ['gHName','gHHouse','gJName','gNName','gPass'])$(id).value='';$('gHouseBtn').disabled=false;$('gJoinBtn').disabled=false;items=[];events=[];HOUSE={members:{}};hid='';db=null;gate('gLogin');return}
   gate('gWait');
   hid='';me='';
   try{
@@ -32,13 +92,22 @@ auth.onAuthStateChanged(async u=>{
       if(m){hid=h.id;me=m}
     }
   }catch(e){}
-  if(!hid){gate('gHouse');return}
-  start();
+  if(hid){if(joinCode){clearJoin();toast('Já pertences a uma casa, por isso o convite foi ignorado.')}start();return}
+  if(joinCode){showJoin();return}
+  gate('gHouse');
 });
 function start(){
   gate('');
   const base='households/'+hid+'/';
   db={doc:p=>fs.doc(base+p),collection:c=>fs.collection(base+c)};
+  unsub.push(fs.doc('households/'+hid).onSnapshot(s=>{
+    HOUSE=s.data()||{members:{}};
+    const n=HOUSE.names||{};NAMES.L=n.L||'';NAMES.S=n.S||'';
+    TQ=Array.isArray(HOUSE.quick)&&HOUSE.quick.length?HOUSE.quick:DEFAULT_TQ.slice();
+    EQ=Array.isArray(HOUSE.equick)&&HOUSE.equick.length?HOUSE.equick:DEFAULT_EQ.slice();
+    renderQuick();renderEQuick();drawAdd();render();houseChanged();
+    if(!NAMES[me]&&$('gate').hidden)gate('gName');
+  },()=>{}));
   unsub.push(db.collection('events').onSnapshot(s=>{events=s.docs.map(x=>({id:x.id,...x.data()}));render()},()=>{}));
   unsub.push(db.collection('items').onSnapshot(s=>{
     items=s.docs.map(x=>({id:x.id,...x.data()}));
