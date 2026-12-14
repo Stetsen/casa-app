@@ -3,20 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Casa</title>
-<meta name="theme-color" content="#2b59c3">
+<title>Rembit</title>
+<meta name="theme-color" content="#4F6B3A">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/favicon-48.png" sizes="48x48">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/app.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
 <section class="gate" id="gate">
   <div class="box" id="gLogin">
-    <h1>Casa</h1><p class="inv" id="gInv" hidden>Recebeste um convite para uma Casa. Cria conta ou entra para te juntares.</p><p>Entra com a tua conta. Da primeira vez, escreve o teu email e uma palavra-passe e toca em "Criar conta".</p>
+    <h1 class="brand"><img class="logo" src="icons/logo.png" alt="Rembit" width="840" height="326"></h1><p class="inv" id="gInv" hidden>Recebeste um convite para o Rembit. Cria conta ou entra para te juntares.</p><p>Entra com a tua conta. Da primeira vez, escreve o teu email e uma palavra-passe e toca em "Criar conta".</p>
     <form id="gForm"><input id="gEmail" type="email" autocomplete="email" placeholder="Email" required><input id="gPass" type="password" autocomplete="current-password" placeholder="Palavra-passe (6+ caracteres)" required minlength="6">
     <button class="b1">Entrar</button><button type="button" class="b2" id="gNew">Criar conta</button><button type="button" class="b4" id="gForgot">Esqueci-me da palavra-passe</button></form>
     <p class="err" id="gErr" role="alert"></p>
@@ -52,7 +53,7 @@
   </div>
   <div class="box" id="gInvite" hidden>
     <p class="step">Passo 2 de 4</p>
-    <h1>Convida o teu par</h1><p>A Casa funciona a dois: o que um adiciona, o outro vê. Envia-lhe o convite pelo WhatsApp ou como preferires.</p>
+    <h1>Convida o teu par</h1><p>O Rembit funciona a dois: o que um adiciona, o outro vê. Envia-lhe o convite pelo WhatsApp ou como preferires.</p>
     <textarea id="oiMsg" rows="5" aria-label="Mensagem do convite"></textarea>
     <p class="hint" id="oiH"></p>
     <button type="button" class="b1" id="oiShare">Partilhar convite</button>
@@ -66,18 +67,18 @@
   </div>
   <div class="box" id="gInstall" hidden>
     <p class="step" id="oaStep">Passo 4 de 4</p>
-    <h1>Põe a Casa no ecrã inicial</h1><p>Fica como uma app normal, a um toque, e os avisos funcionam melhor.</p>
+    <h1>Põe o Rembit no ecrã inicial</h1><p>Fica como uma app normal, a um toque, e os avisos funcionam melhor.</p>
     <button type="button" class="b1" id="oaInstall" hidden>Instalar</button>
     <ol class="how" id="oaHow"></ol>
     <button type="button" class="b2" id="oaNext">Continuar</button>
   </div>
-  <div class="box" id="gWait"><h1>Casa</h1><p>A carregar…</p></div>
+  <div class="box" id="gWait"><h1 class="brand"><img class="logo" src="icons/logo.png" alt="Rembit" width="840" height="326"></h1><p>A carregar…</p></div>
 </section>
 <header>
   <div class="wrap">
     <button class="gear" id="gear" aria-label="Definições"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <div class="hrow">
-      <div><p class="kicker" id="kick">Casa</p><h1 id="h1">Tarefas</h1><p class="sub" id="sub">A carregar…</p></div>
+      <div><p class="kicker" id="kick">Rembit</p><h1 id="h1">Tarefas</h1><p class="sub" id="sub">A carregar…</p></div>
       <button class="bell" id="bell" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Ativar avisos</button>
       <div class="wnav" id="wnav" hidden><button id="wPrev" aria-label="Semana anterior">‹</button><button class="now" id="wNow">Hoje</button><button id="wNext" aria-label="Semana seguinte">›</button></div>
     </div>

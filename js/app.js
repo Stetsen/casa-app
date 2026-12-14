@@ -1,4 +1,4 @@
-// Casa · app
+// Rembit · app
 // Navegação entre separadores e arranque.
 // Carregado como script normal: partilha variáveis com os outros ficheiros, pela ordem em index.html.
 

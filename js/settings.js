@@ -1,4 +1,4 @@
-// Casa · settings
+// Rembit · settings
 // Definições: nomes, nome da casa, botões rápidos, convidar o par, terminar sessão.
 // Carregado como script normal: partilha variáveis com os outros ficheiros, pela ordem em index.html.
 
@@ -78,7 +78,7 @@ async function openInvite(){
   $('stInvH').textContent='A preparar o convite…';$('stMsg').value='';$('stShare').disabled=true;$('stCopy').disabled=true;
   let c;try{c=await getInvite()}catch(e){$('stInvH').textContent='Não foi possível criar o convite. Tenta outra vez.';return}
   const link=location.origin+location.pathname+'#join-'+c.code,d=new Date(c.exp);
-  $('stMsg').value=`Criei a nossa Casa 🏠 Assim nenhum de nós tem de andar a lembrar o outro da roupa, do lixo e afins. Juntas-te? ${link}`;
+  $('stMsg').value=`Criei o nosso Rembit. Assim nenhum de nós tem de lembrar o outro da roupa, do lixo e afins. Entra aqui: ${link}`;
   $('stInvH').textContent=`O link é válido até ${d.getDate()} ${MES[d.getMonth()]} e só pode ser usado uma vez. Podes mudar a mensagem antes de enviar.`;
   $('stShare').disabled=false;$('stCopy').disabled=false;
 }

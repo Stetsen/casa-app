@@ -1,16 +1,31 @@
 {
-  "name": "Casa",
-  "short_name": "Casa",
-  "description": "Tarefas e semana da casa, partilhadas.",
+  "name": "Rembit",
+  "short_name": "Rembit",
+  "description": "A lista partilhada para as pequenas coisas da casa.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f6fb",
-  "theme_color": "#2b59c3",
+  "background_color": "#FAF6EE",
+  "theme_color": "#4F6B3A",
   "lang": "pt-PT",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

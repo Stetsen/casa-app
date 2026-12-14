@@ -1,4 +1,4 @@
-// Casa · util
+// Rembit · util
 // Ajudas partilhadas: datas, texto seguro, constantes, estado, guardar alterações, mensagem Desfazer.
 // Carregado como script normal: partilha variáveis com os outros ficheiros, pela ordem em index.html.
 

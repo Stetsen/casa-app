@@ -1,4 +1,4 @@
-// Casa: envia avisos às horas de cada altura (hora de Madrid), casa a casa.
+// Rembit: envia avisos às horas de cada altura (hora de Madrid), casa a casa.
 // Corre no GitHub Actions. Precisa do segredo FIREBASE_SERVICE_ACCOUNT.
 import admin from 'firebase-admin';
 
@@ -35,7 +35,7 @@ async function send(house, tokensSnap, who, title, body) {
     tokens,
     notification: { title, body },
     webpush: {
-      notification: { tag: 'casa-' + title, ...(APP ? { icon: APP + 'icons/icon-192.png' } : {}) },
+      notification: { tag: 'rembit-' + title, ...(APP ? { icon: APP + 'icons/icon-192.png', badge: APP + 'icons/badge-96.png' } : {}) },
       ...(APP ? { fcmOptions: { link: APP } } : {}),
     },
   });
@@ -48,15 +48,14 @@ async function send(house, tokensSnap, who, title, body) {
   console.log(`casa ${house.id.slice(0, 6)} · ${who}: ${res.successCount} ok, ${res.failureCount} falhas`);
 }
 
-// "[Nome] entrou na Casa": avisa quem convidou, uma vez, em qualquer corrida
+// "[Nome] juntou-se à vossa casa": avisa quem convidou, uma vez, em qualquer corrida
 const houses = (await db.collection('households').get()).docs;
 if (force !== 'test') for (const h of houses) {
   const d = h.data();
   if (!d.joinedAt || d.joinNotified || Date.now() - d.joinedAt > 3 * 864e5) continue;
   const joiner = Object.values(d.members || {}).find(x => x !== 'L');
   const tokensSnap = await h.ref.collection('tokens').get();
-  const house = (d.name || '').trim() || 'Casa';
-  await send(h.ref, tokensSnap, 'L', house, `${(d.names || {})[joiner] || 'O teu par'} entrou na ${house}`);
+  await send(h.ref, tokensSnap, 'L', 'Rembit', `${(d.names || {})[joiner] || 'O teu par'} juntou-se à vossa casa.`);
   await h.ref.update({ joinNotified: true });
 }
 
@@ -80,7 +79,7 @@ for (const h of houses) {
   if (!tokensSnap.size) continue;
 
   if (slot === 'test') {
-    for (const who of members) await send(house, tokensSnap, who, 'Casa', 'Os avisos estão a funcionar.');
+    for (const who of members) await send(house, tokensSnap, who, 'Rembit', 'Os avisos estão a funcionar.');
     continue;
   }
 
@@ -97,7 +96,7 @@ for (const h of houses) {
       if (mine.length) bits.push(`${mine.length} tarefa${mine.length > 1 ? 's' : ''}: ${list(mine.map(i => i.title))}`);
       if (evs.length) bits.push('Agenda: ' + list(evs.map(e => e.title + (EVL[e.part] && e.part !== 'dia' ? ` (${EVL[e.part]})` : ''))));
       if (!bits.length) continue;
-      title = 'Bom dia. Hoje na Casa';
+      title = 'Bom dia. Hoje no Rembit';
       body = bits.join(' · ');
     } else {
       let now = mine.filter(i => i.part === slot);

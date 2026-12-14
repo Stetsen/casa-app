@@ -1,4 +1,4 @@
-// Casa · week
+// Rembit · week
 // Separador Semana: calendário e formulário de adicionar evento.
 // Carregado como script normal: partilha variáveis com os outros ficheiros, pela ordem em index.html.
 
@@ -7,7 +7,7 @@ function evOn(x,i,k){return x.rep?(x.days||[]).includes(i)&&!(x.skip||[]).includ
 function renderWeek(){
   const m=monday(weekOff),e=addDays(m,6),t=todayK();
   $('sub').textContent=`${m.getDate()} ${MES[m.getMonth()]} a ${e.getDate()} ${MES[e.getMonth()]}`;
-  $('kick').textContent=weekOff===0?'Esta semana':weekOff===1?'Próxima semana':weekOff===-1?'Semana passada':'Casa';
+  $('kick').textContent=weekOff===0?'Esta semana':weekOff===1?'Próxima semana':weekOff===-1?'Semana passada':'Rembit';
   $('wNow').hidden=weekOff===0;
   let h='';
   for(let i=0;i<7;i++){
@@ -29,7 +29,7 @@ $('week').onclick=e=>{
 
 function render(){
   if(!db)return;
-  if(view==='tasks'){$('kick').textContent=(HOUSE.name||'').trim()||'Casa';renderTasks()}else renderWeek();
+  if(view==='tasks'){$('kick').textContent=(HOUSE.name||'').trim()||'Rembit';renderTasks()}else renderWeek();
 }
 
 
