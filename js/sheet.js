@@ -1,4 +1,4 @@
-// Casa · sheet
+// Rembit · sheet
 // Painel para editar tarefas e eventos.
 // Carregado como script normal: partilha variáveis com os outros ficheiros, pela ordem em index.html.
 

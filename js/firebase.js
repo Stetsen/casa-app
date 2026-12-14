@@ -1,4 +1,4 @@
-// Casa · firebase
+// Rembit · firebase
 // Login, criar casa, juntar-se por convite, dados da casa e avisos (Firebase).
 // Carregado como script normal: partilha variáveis com os outros ficheiros, pela ordem em index.html.
 
@@ -64,8 +64,8 @@ async function showJoin(){
   invite={code:joinCode,...inv};
   const house=(inv.householdName||'').trim();
   $('gJT').textContent='Bem-vindo';
-  $('gJP').textContent=house?`${inv.fromName} convidou-te para a ${house}.`:`${inv.fromName} convidou-te para partilharem a Casa.`;
-  $('gJoinBtn').textContent=house?`Juntar-me à ${house}`:'Juntar-me à Casa';
+  $('gJP').textContent=house?`${inv.fromName} convidou-te para a ${house}.`:`${inv.fromName} convidou-te para o Rembit.`;
+  $('gJoinBtn').textContent=house?`Juntar-me à ${house}`:'Juntar-me';
   $('gJoinF').hidden=false;$('gJName').focus();
 }
 $('gJoinF').onsubmit=async e=>{
@@ -148,6 +148,6 @@ $('bell').onclick=()=>setupPush(true);
 if(pushOK)firebase.messaging().onMessage(async m=>{
   const n=m.notification||{};
   try{const reg=await navigator.serviceWorker.getRegistration()||await navigator.serviceWorker.ready;
-    await reg.showNotification(n.title||'Casa',{body:n.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'casa-'+(n.title||''),renotify:true});
+    await reg.showNotification(n.title||'Rembit',{body:n.body||'',icon:'icons/icon-192.png',badge:'icons/badge-96.png',tag:'casa-'+(n.title||''),renotify:true});
   }catch(e){toast((n.title?n.title+': ':'')+(n.body||''))}
 });

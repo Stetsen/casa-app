@@ -1,4 +1,4 @@
-// Casa · onboarding
+// Rembit · onboarding
 // Primeiros passos depois de criar ou entrar numa casa, dicas do primeiro uso e datas para medir o teste.
 // Carregado como script normal: partilha variáveis com os outros ficheiros, pela ordem em index.html.
 
@@ -30,7 +30,7 @@ function markInviteShared(){if(!HOUSE.inviteSharedAt)houseSet('inviteSharedAt')}
 function startOnboarding(){
   const role=onbRole||(me==='L'?'initiator':'partner');
   onbSteps=STEPS[role].filter(s=>!(s==='install'&&standalone()));
-  // no iPhone os avisos só existem depois de pôr a Casa no ecrã inicial
+  // no iPhone os avisos só existem depois de pôr o Rembit no ecrã inicial
   if(isIOS){const a=onbSteps.indexOf('notif'),b=onbSteps.indexOf('install');if(a>-1&&b>-1){onbSteps[a]='install';onbSteps[b]='notif'}}
   let saved=0;try{saved=+(localStorage.getItem(onbKey())||0)}catch(e){}
   onbI=Math.min(saved,onbSteps.length);
@@ -68,7 +68,7 @@ async function prepInvite(){
   $('oiMsg').value='';$('oiH').textContent='A preparar o convite…';$('oiShare').disabled=true;
   let c;try{c=await getInvite()}catch(e){$('oiH').textContent='Não foi possível criar o convite. Podes fazê-lo mais tarde nas definições.';return}
   const link=location.origin+location.pathname+'#join-'+c.code,d=new Date(c.exp);
-  $('oiMsg').value=`Criei a nossa Casa 🏠 Assim nenhum de nós tem de andar a lembrar o outro da roupa, do lixo e afins. Juntas-te? ${link}`;
+  $('oiMsg').value=`Criei o nosso Rembit. Assim nenhum de nós tem de lembrar o outro da roupa, do lixo e afins. Entra aqui: ${link}`;
   $('oiH').textContent=`Válido até ${d.getDate()} ${MES[d.getMonth()]}, só pode ser usado uma vez. Podes mudar a mensagem.`;
   $('oiShare').disabled=false;
 }

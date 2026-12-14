@@ -1,4 +1,4 @@
-// Casa: relatório do teste (beta). Sem nomes nem tarefas, só datas e contagens.
+// Rembit: relatório do teste (beta). Sem nomes nem tarefas, só datas e contagens.
 // Corre à mão no GitHub Actions: Actions > Relatório do beta > Run workflow.
 import admin from 'firebase-admin';
 
