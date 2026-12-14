@@ -1,13 +1,66 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Troca pelos vossos dois emails (os mesmos com que vão entrar na app).
-    function member() {
-      return request.auth != null
-        && request.auth.token.email in ['EMAIL_DO_LUIS', 'EMAIL_DA_SOFIA'];
+
+    // ---- helpers ----
+    function signedIn() { return request.auth != null; }
+    function house(hid) { return get(/databases/$(database)/documents/households/$(hid)).data; }
+    function member(hid) { return signedIn() && request.auth.uid in house(hid).members; }
+    function text(v, max) { return v is string && v.size() <= max; }
+
+    function validItem(d) {
+      return d.keys().hasOnly(['title', 'due', 'w', 'part', 'owner', 'done', 'doneAt', 'createdAt'])
+        && text(d.title, 120) && d.title.size() > 0
+        && (!('due' in d) || d.due == null || text(d.due, 10))
+        && (!('owner' in d) || text(d.owner, 2))
+        && (!('part' in d) || text(d.part, 10))
+        && (!('done' in d) || d.done is bool);
     }
-    match /{document=**} {
-      allow read, write: if member();
+
+    function validEvent(d) {
+      return d.keys().hasOnly(['title', 'who', 'part', 'rep', 'days', 'dates', 'skip', 'createdAt'])
+        && text(d.title, 80) && d.title.size() > 0
+        && text(d.who, 2)
+        && (!('part' in d) || text(d.part, 10))
+        && d.days is list && d.days.size() <= 7
+        && d.dates is list && d.dates.size() <= 7
+        && (!('skip' in d) || (d.skip is list && d.skip.size() <= 400));
     }
+
+    // ---- each person: which household they belong to (no email, no name) ----
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['household'])
+        && text(request.resource.data.household, 40);
+      allow delete: if false;
+    }
+
+    // ---- households: only their members can see or change anything inside ----
+    match /households/{hid} {
+      allow read: if signedIn() && request.auth.uid in resource.data.members;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name', 'members', 'createdAt'])
+        && request.resource.data.members.keys().hasOnly([request.auth.uid])
+        && text(request.resource.data.name, 40);
+      allow update, delete: if false;   // joining a household comes with invites (step 2)
+
+      match /items/{id} {
+        allow read, delete: if member(hid);
+        allow create, update: if member(hid) && validItem(request.resource.data);
+      }
+      match /events/{id} {
+        allow read, delete: if member(hid);
+        allow create, update: if member(hid) && validEvent(request.resource.data);
+      }
+      match /tokens/{token} {
+        allow read, delete: if member(hid);
+        allow create, update: if member(hid)
+          && request.resource.data.keys().hasOnly(['uid', 'who', 'updatedAt'])
+          && request.resource.data.uid == request.auth.uid;
+      }
+    }
+
+    // Everything else (including the old shared lists) is closed by default.
   }
 }

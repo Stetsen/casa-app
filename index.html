@@ -57,9 +57,9 @@ h1{font:700 34px/1.05 Sora,sans-serif;margin:2px 0 4px}
     <button class="b1">Entrar</button><button type="button" class="b2" id="gNew">Criar conta</button></form>
     <p class="err" id="gErr" role="alert"></p>
   </div>
-  <div class="box" id="gWho" hidden>
-    <h1>Quem és?</h1><p>Só perguntamos uma vez. Serve para os avisos chegarem à pessoa certa.</p>
-    <div class="who"><button data-me="L">Luis</button><button data-me="S">Sofia</button></div>
+  <div class="box" id="gHouse" hidden>
+    <h1>Bem-vindo</h1><p>Ainda não tens uma casa. Cria a tua para começar. Se o teu par já criou uma, em breve vais poder juntar-te com um convite.</p>
+    <button class="b1" id="gHouseBtn">Criar casa</button>
   </div>
   <div class="box" id="gWait"><h1>Casa</h1><p>A carregar…</p></div>
 </section>
@@ -514,39 +514,47 @@ for(const f of [$('tForm'),$('eForm')]){
 const CFG=self.CASA_CONFIG;
 firebase.initializeApp(CFG.firebase);
 const auth=firebase.auth(),fs=firebase.firestore();
-let me='',unsub=[];
-function gate(which){for(const id of ['gLogin','gWho','gWait'])$(id).hidden=id!==which;$('gate').hidden=!which}
+let me='',hid='',unsub=[];
+function gate(which){for(const id of ['gLogin','gHouse','gWait'])$(id).hidden=id!==which;$('gate').hidden=!which}
 const ERR={'auth/invalid-credential':'Email ou palavra-passe errados.','auth/wrong-password':'Email ou palavra-passe errados.','auth/user-not-found':'Ainda não há conta com este email. Toca em "Criar conta".','auth/email-already-in-use':'Já existe conta com este email. Toca em "Entrar".','auth/weak-password':'A palavra-passe precisa de pelo menos 6 caracteres.','auth/invalid-email':'Esse email não parece válido.','auth/network-request-failed':'Sem internet.'};
 const showErr=e=>{$('gErr').textContent=ERR[e.code]||'Não deu: '+(e.code||e.message)};
 $('gForm').onsubmit=e=>{e.preventDefault();$('gErr').textContent='';auth.signInWithEmailAndPassword($('gEmail').value.trim(),$('gPass').value).catch(showErr)};
-$('gNew').onclick=()=>{if(!$('gForm').reportValidity())return;$('gErr').textContent='';auth.createUserWithEmailAndPassword($('gEmail').value.trim(),$('gPass').value).catch(showErr)};
-$('gWho').onclick=async e=>{const b=e.target.closest('[data-me]');if(!b)return;me=b.dataset.me;try{await fs.doc('people/'+auth.currentUser.uid).set({who:me})}catch(err){toast('Não foi possível guardar');return}start()};
+$('gNew').onclick=()=>{if(!$('gForm').reportValidity())return;$('gErr').textContent='';auth.createUserWithEmailAndPassword($('gEmail').value.trim(),$('gPass').value).then(c=>c.user.sendEmailVerification().catch(()=>{})).catch(showErr)};
+$('gHouseBtn').onclick=async()=>{
+  const u=auth.currentUser;if(!u)return;$('gHouseBtn').disabled=true;
+  const ref=fs.collection('households').doc();
+  try{await ref.set({name:'Casa',members:{[u.uid]:'L'},createdAt:Date.now()});await fs.doc('users/'+u.uid).set({household:ref.id})}
+  catch(e){$('gHouseBtn').disabled=false;toast('Não foi possível criar a casa');return}
+  hid=ref.id;me='L';start();
+};
 auth.onAuthStateChanged(async u=>{
   unsub.forEach(f=>f());unsub=[];
   if(!u){gate('gLogin');return}
   gate('gWait');
-  try{const p=await fs.doc('people/'+u.uid).get();me=p.exists?p.data().who:''}
-  catch(e){gate('gLogin');$('gErr').textContent='Esta conta não tem acesso à Casa. Confirma que o email está nas regras do Firebase.';auth.signOut();return}
-  if(!me){gate('gWho');return}
+  hid='';me='';
+  try{
+    const p=await fs.doc('users/'+u.uid).get();
+    if(p.exists&&p.data().household){
+      const h=await fs.doc('households/'+p.data().household).get();
+      const m=h.exists?(h.data().members||{})[u.uid]:'';
+      if(m){hid=h.id;me=m}
+    }
+  }catch(e){}
+  if(!hid){gate('gHouse');return}
   start();
 });
 function start(){
-  gate('');db=fs;
-  unsub.push(fs.collection('events').onSnapshot(s=>{events=s.docs.map(x=>({id:x.id,...x.data()}));render()},()=>{}));
-  unsub.push(fs.collection('items').onSnapshot(s=>{
+  gate('');
+  const base='households/'+hid+'/';
+  db={doc:p=>fs.doc(base+p),collection:c=>fs.collection(base+c)};
+  unsub.push(db.collection('events').onSnapshot(s=>{events=s.docs.map(x=>({id:x.id,...x.data()}));render()},()=>{}));
+  unsub.push(db.collection('items').onSnapshot(s=>{
     items=s.docs.map(x=>({id:x.id,...x.data()}));
     const cut=Date.now()-30*864e5;
-    for(const i of items)if(i.done&&i.doneAt&&i.doneAt<cut)fs.doc('items/'+i.id).delete().catch(()=>{});
-    if(!s.metadata.fromCache&&!items.length)importSeed();
+    for(const i of items)if(i.done&&i.doneAt&&i.doneAt<cut)db.doc('items/'+i.id).delete().catch(()=>{});
     render();
   },()=>{$('sub').textContent='Não foi possível carregar'}));
   setupPush(false);
-}
-async function importSeed(){
-  try{if(localStorage.getItem('casa-seeded'))return;localStorage.setItem('casa-seeded','1')}catch(e){}
-  try{const r=await fetch('seed.json');if(!r.ok)return;const d=await r.json();
-    for(const c of ['items','events'])for(const{id,...x}of d[c]||[])await fs.doc(c+'/'+id).set(x);
-  }catch(e){}
 }
 
 /* ---------- avisos ---------- */
@@ -558,7 +566,7 @@ async function setupPush(ask){
     if(ask&&(await Notification.requestPermission())!=='granted'){toast('Os avisos estão bloqueados. Ativa-os nas definições do Chrome para este site.');$('bell').hidden=true;return}
     const reg=await navigator.serviceWorker.register('firebase-messaging-sw.js');
     const token=await firebase.messaging().getToken({vapidKey:CFG.vapidKey,serviceWorkerRegistration:reg});
-    await fs.doc('tokens/'+token).set({who:me,uid:auth.currentUser.uid,updatedAt:Date.now()});
+    await db.doc('tokens/'+token).set({uid:auth.currentUser.uid,who:me,updatedAt:Date.now()});
     $('bell').hidden=true;if(ask)toast('Avisos ativados neste telemóvel');
   }catch(e){if(ask)toast('Não foi possível ativar os avisos');console.error(e)}
 }

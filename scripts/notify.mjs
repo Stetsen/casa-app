@@ -1,4 +1,4 @@
-// Casa: envia avisos às horas de cada altura (hora de Madrid).
+// Casa: envia avisos às horas de cada altura (hora de Madrid), casa a casa.
 // Corre no GitHub Actions. Precisa do segredo FIREBASE_SERVICE_ACCOUNT.
 import admin from 'firebase-admin';
 
@@ -25,13 +25,12 @@ const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
 const today = `${parts.year}-${parts.month}-${parts.day}`;
 const nowMin = (+parts.hour % 24) * 60 + +parts.minute;
 const dow = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(parts.weekday); // 0 = segunda
+const list = arr => arr.length <= 4 ? arr.join(', ') : arr.slice(0, 4).join(', ') + ` e mais ${arr.length - 4}`;
 
-const tokensSnap = await db.collection('tokens').get();
-const tokensFor = who => tokensSnap.docs.filter(d => d.data().who === who).map(d => d.id);
-
-async function send(who, title, body) {
-  const tokens = tokensFor(who);
-  if (!tokens.length) { console.log(`sem telemóveis registados para ${who}`); return; }
+// Envia a uma pessoa de uma casa (todos os telemóveis dela)
+async function send(house, tokensSnap, who, title, body) {
+  const tokens = tokensSnap.docs.filter(d => d.data().who === who).map(d => d.id);
+  if (!tokens.length) return;
   const res = await admin.messaging().sendEachForMulticast({
     tokens,
     notification: { title, body },
@@ -44,18 +43,13 @@ async function send(who, title, body) {
   await Promise.all(res.responses.map((r, i) => {
     const c = r.error?.code || '';
     if (c.includes('registration-token-not-registered') || c.includes('invalid-registration-token') || c.includes('invalid-argument'))
-      return db.doc('tokens/' + tokens[i]).delete();
+      return house.collection('tokens').doc(tokens[i]).delete();
   }));
-  console.log(`${who}: ${title} | ${body} -> ${res.successCount} ok, ${res.failureCount} falhas`);
-}
-
-if (force === 'test') {
-  for (const who of ['L', 'S']) await send(who, 'Casa', 'Os avisos estão a funcionar.');
-  process.exit(0);
+  console.log(`casa ${house.id.slice(0, 6)} · ${who}: ${res.successCount} ok, ${res.failureCount} falhas`);
 }
 
 // Que altura é agora?
-let slot = SLOTS.find(([k]) => k === force)?.[0];
+let slot = force === 'test' ? 'test' : SLOTS.find(([k]) => k === force)?.[0];
 if (!slot) {
   const hit = SLOTS.find(([, h, m]) => nowMin >= h * 60 + m && nowMin < h * 60 + m + WINDOW_MIN);
   if (!hit) { console.log(`nada a enviar às ${parts.hour}:${parts.minute}`); process.exit(0); }
@@ -65,28 +59,42 @@ if (!slot) {
   catch { console.log(`${slot} já enviado hoje`); process.exit(0); }
 }
 
-const items = (await db.collection('items').get()).docs.map(d => d.data());
-const events = (await db.collection('events').get()).docs.map(d => d.data());
-const list = arr => arr.length <= 4 ? arr.join(', ') : arr.slice(0, 4).join(', ') + ` e mais ${arr.length - 4}`;
+const houses = (await db.collection('households').get()).docs;
+console.log(`${houses.length} casa(s), altura: ${slot}`);
 
-for (const who of ['L', 'S']) {
-  const mine = items.filter(i => !i.done && i.due && i.due <= today && (!i.owner || i.owner === who));
-  let title, body;
-  if (slot === 'manha') {
-    const evs = events.filter(e => (e.who === 'A' || e.who === who) &&
-      (e.rep ? (e.days || []).includes(dow) && !(e.skip || []).includes(today) : (e.dates || []).includes(today)));
-    const bits = [];
-    if (mine.length) bits.push(`${mine.length} tarefa${mine.length > 1 ? 's' : ''}: ${list(mine.map(i => i.title))}`);
-    if (evs.length) bits.push('Agenda: ' + list(evs.map(e => e.title + (EVL[e.part] && e.part !== 'dia' ? ` (${EVL[e.part]})` : ''))));
-    if (!bits.length) continue;
-    title = 'Bom dia. Hoje na Casa';
-    body = bits.join(' · ');
-  } else {
-    let now = mine.filter(i => i.part === slot);
-    if (slot === 'noite') now = now.concat(mine.filter(i => !i.part));
-    if (!now.length) continue;
-    title = LABEL[slot];
-    body = (slot === 'noite' && now.some(i => !i.part) ? 'Ainda por fazer hoje: ' : '') + list(now.map(i => i.title));
+for (const h of houses) {
+  const house = h.ref;
+  const members = [...new Set(Object.values(h.data().members || {}))];
+  const tokensSnap = await house.collection('tokens').get();
+  if (!tokensSnap.size) continue;
+
+  if (slot === 'test') {
+    for (const who of members) await send(house, tokensSnap, who, 'Casa', 'Os avisos estão a funcionar.');
+    continue;
   }
-  await send(who, title, body);
+
+  const items = (await house.collection('items').get()).docs.map(d => d.data());
+  const events = slot === 'manha' ? (await house.collection('events').get()).docs.map(d => d.data()) : [];
+
+  for (const who of members) {
+    const mine = items.filter(i => !i.done && i.due && i.due <= today && (!i.owner || i.owner === who));
+    let title, body;
+    if (slot === 'manha') {
+      const evs = events.filter(e => (e.who === 'A' || e.who === who) &&
+        (e.rep ? (e.days || []).includes(dow) && !(e.skip || []).includes(today) : (e.dates || []).includes(today)));
+      const bits = [];
+      if (mine.length) bits.push(`${mine.length} tarefa${mine.length > 1 ? 's' : ''}: ${list(mine.map(i => i.title))}`);
+      if (evs.length) bits.push('Agenda: ' + list(evs.map(e => e.title + (EVL[e.part] && e.part !== 'dia' ? ` (${EVL[e.part]})` : ''))));
+      if (!bits.length) continue;
+      title = 'Bom dia. Hoje na Casa';
+      body = bits.join(' · ');
+    } else {
+      let now = mine.filter(i => i.part === slot);
+      if (slot === 'noite') now = now.concat(mine.filter(i => !i.part));
+      if (!now.length) continue;
+      title = LABEL[slot];
+      body = (slot === 'noite' && now.some(i => !i.part) ? 'Ainda por fazer hoje: ' : '') + list(now.map(i => i.title));
+    }
+    await send(house, tokensSnap, who, title, body);
+  }
 }

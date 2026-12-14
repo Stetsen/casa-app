@@ -25,7 +25,8 @@ Total time: about 45 minutes, done once on a computer.
 4. **Build > Authentication > Get started**, choose **Email/Password** and enable it.
 5. **Authentication > Settings > Authorized domains > Add domain**: add `YOURUSERNAME.github.io`.
 6. **Build > Firestore Database > Create database**. Pick a location in Europe (for example `europe-southwest1`, which is Madrid) and start in **production mode**.
-7. In Firestore, open the **Rules** tab, paste the contents of **`firestore.rules`**, replace the two emails with the ones you and Sofia will log in with, and click **Publish**. Only those two emails can read or write anything.
+7. In Firestore, open the **Rules** tab, paste the contents of **`firestore.rules`** and click **Publish**. Each household can only see its own data.
+7b. **Authentication > Settings > User actions**: make sure **Email enumeration protection** is turned on.
 8. **Project settings (gear icon) > Cloud Messaging > Web Push certificates > Generate key pair**. Copy the key into `vapidKey` in `config.js`.
 
 ## 3. Turn on the website (2 min)
@@ -46,11 +47,10 @@ Total time: about 45 minutes, done once on a computer.
 
 1. Open the app link in **Chrome**.
 2. Type your email and a password, then tap **Criar conta**. Next time, use **Entrar**.
-3. Tap your name once ("Quem és?").
+3. Tap **Criar casa** (inviting your partner comes in a later update).
 4. Tap **Ativar avisos** (the yellow button at the top) and allow notifications.
 5. Chrome menu (⋮) > **Install app** or **Add to home screen**.
 
-Your current tasks from the Claude version are copied in automatically the first time someone opens the new app.
 
 ## 6. Test it
 
