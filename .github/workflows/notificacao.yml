@@ -14,8 +14,9 @@ on:
         type: choice
         options: [test, manha, almoco, fim, noite, auto]
 
+# Só leitura por defeito; só o keepalive pode escrever no repositório.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   notify:
@@ -23,10 +24,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install --no-audit --no-fund
+      - run: npm install --no-audit --no-fund --ignore-scripts
       - run: node scripts/notify.mjs
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
@@ -36,6 +39,8 @@ jobs:
   keepalive:
     if: github.event.schedule == '0 3 1 * *'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - run: |
