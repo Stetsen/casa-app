@@ -6,6 +6,7 @@
 const CFG=self.CASA_CONFIG;
 firebase.initializeApp(CFG.firebase);
 const auth=firebase.auth(),fs=firebase.firestore();
+auth.languageCode='pt';   // emails do Firebase (verificação, nova palavra-passe) em português
 let me='',hid='',unsub=[],onbPending=false,onbRole='';
 function gate(which){for(const id of ['gLogin','gHouse','gJoin','gName','gQuick','gInvite','gNotif','gInstall','gWait'])$(id).hidden=id!==which;$('gate').hidden=!which}
 
@@ -24,6 +25,16 @@ function clearJoin(){joinCode='';try{sessionStorage.removeItem('casa-join')}catc
 const ERR={'auth/invalid-credential':'Email ou palavra-passe errados.','auth/wrong-password':'Email ou palavra-passe errados.','auth/user-not-found':'Ainda não há conta com este email. Toca em "Criar conta".','auth/email-already-in-use':'Já existe conta com este email. Toca em "Entrar".','auth/weak-password':'A palavra-passe precisa de pelo menos 6 caracteres.','auth/invalid-email':'Esse email não parece válido.','auth/network-request-failed':'Sem internet.'};
 const showErr=e=>{$('gErr').textContent=ERR[e.code]||'Não deu: '+(e.code||e.message)};
 $('gForm').onsubmit=e=>{e.preventDefault();$('gErr').textContent='';auth.signInWithEmailAndPassword($('gEmail').value.trim(),$('gPass').value).catch(showErr)};
+$('gForgot').onclick=async()=>{
+  const em=$('gEmail').value.trim();$('gOk').hidden=true;
+  if(!em){$('gErr').textContent='Escreve primeiro o teu email, depois toca outra vez em "Esqueci-me da palavra-passe".';$('gEmail').focus();return}
+  $('gErr').textContent='';$('gForgot').disabled=true;
+  try{await auth.sendPasswordResetEmail(em)}
+  catch(e){if(e.code==='auth/invalid-email'||e.code==='auth/network-request-failed'){showErr(e);$('gForgot').disabled=false;return}}
+  // a mesma mensagem quer a conta exista ou não, para não revelar que emails têm conta
+  $('gOk').textContent='Se existir uma conta com este email, enviámos um link para criares uma nova palavra-passe. Vê também o spam.';$('gOk').hidden=false;
+  setTimeout(()=>{$('gForgot').disabled=false},30000);
+};
 $('gNew').onclick=()=>{if(!$('gForm').reportValidity())return;$('gErr').textContent='';auth.createUserWithEmailAndPassword($('gEmail').value.trim(),$('gPass').value).then(c=>c.user.sendEmailVerification().catch(()=>{})).catch(showErr)};
 
 /* ---------- criar casa ---------- */

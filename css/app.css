@@ -160,6 +160,8 @@ nav.tabs button[aria-current=page]{color:var(--ink)}
 /* ---------- part 2: onboarding ---------- */
 .gate .box{padding:16px 0}
 .gate .step{font-size:13px;font-weight:700;color:#2b59c3;margin:0 0 4px}
+.gate .b4{width:100%;min-height:40px;color:var(--mute);font-weight:600;font-size:14px}
+.gate .okmsg{background:color-mix(in srgb,#0f8b8d 14%,var(--card));color:var(--ink);border-radius:12px;padding:10px 12px;font-weight:600;margin:10px 0 0}
 .gate .fine{font-size:13px;margin-top:18px}
 .gate .fine a{color:#2b59c3;font-weight:600}
 .gate .hint{font-size:13px;color:var(--mute);margin:8px 0 0}
