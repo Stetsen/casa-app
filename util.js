@@ -11,13 +11,19 @@ const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const DN=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
 const DNL=['segunda','terça','quarta','quinta','sexta','sábado','domingo'];
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-const NAMES={L:'Luis',S:'Sofia',A:'Os dois'};
+const NAMES={L:'',S:'',A:'Os dois'};   // nomes vêm da casa (Firebase)
 const WHEN=[['today','Hoje'],['tomorrow','Amanhã'],['date','Outro dia'],['any','Quando der']];
 const PARTS=[['','Qualquer altura'],['manha','Manhã'],['almoco','Almoço'],['fim','Fim do trabalho'],['noite','Noite']];
 const PL={manha:'De manhã',almoco:'Ao almoço',fim:'Fim do trabalho',noite:'À noite'};
 const PO={manha:1,almoco:2,fim:3,noite:4,'':9};
-const TQ=['Lavar roupa','Estender roupa','Pôr loiça a lavar','Arrumar loiça','Levar o lixo','Lavar os lençóis','Comprar comida do Garby'];
-const EQ=['Ginásio','Escritório','Passeio Garby'];
+const DEFAULT_TQ=['Lavar roupa','Estender roupa','Pôr loiça a lavar','Arrumar loiça','Levar o lixo','Lavar os lençóis'];
+const DEFAULT_EQ=['Ginásio','Escritório'];
+let TQ=DEFAULT_TQ.slice(),EQ=DEFAULT_EQ.slice();   // a casa pode personalizar
+let HOUSE={members:{}};
+const slotsIn=()=>['L','S'].filter(x=>Object.values(HOUSE.members||{}).includes(x));
+const who2=()=>slotsIn().map(x=>[x,esc(NAMES[x]||'Sem nome')]);
+const taskWhoOpts=()=>[['','Qualquer um'],...who2()];
+const evWhoOpts=()=>{const m=who2();return m.length>1?[['A','Os dois'],...m]:m};
 const EPARTS=[['dia','Dia todo'],['manha','Manhã'],['tarde','Tarde'],['noite','Noite']];
 const EPL={dia:'Dia todo',manha:'Manhã',tarde:'Tarde',noite:'Noite'},EPO={dia:0,manha:1,tarde:2,noite:3};
 const epl=p=>EPL[p]||PL[p]||'';
