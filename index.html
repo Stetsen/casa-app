@@ -16,36 +16,19 @@
 
 <section class="gate" id="gate">
   <div class="box" id="gLogin">
-    <h1>Casa</h1><p class="inv" id="gInv" hidden>Recebeste um convite para uma Casa. Cria conta ou entra para te juntares.</p><p>Entra com a tua conta. Da primeira vez, escreve o teu email e uma palavra-passe e toca em "Criar conta".</p>
+    <h1>Casa</h1><p>Entra com a tua conta. Da primeira vez, escreve o teu email e uma palavra-passe e toca em "Criar conta".</p>
     <form id="gForm"><input id="gEmail" type="email" autocomplete="email" placeholder="Email" required><input id="gPass" type="password" autocomplete="current-password" placeholder="Palavra-passe (6+ caracteres)" required minlength="6">
     <button class="b1">Entrar</button><button type="button" class="b2" id="gNew">Criar conta</button></form>
     <p class="err" id="gErr" role="alert"></p>
   </div>
   <div class="box" id="gHouse" hidden>
-    <h1>Bem-vindo</h1><p>Vamos criar a vossa casa. Depois podes convidar o teu par.</p>
-    <form id="gHouseF">
-      <label class="gl" for="gHName">Como te chamas?</label><input id="gHName" maxlength="30" autocomplete="given-name" required>
-      <label class="gl" for="gHHouse">Nome da casa <span>(opcional)</span></label><input id="gHHouse" maxlength="40" placeholder="Ex.: Casa de Ventas">
-      <button class="b1" id="gHouseBtn">Criar casa</button>
-    </form>
-  </div>
-  <div class="box" id="gJoin" hidden>
-    <h1 id="gJT">Convite</h1><p id="gJP">A ver o convite…</p>
-    <form id="gJoinF" hidden>
-      <label class="gl" for="gJName">Como te chamas?</label><input id="gJName" maxlength="30" autocomplete="given-name" required>
-      <button class="b1" id="gJoinBtn">Juntar-me</button>
-    </form>
-    <button type="button" class="b2" id="gJOut" hidden>Terminar sessão</button>
-  </div>
-  <div class="box" id="gName" hidden>
-    <h1>Como te chamas?</h1><p>O teu nome aparece ao teu par nas tarefas e na Semana.</p>
-    <form id="gNameF"><input id="gNName" maxlength="30" autocomplete="given-name" required><button class="b1">Guardar</button></form>
+    <h1>Bem-vindo</h1><p>Ainda não tens uma casa. Cria a tua para começar. Se o teu par já criou uma, em breve vais poder juntar-te com um convite.</p>
+    <button class="b1" id="gHouseBtn">Criar casa</button>
   </div>
   <div class="box" id="gWait"><h1>Casa</h1><p>A carregar…</p></div>
 </section>
 <header>
   <div class="wrap">
-    <button class="gear" id="gear" aria-label="Definições"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <div class="hrow">
       <div><p class="kicker" id="kick">Casa</p><h1 id="h1">Tarefas</h1><p class="sub" id="sub">A carregar…</p></div>
       <button class="bell" id="bell" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Ativar avisos</button>
@@ -56,7 +39,6 @@
 
 <main class="wrap">
   <section id="vTasks" aria-label="Tarefas">
-    <div class="wait" id="waitBan" hidden><span>À espera do teu par</span><button type="button" id="waitBtn">Convidar</button></div>
     <form class="add min" id="tForm">
       <div class="top"><input id="tIn" placeholder="O que é preciso fazer?" autocomplete="off" maxlength="120" aria-label="O que é preciso fazer"><button type="button" class="plus" data-open aria-label="Nova tarefa">+</button></div>
       <p class="lb">Ou escolhe uma comum</p><div class="qk" id="tQuick"></div>
@@ -98,40 +80,6 @@
     <div class="sec" id="shSec"></div>
   </form>
 </section>
-<section class="settings" id="settings" role="dialog" aria-modal="true" aria-labelledby="stT" hidden>
-  <div class="wrap">
-    <div class="shead"><h2 id="stT">Definições</h2><button id="stX">Fechar</button></div>
-    <div id="stMain">
-      <form id="stNames" class="card">
-        <label class="gl" for="stMe">O teu nome</label><input id="stMe" maxlength="30" required>
-        <label class="gl" for="stHouse">Nome da casa <span>(opcional)</span></label><input id="stHouse" maxlength="40">
-        <button class="b1">Guardar</button>
-      </form>
-      <div class="card">
-        <h3>Tarefas rápidas</h3><p class="hint">Os botões que aparecem ao adicionar uma tarefa. São iguais para os dois.</p>
-        <div class="qedit" id="stQuick"></div>
-        <form id="stQF" class="row"><input id="stQIn" maxlength="60" placeholder="Nova tarefa rápida" aria-label="Nova tarefa rápida"><button class="b1 sm">Adicionar</button></form>
-      </div>
-      <div class="card">
-        <h3>Eventos rápidos</h3><p class="hint">Os botões que aparecem ao adicionar algo na Semana.</p>
-        <div class="qedit" id="stEQuick"></div>
-        <form id="stEQF" class="row"><input id="stEQIn" maxlength="60" placeholder="Novo evento rápido" aria-label="Novo evento rápido"><button class="b1 sm">Adicionar</button></form>
-      </div>
-      <div class="card" id="stPartner"></div>
-      <button type="button" class="b2 out" id="stOut">Terminar sessão</button>
-    </div>
-    <div id="stInvite" hidden>
-      <div class="card">
-        <h3>Convidar o teu par</h3>
-        <p class="hint" id="stInvH">A preparar o convite…</p>
-        <label class="gl" for="stMsg">Mensagem</label><textarea id="stMsg" rows="5"></textarea>
-        <button type="button" class="b1" id="stShare">Partilhar convite</button>
-        <button type="button" class="b2" id="stCopy">Copiar mensagem</button>
-      </div>
-      <button type="button" class="b2" id="stBack">Voltar</button>
-    </div>
-  </div>
-</section>
 <div class="toast" id="toast" role="status" hidden><span id="toastT"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -144,7 +92,6 @@
 <script src="js/tasks.js"></script>
 <script src="js/week.js"></script>
 <script src="js/firebase.js"></script>
-<script src="js/settings.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
