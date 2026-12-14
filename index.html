@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casa</title>
+<meta name="theme-color" content="#2b59c3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0d1321);--card:light-dark(#fff,#161f33);--soft:light-dark(#eef2fb,#1e2942);--ink:light-dark(#121a2b,#eef1f8);--mute:light-dark(#5d6680,#9aa3bb);--line:light-dark(#e2e7f2,#253049);--tasks:#2b59c3;--week:#6b3fa0;--acc:var(--tasks);--L:#2b59c3;--S:#e9533f;--A:#e0a400;--late:light-dark(#c2381f,#ff8a73)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body.wk{--acc:var(--week)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid #ffc93c;outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--acc);color:#fff;padding:22px 0 18px;transition:background .25s}
+.kicker{font-size:14px;font-weight:600;opacity:.85;margin:0}
+h1{font:700 34px/1.05 Sora,sans-serif;margin:2px 0 4px}
+.sub{margin:0;opacity:.9;font-size:15px}
+.hrow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.wnav{display:flex;gap:6px}
+.wnav button{width:44px;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;font-size:24px;line-height:1}
+.wnav .now{width:auto;padding:0 12px;font-size:14px;font-weight:600}
+.filter{display:flex;gap:4px;margin-top:16px;background:rgba(0,0,0,.18);padding:4px;border-radius:12px}
+.bell{display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:12px;background:#ffc93c;color:#121a2b;font-weight:700;font-size:14px}
+.bell svg{width:18px;height:18px}
+.gate{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;place-items:center;padding:24px}
+.gate .box{width:100%;max-width:380px}
+.gate h1{color:var(--ink);font-size:40px}
+.gate p{color:var(--mute);margin:6px 0 20px}
+.gate input{display:block;width:100%;height:52px;margin-top:10px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);font-size:17px}
+.gate .b1{width:100%;margin-top:16px;height:52px;border-radius:12px;background:#2b59c3;color:#fff;font-weight:700;font-size:17px}
+.gate .b2{width:100%;margin-top:8px;color:#2b59c3;font-weight:700}
+.gate .err{color:var(--late);font-weight:600;min-height:24px;margin:10px 0 0}
+.gate .who{display:flex;gap:10px;margin-top:10px}.gate .who button{flex:1;height:64px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-weight:700;font-size:18px}
+.filter button{flex:1;min-height:38px;border-radius:9px;color:#fff;font-weight:600;font-size:14px;opacity:.85}
+.filter button[aria-pressed=true]{background:#fff;color:var(--acc);opacity:1}
+</style>
+<section class="gate" id="gate">
+  <div class="box" id="gLogin">
+    <h1>Casa</h1><p>Entra com a tua conta. Da primeira vez, escreve o teu email e uma palavra-passe e toca em "Criar conta".</p>
+    <form id="gForm"><input id="gEmail" type="email" autocomplete="email" placeholder="Email" required><input id="gPass" type="password" autocomplete="current-password" placeholder="Palavra-passe (6+ caracteres)" required minlength="6">
+    <button class="b1">Entrar</button><button type="button" class="b2" id="gNew">Criar conta</button></form>
+    <p class="err" id="gErr" role="alert"></p>
+  </div>
+  <div class="box" id="gWho" hidden>
+    <h1>Quem és?</h1><p>Só perguntamos uma vez. Serve para os avisos chegarem à pessoa certa.</p>
+    <div class="who"><button data-me="L">Luis</button><button data-me="S">Sofia</button></div>
+  </div>
+  <div class="box" id="gWait"><h1>Casa</h1><p>A carregar…</p></div>
+</section>
+<header>
+  <div class="wrap">
+    <div class="hrow">
+      <div><p class="kicker" id="kick">Casa</p><h1 id="h1">Tarefas</h1><p class="sub" id="sub">A carregar…</p></div>
+      <button class="bell" id="bell" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Ativar avisos</button>
+      <div class="wnav" id="wnav" hidden><button id="wPrev" aria-label="Semana anterior">‹</button><button class="now" id="wNow">Hoje</button><button id="wNext" aria-label="Semana seguinte">›</button></div>
+    </div>
+  </div>
+</header>
+
+<style>
+main{padding-top:6px}
+.add{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:16px}
+.add .row{display:flex;gap:8px}
+.add input{flex:1;height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);font-size:17px}
+.add .go{background:var(--acc);color:#fff;font-weight:700;border-radius:12px;padding:0 18px}
+.add .seg{margin-top:10px}
+.add .chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;font-weight:600;min-height:32px}
+.add .chk input{flex:none;width:20px;height:20px;accent-color:var(--week)}
+.qk{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.qk button{min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;font-weight:600}
+.qk button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.add .full{display:block;width:100%}
+.add #tDay .seg,.add #tPart .seg{margin-top:6px}
+.add .seg.sub{border-top:0;padding-top:0}
+.add .top{display:flex;gap:8px}
+.add .top input{flex:1}
+.plus{width:50px;flex:none;border-radius:12px;background:var(--acc);color:#fff;font-size:28px;font-weight:600;line-height:1}
+.add:not(.min) .plus{display:none}
+.add.min>:not(.top){display:none}
+.close{width:100%;margin-top:6px;color:var(--mute);font-weight:600;font-size:14px}
+.cta{width:100%;margin-top:16px;height:52px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:17px}
+.pick{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border-radius:10px;background:var(--soft);font-size:14px;font-weight:600;cursor:pointer}
+.pick[aria-pressed=true]{background:var(--acc);color:#fff}
+.pick input,.add .pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer}
+.pick:focus-within{outline:3px solid #ffc93c;outline-offset:2px}
+.dt,.add .dt{display:block;width:100%;height:46px;margin-top:8px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px}
+.add .lb{font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 0}
+
+h2{font:600 15px/1.2 Sora,sans-serif;margin:22px 0 8px;display:flex;justify-content:space-between}
+h2 span{color:var(--mute);font-weight:600}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.it{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;min-height:60px}
+.tick{width:52px;align-self:stretch;display:grid;place-items:center;flex:none}
+.tick span{width:26px;height:26px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;transition:background .15s}
+.tick:hover span{border-color:var(--tasks)}
+.done .tick span{background:var(--tasks);border-color:var(--tasks)}
+.done .tick span::after{content:"";width:10px;height:6px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
+.open{flex:1;display:block;text-align:start;padding:8px 14px 8px 0;min-height:60px}
+.t{display:block;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.done .t{text-decoration:line-through;color:var(--mute)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;font-size:13px;color:var(--mute);align-items:center}
+.tag{display:inline-flex;align-items:center;gap:5px;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.dot.L{background:var(--L)}.dot.S{background:var(--S)}.dot.A{background:var(--A)}
+.late{color:var(--late);font-weight:700}
+.empty{color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center}
+.more{width:100%;margin-top:22px;border-radius:12px;background:var(--soft);font-weight:600;color:var(--mute)}
+</style>
+<main class="wrap">
+  <section id="vTasks" aria-label="Tarefas">
+    <form class="add min" id="tForm">
+      <div class="top"><input id="tIn" placeholder="O que é preciso fazer?" autocomplete="off" maxlength="120" aria-label="O que é preciso fazer"><button type="button" class="plus" data-open aria-label="Nova tarefa">+</button></div>
+      <p class="lb">Ou escolhe uma comum</p><div class="qk" id="tQuick"></div>
+      <p class="lb">Quando</p><div id="tDay"></div>
+      <p class="lb">A que altura</p><div id="tPart"></div>
+      <button class="cta">Adicionar tarefa</button>
+      <button type="button" class="close" data-close>Fechar</button>
+    </form>
+    <div id="list"><div class="empty">A carregar…</div></div></section>
+
+<style>
+.day{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.dn{text-align:center;border-radius:14px;padding:6px 0;background:var(--card);border:1px solid var(--line);align-self:start}
+.dn small{display:block;font-size:12px;font-weight:600;color:var(--mute)}
+.dn b{display:block;font:700 21px/1.1 Sora,sans-serif}
+.today .dn{background:var(--week);border-color:var(--week);color:#fff}.today .dn small{color:#fff;opacity:.85}
+.past{opacity:.6}
+.dc{display:grid;gap:6px;align-content:center;min-height:56px}
+.ev{display:flex;align-items:center;gap:8px;width:100%;text-align:start;padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);border-left:6px solid}
+.ev.L{border-left-color:var(--L)}.ev.S{border-left-color:var(--S)}.ev.A{border-left-color:var(--A)}
+.ev b{flex:1;font-weight:600}
+.ev small{color:var(--mute);font-size:13px;text-align:end}
+.tk{display:flex;align-items:center;border:1px dashed var(--line);border-radius:12px;min-height:44px}
+.tk .tick{width:44px}.tk .tick span{width:20px;height:20px}
+.tk .open{min-height:44px;padding:6px 10px 6px 0;font-size:14px;color:var(--mute)}
+.tk .open b{color:var(--ink);font-weight:600}
+.free{color:var(--mute);font-size:14px}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin:14px 0 2px}
+</style>
+  <section id="vWeek" aria-label="Semana" hidden>
+    <form class="add min" id="eForm">
+      <div class="top"><input id="eIn" placeholder="Novo evento, ex.: ginásio" autocomplete="off" maxlength="80" aria-label="O quê"><button type="button" class="plus" data-open aria-label="Novo evento">+</button></div>
+      <p class="lb">Ou escolhe um comum</p><div class="qk" id="eQuick"></div>
+      <p class="lb">Quem</p><div id="eWhoC"></div>
+      <p class="lb">Que dias</p><div id="eDaysC"></div>
+      <p class="lb">Quando</p><div id="ePartC"></div>
+      <button class="cta">Adicionar evento</button>
+      <button type="button" class="close" data-close>Fechar</button>
+    </form>
+    <div id="week"></div>
+  </section>
+</main>
+
+<style>
+.fab{position:fixed;right:max(16px,calc(50% - 304px));bottom:88px;height:56px;padding:0 22px 0 18px;border-radius:18px;background:var(--acc);color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(10,20,60,.3);z-index:5;transition:background .25s}
+.fab svg{width:22px;height:22px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 12px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs button{flex:1;max-width:200px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:600;color:var(--mute);min-height:58px;justify-content:center;border-radius:14px}
+nav.tabs svg{width:24px;height:24px;padding:2px 14px;box-sizing:content-box;border-radius:999px}
+nav.tabs button[aria-current=page]{color:var(--ink)}
+#tbT[aria-current=page] svg{background:color-mix(in srgb,var(--tasks) 18%,transparent);color:var(--tasks)}
+#tbW[aria-current=page] svg{background:color-mix(in srgb,var(--week) 20%,transparent);color:var(--week)}
+</style>
+<nav class="tabs" aria-label="Vistas">
+  <button id="tbT" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>Tarefas</button>
+  <button id="tbW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Semana</button>
+</nav>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(5,10,25,.45);z-index:10}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:640px;max-height:92vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));z-index:11;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 8px}
+.shead{display:flex;align-items:center;justify-content:space-between}
+.shead h2{margin:0;font-size:20px}
+.shead button{color:var(--mute);font-weight:600;padding:0 6px}
+.badge{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--acc);border-radius:999px;padding:2px 10px;margin-bottom:4px}
+.f{margin-top:16px}
+.f>label,.f>.lb{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:6px}
+.f input{width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);font-size:17px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;padding:0 13px;border-radius:10px;background:var(--soft);font-size:14px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.seg.sub button[aria-pressed=true],.add .seg.sub button[aria-pressed=true]{background:#0f8b8d;color:#fff}
+.seg.days button{flex:1;min-width:42px;padding:0 4px;display:flex;flex-direction:column;justify-content:center;line-height:1.1;min-height:48px}
+.seg.days small{font-size:11px;opacity:.8}
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sug button{min-height:34px;padding:0 10px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--mute)}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.save{width:100%;margin-top:22px;height:54px;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;font-size:17px}
+.sec{display:flex;gap:8px;margin-top:10px}
+.sec button{flex:1;border-radius:12px;background:var(--soft);font-weight:600;font-size:14px}
+.sec .del{color:var(--late)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;display:flex;align-items:center;gap:10px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:20;max-width:calc(100% - 32px)}
+.toast button{color:#ffc93c;font-weight:700;min-height:36px;padding:0 8px}
+</style>
+<div class="scrim" id="scrim" hidden></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden>
+  <div class="grab"></div>
+  <span class="badge" id="shB"></span>
+  <div class="shead"><h2 id="shT"></h2><button id="shX">Cancelar</button></div>
+  <form id="shF">
+    <div class="f"><label for="shI" id="shL"></label><input id="shI" autocomplete="off" maxlength="120"><div class="sug" id="shS"></div></div>
+    <div id="shC"></div>
+    <button class="save" type="submit" id="shOk"></button>
+    <div class="sec" id="shSec"></div>
+  </form>
+</section>
+<div class="toast" id="toast" role="status" hidden><span id="toastT"></span><button id="undo">Desfazer</button></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const DN=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+const DNL=['segunda','terça','quarta','quinta','sexta','sábado','domingo'];
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const NAMES={L:'Luis',S:'Sofia',A:'Os dois'};
+const WHEN=[['today','Hoje'],['tomorrow','Amanhã'],['date','Outro dia'],['any','Quando der']];
+const PARTS=[['','Qualquer altura'],['manha','Manhã'],['almoco','Almoço'],['fim','Fim do trabalho'],['noite','Noite']];
+const PL={manha:'De manhã',almoco:'Ao almoço',fim:'Fim do trabalho',noite:'À noite'};
+const PO={manha:1,almoco:2,fim:3,noite:4,'':9};
+const TQ=['Lavar roupa','Estender roupa','Pôr loiça a lavar','Arrumar loiça','Levar o lixo','Lavar os lençóis','Comprar comida do Garby'];
+const EQ=['Ginásio','Escritório','Passeio Garby'];
+const EPARTS=[['dia','Dia todo'],['manha','Manhã'],['tarde','Tarde'],['noite','Noite']];
+const EPL={dia:'Dia todo',manha:'Manhã',tarde:'Tarde',noite:'Noite'},EPO={dia:0,manha:1,tarde:2,noite:3};
+const epl=p=>EPL[p]||PL[p]||'';
+
+let showNext=false,view='tasks',filter='all',weekOff=0,items=[],events=[],db=null,showDone=false,sh=null,undoFn=null,toastTimer;
+const todayK=()=>ds(new Date());
+const monday=off=>{const t=new Date();t.setHours(0,0,0,0);return addDays(t,-((t.getDay()+6)%7)+7*off)};
+const dow=d=>(d.getDay()+6)%7;
+function dueFor(w){const t=new Date();if(w==='today')return ds(t);if(w==='tomorrow')return ds(addDays(t,1));if(w==='week')return ds(addDays(t,6-dow(t)));return null}
+function whenOf(it){const t=todayK();if(!it.due)return'any';if(it.due===t)return'today';if(it.due===ds(addDays(new Date(),1)))return'tomorrow';if(it.due>t)return'date';return''}
+function nextDow(i){const t=new Date(),d=(i-dow(t)+7)%7||7;return ds(addDays(t,d))}
+function wdSeg(n,date){return `<div class="seg days" data-n="${n}" role="group" aria-label="Dia da semana" style="margin-top:8px">${DN.map((d,i)=>{const k=nextDow(i);return `<button type="button" data-v="${i}" aria-pressed="${date===k}">${d}<small>${parse(k).getDate()}</small></button>`}).join('')}</div>`}
+function pick(id,val,on){return `<label class="pick" aria-pressed="${on}"><span>${on&&val?fmtD(val):'Outro dia'}</span><input type="date" id="${id}" min="${todayK()}" value="${esc(val||'')}" aria-label="Escolher outro dia"></label>`}
+function daySeg(n,opts,val,id,date){return `<div class="seg" data-n="${n}" role="group">${opts.map(([v,l])=>v==='date'?pick(id,date,val==='date'):`<button type="button" data-v="${v}" aria-pressed="${val===v}">${l}</button>`).join('')}</div>`}
+const fmtD=k=>{const d=parse(k);return DN[dow(d)]+' '+d.getDate()+' '+MES[d.getMonth()]};
+function ago(ms){const m=Math.round((Date.now()-ms)/60000);if(m<1)return'agora mesmo';if(m<60)return'há '+m+' min';const h=Math.round(m/60);if(h<24)return'há '+h+'h';const d=Math.round(h/24);return d===1?'ontem':'há '+d+' dias'}
+const showP=()=>true;
+
+/* ---------- navegação ---------- */
+function setView(v){
+  view=v;document.body.classList.toggle('wk',v==='week');
+  $('tbT').toggleAttribute('aria-current',v==='tasks');$('tbW').toggleAttribute('aria-current',v==='week');
+  if(v==='tasks')$('tbT').setAttribute('aria-current','page');else $('tbW').setAttribute('aria-current','page');
+  $('vTasks').hidden=v!=='tasks';$('vWeek').hidden=v!=='week';$('wnav').hidden=v!=='week';
+  $('h1').textContent=v==='tasks'?'Tarefas':'Semana';
+  render();window.scrollTo(0,0);
+}
+$('tbT').onclick=()=>setView('tasks');$('tbW').onclick=()=>setView('week');
+$('wPrev').onclick=()=>{weekOff--;drawAdd();render()};$('wNext').onclick=()=>{weekOff++;drawAdd();render()};$('wNow').onclick=()=>{weekOff=0;drawAdd();render()};
+
+/* ---------- lista ---------- */
+function taskMeta(it,t){
+  const m=[];
+  if(it.done)m.push(`Feita ${esc(ago(it.doneAt))}`);
+  else{
+    if(it.due&&it.due<t){const d=Math.round((parse(t)-parse(it.due))/864e5);m.push(`<span class="late">${d===1?'Atrasada desde ontem':'Atrasada '+d+' dias'}</span>`)}
+    if(it.due&&it.due>ds(addDays(new Date(),1)))m.push(it.w==='week'?'Até '+fmtD(it.due):fmtD(it.due));
+    if(PL[it.part])m.push(PL[it.part]);
+  }
+  if(it.owner)m.push(`<span class="tag"><i class="dot ${it.owner}"></i>${NAMES[it.owner]}</span>`);
+  return m.join(' · ');
+}
+function row(it,t){
+  return `<li class="it${it.done?' done':''}"><button class="tick" data-tick="${esc(it.id)}" aria-label="${it.done?'Desmarcar':'Marcar como feita'}: ${esc(it.title)}"><span></span></button>
+  <button class="open" data-task="${esc(it.id)}"><span class="t">${esc(it.title)}</span>${(()=>{const m=taskMeta(it,t);return m?`<span class="meta">${m}</span>`:''})()}</button></li>`;
+}
+function renderTasks(){
+  const t=todayK(),tom=ds(addDays(new Date(),1));
+  const open=items.filter(i=>!i.done&&showP(i.owner));
+  const sortF=(a,b)=>(a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:(PO[a.part||'']-PO[b.part||''])||a.createdAt-b.createdAt;
+  const groups=[['Hoje',i=>i.due&&i.due<=t,true],['Amanhã',i=>i.due===tom],['Mais à frente',i=>i.due&&i.due>tom],['Quando der',i=>!i.due]];
+  const sod=new Date().setHours(0,0,0,0);
+  const doneToday=items.filter(i=>i.done&&i.doneAt>=sod&&showP(i.owner)).sort((a,b)=>a.doneAt-b.doneAt);
+  let h='',used=new Set();
+  let later=0,laterH='';
+  for(const[n,f,always]of groups){
+    const g=open.filter(i=>!used.has(i.id)&&f(i)).sort(sortF);g.forEach(i=>used.add(i.id));
+    if(!always){if(g.length){later+=g.length;laterH+=`<h2>${n}<span>${g.length}</span></h2><ul class="list">${g.map(i=>row(i,t)).join('')}</ul>`}continue}
+    const dt=always?doneToday:[];
+    if(!g.length&&!dt.length&&!always)continue;
+    h+=`<h2>${n}<span>${dt.length?`${dt.length} de ${g.length+dt.length} feitas`:g.length||''}</span></h2>`;
+    h+=g.length||dt.length?`<ul class="list">${g.map(i=>row(i,t)).join('')}${dt.map(i=>row(i,t)).join('')}</ul>`:`<div class="empty">Nada para hoje.</div>`;
+  }
+  if(later){h+=`<button class="more" id="tgNext" aria-expanded="${showNext}">${showNext?'Esconder próximas':`Ver próximas (${later})`}</button>`;if(showNext)h+=laterH}
+  const done=items.filter(i=>i.done&&i.doneAt<sod&&i.doneAt>Date.now()-7*864e5&&showP(i.owner)).sort((a,b)=>b.doneAt-a.doneAt);
+  if(done.length){
+    h+=`<button class="more" id="tgDone" aria-expanded="${showDone}">${showDone?'Esconder':'Ver'} feitas nos últimos 7 dias (${done.length})</button>`;
+    if(showDone)h+=`<ul class="list" style="margin-top:8px">${done.map(i=>row(i,t)).join('')}</ul>`;
+  }
+  $('list').innerHTML=h;
+  const n=items.filter(i=>!i.done&&i.due&&i.due<=t).length,late=items.filter(i=>!i.done&&i.due&&i.due<t&&showP(i.owner)).length;
+  $('sub').textContent=n?`${n} para hoje`+(late?` · ${late} atrasada${late>1?'s':''}`:''):'Nada por fazer hoje';
+}
+$('list').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='tgDone'){showDone=!showDone;render()}
+  else if(b.id==='tgNext'){showNext=!showNext;render()}
+  else if(b.dataset.tick)toggleDone(b.dataset.tick);
+  else if(b.dataset.task)openTask(b.dataset.task);
+};
+function toggleDone(id){
+  const it=items.find(i=>i.id===id);if(!it)return;
+  if(it.done)patch('items',id,{done:false,doneAt:0});
+  else{patch('items',id,{done:true,doneAt:Date.now()});toast('Feita: '+it.title,()=>patch('items',id,{done:false,doneAt:0}))}
+}
+
+/* ---------- semana ---------- */
+function evOn(x,i,k){return x.rep?(x.days||[]).includes(i)&&!(x.skip||[]).includes(k):(x.dates||[]).includes(k)}
+function renderWeek(){
+  const m=monday(weekOff),e=addDays(m,6),t=todayK();
+  $('sub').textContent=`${m.getDate()} ${MES[m.getMonth()]} a ${e.getDate()} ${MES[e.getMonth()]}`;
+  $('kick').textContent=weekOff===0?'Esta semana':weekOff===1?'Próxima semana':weekOff===-1?'Semana passada':'Casa';
+  $('wNow').hidden=weekOff===0;
+  let h='';
+  for(let i=0;i<7;i++){
+    const d=addDays(m,i),k=ds(d);
+    const evs=events.filter(x=>evOn(x,i,k)&&showP(x.who)).sort((a,b)=>((EPO[a.part]??PO[a.part||''])-(EPO[b.part]??PO[b.part||'']))||a.createdAt-b.createdAt);
+    const ts=items.filter(x=>!x.done&&x.due===k&&x.w!=='week'&&showP(x.owner));
+    let c=evs.map(x=>`<button class="ev ${esc(x.who)}" data-ev="${esc(x.id)}" data-k="${k}"><b>${esc(x.title)}</b><small>${[x.who!=='A'?NAMES[x.who]:'',epl(x.part)].filter(Boolean).join(' · ')}</small></button>`).join('');
+    c+=ts.map(x=>`<div class="tk"><button class="tick" data-tick="${esc(x.id)}" aria-label="Marcar como feita: ${esc(x.title)}"><span></span></button><button class="open" data-task="${esc(x.id)}"><b>${esc(x.title)}</b>${PL[x.part]?' · '+PL[x.part]:''}</button></div>`).join('');
+    h+=`<div class="day${k===t?' today':''}${k<t?' past':''}"><div class="dn"><small>${DN[i]}</small><b>${d.getDate()}</b></div><div class="dc">${c||'<span class="free">Nada marcado</span>'}</div></div>`;
+  }
+  $('week').innerHTML=h;
+}
+$('week').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ev)openEvent(b.dataset.ev,b.dataset.k);
+  else if(b.dataset.tick)toggleDone(b.dataset.tick);
+  else if(b.dataset.task)openTask(b.dataset.task);
+};
+
+function render(){
+  if(!db)return;
+  if(view==='tasks'){$('kick').textContent='Casa';renderTasks()}else renderWeek();
+}
+
+/* ---------- folha ---------- */
+function seg(name,opts,val,multi){
+  return `<div class="seg${name==='days'?' days':''}${name==='tp'||name==='part'||name==='ep'?' sub':''}" data-n="${name}" role="group">${opts.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${multi?val.includes(v):val===v}">${l}</button>`).join('')}</div>`;
+}
+function drawSheet(){
+  const s=sh,isT=s.kind==='task';let c='';
+  if(isT){
+    c+=`<div class="f"><span class="lb">Quando</span>${seg('when',WHEN,s.when)}${s.when==='date'?wdSeg('wd',s.date)+(s.date&&s.date>ds(addDays(new Date(),7))?`<p class="hint">Agora: ${fmtD(s.date)}</p>`:''):''}${s.when===''?'<p class="hint">Data atual mantém-se. Escolhe uma opção para a mudar.</p>':''}</div>`;
+    c+=`<div class="f"><span class="lb">A que altura</span>${seg('part',PARTS,s.part)}</div>`;
+    c+=`<div class="f"><span class="lb">Quem faz</span>${seg('who',[['','Qualquer um'],['L','Luis'],['S','Sofia']],s.who)}</div>`;
+  }else{
+    const m=monday(s.wo);
+    c+=`<div class="f"><span class="lb">Quem</span>${seg('who',[['A','Os dois'],['L','Luis'],['S','Sofia']],s.who)}</div>`;
+    c+=`<div class="f"><span class="lb">Repete</span>${seg('rep',[['1','Todas as semanas'],['0','Só uma vez']],s.rep?'1':'0')}</div>`;
+    c+=`<div class="f"><span class="lb">${s.rep?'Em que dias':'Que dia'}</span>${seg('days',DN.map((d,i)=>[String(i),s.rep?d:`${d}<small>${addDays(m,i).getDate()}</small>`]),s.days.map(String),true)}${s.rep?'':`<p class="hint">Semana de ${m.getDate()} ${MES[m.getMonth()]}</p>`}</div>`;
+    c+=`<div class="f"><span class="lb">Quando</span>${seg('part',EPARTS,s.part)}</div>`;
+  }
+  $('shC').innerHTML=c;
+}
+function openSheet(s){
+  sh=s;const isT=s.kind==='task',isNew=!s.id;
+  $('shB').textContent=isT?'Tarefa':'Evento';
+  $('shT').textContent=isNew?(isT?'Nova tarefa':'Novo evento'):(isT?'Editar tarefa':'Editar evento');
+  $('shL').textContent=isT?'O que é preciso fazer?':'O quê?';
+  $('shI').placeholder=isT?'Ex.: pôr roupa a lavar':'Ex.: ginásio, escritório';
+  $('shI').value=s.title||'';
+  $('shS').innerHTML=isNew?(isT?TQ:EQ).map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join(''):'';
+  $('shOk').textContent=isNew?(isT?'Adicionar tarefa':'Adicionar evento'):'Guardar';
+  let sec='';
+  if(!isNew&&isT)sec+=`<button type="button" class="del" data-act="del">Apagar tarefa</button>`;
+  if(!isNew&&!isT){
+    if(s.rep&&s.dayK){const d=parse(s.dayK);sec+=`<button type="button" data-act="skip">Não acontece ${DNL[dow(d)]} ${d.getDate()}</button>`}
+    sec+=`<button type="button" class="del" data-act="del">${s.rep?'Apagar de todas as semanas':'Apagar evento'}</button>`;
+  }
+  $('shSec').innerHTML=sec;
+  drawSheet();$('scrim').hidden=false;$('sheet').hidden=false;
+  if(isNew)setTimeout(()=>$('shI').focus(),50);
+}
+function closeSheet(){sh=null;$('scrim').hidden=true;$('sheet').hidden=true}
+$('scrim').onclick=closeSheet;$('shX').onclick=closeSheet;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sh)closeSheet()});
+function openTask(id){
+  if(!id)return openSheet({kind:'task',title:'',when:'today',part:'',who:''});
+  const it=items.find(i=>i.id===id);if(!it)return;
+  openSheet({kind:'task',id,title:it.title,when:whenOf(it),date:it.due&&it.due>ds(addDays(new Date(),1))?it.due:'',part:it.part||'',who:it.owner||''});
+}
+function openEvent(id,k){
+  if(!id)return openSheet({kind:'event',title:'',who:'A',rep:true,days:[],part:'',wo:weekOff});
+  const x=events.find(v=>v.id===id);if(!x)return;
+  const days=x.rep?[...(x.days||[])]:(x.dates||[]).map(d=>dow(parse(d)));
+  openSheet({kind:'event',id,title:x.title,who:x.who||'A',rep:!!x.rep,days,part:EPL[x.part]?x.part:'dia',wo:weekOff,dayK:k});
+}
+$('shS').onclick=e=>{const b=e.target.closest('[data-q]');if(b){$('shI').value=b.dataset.q;$('shI').focus()}};
+$('shC').onclick=e=>{
+  const b=e.target.closest('[data-v]');if(!b)return;const n=b.closest('[data-n]').dataset.n,v=b.dataset.v;
+  if(n==='wd'){sh.date=nextDow(+v)}
+  else if(n==='days'){const i=+v;sh.days=sh.days.includes(i)?sh.days.filter(x=>x!==i):[...sh.days,i];if(!sh.rep&&sh.days.length>1)sh.days=[i]}
+  else if(n==='rep'){sh.rep=v==='1';if(!sh.rep&&sh.days.length>1)sh.days=sh.days.slice(-1)}
+  else sh[n]=v;
+  drawSheet();
+};
+$('shSec').onclick=e=>{
+  const b=e.target.closest('[data-act]');if(!b||!sh)return;const s=sh,col=s.kind==='task'?'items':'events';
+  if(b.dataset.act==='del'){
+    const list=s.kind==='task'?items:events,old=list.find(x=>x.id===s.id);if(!old)return;
+    const{id,...data}=old;
+    if(s.kind==='task')items=items.filter(x=>x.id!==s.id);else events=events.filter(x=>x.id!==s.id);
+    closeSheet();render();db.doc(col+'/'+id).delete().catch(()=>toast('Não foi possível apagar'));
+    toast('Apagado: '+old.title,()=>{(s.kind==='task'?items:events).push(old);render();db.doc(col+'/'+id).set(data)});
+  }else if(b.dataset.act==='skip'){
+    const x=events.find(v=>v.id===s.id);if(!x)return;const k=s.dayK;
+    closeSheet();patch('events',x.id,{skip:[...(x.skip||[]),k]});
+    toast('Não acontece neste dia',()=>patch('events',x.id,{skip:(x.skip||[]).filter(d=>d!==k)}));
+  }
+};
+$('shF').onsubmit=e=>{
+  e.preventDefault();if(!sh)return;
+  const title=$('shI').value.trim();if(!title){$('shI').focus();toast('Escreve o que é');return}
+  if(!db){toast('Ainda sem ligação, tenta daqui a pouco');return}
+  const s=sh;
+  if(s.kind==='task'){
+    const ch={title,part:s.part,owner:s.who};
+    if(s.when==='date'&&!s.date){toast('Escolhe o dia');return}
+    if(s.when){ch.due=s.when==='date'?s.date:dueFor(s.when);ch.w=s.when}
+    if(s.id)patch('items',s.id,ch);
+    else{const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={title,due:ch.due??null,w:s.when,part:s.part,owner:s.who,done:false,doneAt:0,createdAt:Date.now()};items.push({id,...doc});db.doc('items/'+id).set(doc).catch(()=>toast('Não foi possível guardar'))}
+  }else{
+    if(!s.days.length){toast('Escolhe pelo menos um dia');return}
+    const m=monday(s.wo),days=[...s.days].sort((a,b)=>a-b);
+    const ch={title,who:s.who,part:s.part,rep:s.rep,days:s.rep?days:[],dates:s.rep?[]:days.map(i=>ds(addDays(m,i)))};
+    if(s.id)patch('events',s.id,ch);
+    else{const id='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={...ch,skip:[],createdAt:Date.now()};events.push({id,...doc});db.doc('events/'+id).set(doc).catch(()=>toast('Não foi possível guardar'))}
+  }
+  closeSheet();render();
+};
+
+/* ---------- adicionar ---------- */
+let tDay='today',tDate='',tPart='',eWho='A',eDays=[],eRep=true,ePart='dia';
+function drawAdd(){
+  $('tDay').innerHTML=seg('td',[['today','Hoje'],['tomorrow','Amanhã'],['date','Outro dia']],tDay)+(tDay==='date'?wdSeg('wd',tDate):'');
+  $('tPart').innerHTML=seg('tp',PARTS,tPart);
+  const m=monday(weekOff);
+  $('eWhoC').innerHTML=seg('ew',[['A','Os dois'],['L','Luis'],['S','Sofia']],eWho);
+  $('eDaysC').innerHTML=seg('days',DN.map((d,i)=>[String(i),eRep?d:`${d}<small>${addDays(m,i).getDate()}</small>`]),eDays.map(String),true)+`<label class="chk"><input type="checkbox" id="eRep"${eRep?' checked':''}>Repetir todas as semanas</label>`;
+  $('ePartC').innerHTML=seg('ep',EPARTS,ePart);
+}
+$('tDay').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;if(b.closest('[data-n]').dataset.n==='wd')tDate=nextDow(+b.dataset.v);else{tDay=b.dataset.v;tDate=''}drawAdd()};
+$('tPart').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;tPart=b.dataset.v;drawAdd()};
+$('eForm').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const n=b.closest('[data-n]').dataset.n,v=b.dataset.v;
+  if(n==='ew')eWho=v;else if(n==='ep')ePart=v;else if(n==='days'){const i=+v;eDays=eDays.includes(i)?eDays.filter(x=>x!==i):[...eDays,i]}drawAdd()};
+$('eDaysC').onchange=e=>{if(e.target.id==='eRep'){eRep=e.target.checked;drawAdd()}};
+$('eQuick').innerHTML=EQ.map(q=>`<button type="button" data-q="${esc(q)}" aria-pressed="false">${esc(q)}</button>`).join('');
+function syncEQ(){const v=$('eIn').value.trim();for(const b of $('eQuick').children)b.setAttribute('aria-pressed',b.dataset.q===v)}
+$('eQuick').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;$('eIn').value=$('eIn').value.trim()===b.dataset.q?'':b.dataset.q;syncEQ()};
+$('eIn').oninput=syncEQ;
+$('tQuick').innerHTML=TQ.map(q=>`<button type="button" data-q="${esc(q)}" aria-pressed="false">${esc(q)}</button>`).join('');
+function syncQuick(){const v=$('tIn').value.trim();for(const b of $('tQuick').children)b.setAttribute('aria-pressed',b.dataset.q===v)}
+$('tQuick').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;$('tIn').value=$('tIn').value.trim()===b.dataset.q?'':b.dataset.q;syncQuick()};
+$('tIn').oninput=syncQuick;
+$('tForm').onsubmit=e=>{e.preventDefault();const title=$('tIn').value.trim();if(!title){toast('Escreve ou escolhe o que é preciso fazer');$('tIn').focus();return}if(addTask(title)){$('tIn').value='';syncQuick();$('tForm').classList.add('min');document.activeElement.blur()}};
+function addTask(title){if(!db){toast('Ainda sem ligação, tenta daqui a pouco');return}
+  if(tDay==='date'&&!tDate){toast('Escolhe o dia');return}
+  const due=tDay==='date'?tDate:dueFor(tDay),w=tDay;
+  const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={title,due,w,part:tPart,owner:'',done:false,doneAt:0,createdAt:Date.now()};
+  items.push({id,...doc});db.doc('items/'+id).set(doc).catch(()=>toast('Não foi possível guardar'));tPart='';tDay='today';tDate='';drawAdd();render();toast('Adicionada'+(due!==todayK()?' para '+(w==='tomorrow'?'amanhã':fmtD(due)):'')+': '+title,()=>{items=items.filter(x=>x.id!==id);render();db.doc('items/'+id).delete()});return true}
+$('eForm').onsubmit=e=>{e.preventDefault();const title=$('eIn').value.trim();if(!title){toast('Escreve ou escolhe o que é');$('eIn').focus();return}if(!db){toast('Ainda sem ligação, tenta daqui a pouco');return}
+  if(!eDays.length){toast('Escolhe pelo menos um dia');return}
+  const m=monday(weekOff),days=[...eDays].sort((a,b)=>a-b),id='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const doc={title,who:eWho,part:ePart,rep:eRep,days:eRep?days:[],dates:eRep?[]:days.map(i=>ds(addDays(m,i))),skip:[],createdAt:Date.now()};
+  events.push({id,...doc});db.doc('events/'+id).set(doc).catch(()=>toast('Não foi possível guardar'));$('eIn').value='';eDays=[];ePart='dia';syncEQ();$('eForm').classList.add('min');document.activeElement.blur();drawAdd();render();toast('Adicionado: '+title,()=>{events=events.filter(x=>x.id!==id);render();db.doc('events/'+id).delete()})};
+
+/* ---------- dados ---------- */
+function patch(col,id,ch){
+  const list=col==='items'?items:events,it=list.find(i=>i.id===id);if(!it)return;
+  Object.assign(it,ch);render();
+  db.doc(col+'/'+id).update(ch).catch(()=>toast('Não foi possível guardar'));
+}
+function toast(t,undo){
+  $('toastT').textContent=t;undoFn=undo||null;$('undo').hidden=!undo;$('toast').hidden=false;
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true},4500);
+}
+$('undo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('toast').hidden=true};
+
+drawAdd();
+for(const f of [$('tForm'),$('eForm')]){
+  f.addEventListener('focusin',e=>{if(e.target.matches('.top input'))f.classList.remove('min')});
+  f.addEventListener('click',e=>{if(e.target.closest('[data-open]')){f.classList.remove('min');f.querySelector('.top input').focus()}else if(e.target.closest('[data-close]')){f.classList.add('min');f.querySelector('.top input').value='';syncQuick();syncEQ();document.activeElement.blur()}});
+}
+/* ---------- Firebase ---------- */
+const CFG=self.CASA_CONFIG;
+firebase.initializeApp(CFG.firebase);
+const auth=firebase.auth(),fs=firebase.firestore();
+let me='',unsub=[];
+function gate(which){for(const id of ['gLogin','gWho','gWait'])$(id).hidden=id!==which;$('gate').hidden=!which}
+const ERR={'auth/invalid-credential':'Email ou palavra-passe errados.','auth/wrong-password':'Email ou palavra-passe errados.','auth/user-not-found':'Ainda não há conta com este email. Toca em "Criar conta".','auth/email-already-in-use':'Já existe conta com este email. Toca em "Entrar".','auth/weak-password':'A palavra-passe precisa de pelo menos 6 caracteres.','auth/invalid-email':'Esse email não parece válido.','auth/network-request-failed':'Sem internet.'};
+const showErr=e=>{$('gErr').textContent=ERR[e.code]||'Não deu: '+(e.code||e.message)};
+$('gForm').onsubmit=e=>{e.preventDefault();$('gErr').textContent='';auth.signInWithEmailAndPassword($('gEmail').value.trim(),$('gPass').value).catch(showErr)};
+$('gNew').onclick=()=>{if(!$('gForm').reportValidity())return;$('gErr').textContent='';auth.createUserWithEmailAndPassword($('gEmail').value.trim(),$('gPass').value).catch(showErr)};
+$('gWho').onclick=async e=>{const b=e.target.closest('[data-me]');if(!b)return;me=b.dataset.me;try{await fs.doc('people/'+auth.currentUser.uid).set({who:me})}catch(err){toast('Não foi possível guardar');return}start()};
+auth.onAuthStateChanged(async u=>{
+  unsub.forEach(f=>f());unsub=[];
+  if(!u){gate('gLogin');return}
+  gate('gWait');
+  try{const p=await fs.doc('people/'+u.uid).get();me=p.exists?p.data().who:''}
+  catch(e){gate('gLogin');$('gErr').textContent='Esta conta não tem acesso à Casa. Confirma que o email está nas regras do Firebase.';auth.signOut();return}
+  if(!me){gate('gWho');return}
+  start();
+});
+function start(){
+  gate('');db=fs;
+  unsub.push(fs.collection('events').onSnapshot(s=>{events=s.docs.map(x=>({id:x.id,...x.data()}));render()},()=>{}));
+  unsub.push(fs.collection('items').onSnapshot(s=>{
+    items=s.docs.map(x=>({id:x.id,...x.data()}));
+    const cut=Date.now()-30*864e5;
+    for(const i of items)if(i.done&&i.doneAt&&i.doneAt<cut)fs.doc('items/'+i.id).delete().catch(()=>{});
+    if(!s.metadata.fromCache&&!items.length)importSeed();
+    render();
+  },()=>{$('sub').textContent='Não foi possível carregar'}));
+  setupPush(false);
+}
+async function importSeed(){
+  try{if(localStorage.getItem('casa-seeded'))return;localStorage.setItem('casa-seeded','1')}catch(e){}
+  try{const r=await fetch('seed.json');if(!r.ok)return;const d=await r.json();
+    for(const c of ['items','events'])for(const{id,...x}of d[c]||[])await fs.doc(c+'/'+id).set(x);
+  }catch(e){}
+}
+
+/* ---------- avisos ---------- */
+const pushOK='Notification' in window&&'serviceWorker' in navigator&&firebase.messaging.isSupported();
+async function setupPush(ask){
+  if(!pushOK){$('bell').hidden=true;return}
+  if(!ask&&Notification.permission!=='granted'){$('bell').hidden=Notification.permission==='denied';return}
+  try{
+    if(ask&&(await Notification.requestPermission())!=='granted'){toast('Os avisos estão bloqueados. Ativa-os nas definições do Chrome para este site.');$('bell').hidden=true;return}
+    const reg=await navigator.serviceWorker.register('firebase-messaging-sw.js');
+    const token=await firebase.messaging().getToken({vapidKey:CFG.vapidKey,serviceWorkerRegistration:reg});
+    await fs.doc('tokens/'+token).set({who:me,uid:auth.currentUser.uid,updatedAt:Date.now()});
+    $('bell').hidden=true;if(ask)toast('Avisos ativados neste telemóvel');
+  }catch(e){if(ask)toast('Não foi possível ativar os avisos');console.error(e)}
+}
+$('bell').onclick=()=>setupPush(true);
+if(pushOK)firebase.messaging().onMessage(m=>{const n=m.notification||{};toast((n.title?n.title+': ':'')+(n.body||''))});
+
+}
+</script>
+</body>
+</html>

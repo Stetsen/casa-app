@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Troca pelos vossos dois emails (os mesmos com que vão entrar na app).
+    function member() {
+      return request.auth != null
+        && request.auth.token.email in ['EMAIL_DO_LUIS', 'EMAIL_DA_SOFIA'];
+    }
+    match /{document=**} {
+      allow read, write: if member();
+    }
+  }
+}
