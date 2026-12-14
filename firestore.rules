@@ -116,9 +116,11 @@ service cloud.firestore {
       }
       match /tokens/{token} {
         allow read, delete: if member(hid);
+        // each phone is registered to its owner's own slot only
         allow create, update: if member(hid)
           && request.resource.data.keys().hasOnly(['uid', 'who', 'updatedAt'])
-          && request.resource.data.uid == request.auth.uid;
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.who == house(hid).members[request.auth.uid];
       }
     }
 
