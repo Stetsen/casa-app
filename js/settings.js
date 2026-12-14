@@ -82,10 +82,10 @@ async function openInvite(){
   $('stInvH').textContent=`O link é válido até ${d.getDate()} ${MES[d.getMonth()]} e só pode ser usado uma vez. Podes mudar a mensagem antes de enviar.`;
   $('stShare').disabled=false;$('stCopy').disabled=false;
 }
-async function copyMsg(){try{await navigator.clipboard.writeText($('stMsg').value);toast('Mensagem copiada')}catch(e){$('stMsg').select();toast('Seleciona e copia a mensagem')}}
+async function copyMsg(){try{await navigator.clipboard.writeText($('stMsg').value);markInviteShared();toast('Mensagem copiada')}catch(e){$('stMsg').select();toast('Seleciona e copia a mensagem')}}
 $('stShare').onclick=async()=>{
   const text=$('stMsg').value;
-  if(navigator.share){try{await navigator.share({text});return}catch(e){if(e&&e.name==='AbortError')return}}
+  if(navigator.share){try{await navigator.share({text});markInviteShared();return}catch(e){if(e&&e.name==='AbortError')return}}
   copyMsg();
 };
 $('stCopy').onclick=copyMsg;

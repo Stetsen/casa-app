@@ -46,4 +46,4 @@ $('eForm').onsubmit=e=>{e.preventDefault();const title=$('eIn').value.trim();if(
   if(!eDays.length){toast('Escolhe pelo menos um dia');return}
   const m=monday(weekOff),days=[...eDays].sort((a,b)=>a-b),id='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const doc={title,who:eWho,part:ePart,rep:eRep,days:eRep?days:[],dates:eRep?[]:days.map(i=>ds(addDays(m,i))),skip:[],createdAt:Date.now()};
-  events.push({id,...doc});db.doc('events/'+id).set(doc).catch(()=>toast('Não foi possível guardar'));$('eIn').value='';eDays=[];ePart='dia';syncEQ();$('eForm').classList.add('min');document.activeElement.blur();drawAdd();render();toast('Adicionado: '+title,()=>{events=events.filter(x=>x.id!==id);render();db.doc('events/'+id).delete()})};
+  events.push({id,...doc});markFirst();db.doc('events/'+id).set(doc).catch(()=>toast('Não foi possível guardar'));$('eIn').value='';eDays=[];ePart='dia';syncEQ();$('eForm').classList.add('min');document.activeElement.blur();drawAdd();render();toast('Adicionado: '+title,()=>{events=events.filter(x=>x.id!==id);render();db.doc('events/'+id).delete()})};

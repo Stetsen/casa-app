@@ -6,8 +6,8 @@
 const CFG=self.CASA_CONFIG;
 firebase.initializeApp(CFG.firebase);
 const auth=firebase.auth(),fs=firebase.firestore();
-let me='',hid='',unsub=[];
-function gate(which){for(const id of ['gLogin','gHouse','gJoin','gName','gWait'])$(id).hidden=id!==which;$('gate').hidden=!which}
+let me='',hid='',unsub=[],onbPending=false,onbRole='';
+function gate(which){for(const id of ['gLogin','gHouse','gJoin','gName','gQuick','gInvite','gNotif','gInstall','gWait'])$(id).hidden=id!==which;$('gate').hidden=!which}
 
 /* ---------- convite pendente (link #join-CODIGO) ---------- */
 let joinCode='';
@@ -33,9 +33,9 @@ $('gHouseF').onsubmit=async e=>{
   const name=$('gHName').value.trim(),house=$('gHHouse').value.trim();if(!name)return;
   $('gHouseBtn').disabled=true;
   const ref=fs.collection('households').doc();
-  try{await ref.set({name:house,names:{L:name},members:{[u.uid]:'L'},createdAt:Date.now()});await fs.doc('users/'+u.uid).set({household:ref.id})}
+  try{await ref.set({name:house,names:{L:name},members:{[u.uid]:'L'},createdAt:Date.now()});await fs.doc('users/'+u.uid).set({household:ref.id,onboarded:false})}
   catch(err){$('gHouseBtn').disabled=false;toast('Não foi possível criar a casa');return}
-  hid=ref.id;me='L';start();
+  hid=ref.id;me='L';onbRole='initiator';onbPending=true;start();
 };
 
 /* ---------- juntar-se por convite ---------- */
@@ -64,10 +64,10 @@ $('gJoinF').onsubmit=async e=>{
   const b=fs.batch(),now=Date.now();
   b.update(fs.doc('households/'+invite.household),{['members.'+u.uid]:invite.slot,['names.'+invite.slot]:name,joinCode:invite.code,joinedAt:now});
   b.update(fs.doc('invites/'+invite.code),{usedBy:u.uid,usedAt:now});
-  b.set(fs.doc('users/'+u.uid),{household:invite.household});
+  b.set(fs.doc('users/'+u.uid),{household:invite.household,onboarded:false});
   try{await b.commit()}
   catch(err){$('gJoinBtn').disabled=false;toast('Não foi possível entrar. O convite pode ter expirado.');return}
-  hid=invite.household;me=invite.slot;clearJoin();invite=null;start();
+  hid=invite.household;me=invite.slot;clearJoin();invite=null;onbRole='partner';onbPending=true;start();
 };
 $('gJOut').onclick=()=>auth.signOut();
 
@@ -83,9 +83,10 @@ auth.onAuthStateChanged(async u=>{
   unsub.forEach(f=>f());unsub=[];
   if(!u){for(const id of ['gHName','gHHouse','gJName','gNName','gPass'])$(id).value='';$('gHouseBtn').disabled=false;$('gJoinBtn').disabled=false;items=[];events=[];HOUSE={members:{}};hid='';db=null;gate('gLogin');return}
   gate('gWait');
-  hid='';me='';
+  hid='';me='';onbPending=false;onbRole='';
   try{
     const p=await fs.doc('users/'+u.uid).get();
+    if(p.exists)onbPending=p.data().onboarded===false;
     if(p.exists&&p.data().household){
       const h=await fs.doc('households/'+p.data().household).get();
       const m=h.exists?(h.data().members||{})[u.uid]:'';
@@ -106,7 +107,8 @@ function start(){
     TQ=Array.isArray(HOUSE.quick)&&HOUSE.quick.length?HOUSE.quick:DEFAULT_TQ.slice();
     EQ=Array.isArray(HOUSE.equick)&&HOUSE.equick.length?HOUSE.equick:DEFAULT_EQ.slice();
     renderQuick();renderEQuick();drawAdd();render();houseChanged();
-    if(!NAMES[me]&&$('gate').hidden)gate('gName');
+    if(onbPending){onbPending=false;startOnboarding()}
+    else if(!NAMES[me]&&$('gate').hidden)gate('gName');
   },()=>{}));
   unsub.push(db.collection('events').onSnapshot(s=>{events=s.docs.map(x=>({id:x.id,...x.data()}));render()},()=>{}));
   unsub.push(db.collection('items').onSnapshot(s=>{
@@ -121,15 +123,15 @@ function start(){
 /* ---------- avisos ---------- */
 const pushOK='Notification' in window&&'serviceWorker' in navigator&&firebase.messaging.isSupported();
 async function setupPush(ask){
-  if(!pushOK){$('bell').hidden=true;return}
-  if(!ask&&Notification.permission!=='granted'){$('bell').hidden=Notification.permission==='denied';return}
+  if(!pushOK){$('bell').hidden=true;return false}
+  if(!ask&&Notification.permission!=='granted'){$('bell').hidden=Notification.permission==='denied';return false}
   try{
-    if(ask&&(await Notification.requestPermission())!=='granted'){toast('Os avisos estão bloqueados. Ativa-os nas definições do Chrome para este site.');$('bell').hidden=true;return}
+    if(ask&&(await Notification.requestPermission())!=='granted'){toast('Os avisos estão bloqueados. Ativa-os nas definições do Chrome para este site.');$('bell').hidden=true;return false}
     const reg=await navigator.serviceWorker.register('firebase-messaging-sw.js');
     const token=await firebase.messaging().getToken({vapidKey:CFG.vapidKey,serviceWorkerRegistration:reg});
     await db.doc('tokens/'+token).set({uid:auth.currentUser.uid,who:me,updatedAt:Date.now()});
-    $('bell').hidden=true;if(ask)toast('Avisos ativados neste telemóvel');
-  }catch(e){if(ask)toast('Não foi possível ativar os avisos');console.error(e)}
+    $('bell').hidden=true;markNotif();if(ask)toast('Avisos ativados neste telemóvel');return true;
+  }catch(e){if(ask)toast('Não foi possível ativar os avisos');console.error(e);return false}
 }
 $('bell').onclick=()=>setupPush(true);
 if(pushOK)firebase.messaging().onMessage(async m=>{

@@ -55,7 +55,7 @@ $('list').onclick=e=>{
 function toggleDone(id){
   const it=items.find(i=>i.id===id);if(!it)return;
   if(it.done)patch('items',id,{done:false,doneAt:0});
-  else{patch('items',id,{done:true,doneAt:Date.now()});toast('Feita: '+it.title,()=>patch('items',id,{done:false,doneAt:0}))}
+  else{patch('items',id,{done:true,doneAt:Date.now()});markFirst();toast('Feita: '+it.title,()=>patch('items',id,{done:false,doneAt:0}))}
 }
 
 
@@ -72,4 +72,4 @@ function addTask(title){if(!db){toast('Ainda sem ligação, tenta daqui a pouco'
   if(tDay==='date'&&!tDate){toast('Escolhe o dia');return}
   const due=tDay==='date'?tDate:dueFor(tDay),w=tDay;
   const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={title,due,w,part:tPart,owner:'',done:false,doneAt:0,createdAt:Date.now()};
-  items.push({id,...doc});db.doc('items/'+id).set(doc).catch(()=>toast('Não foi possível guardar'));tPart='';tDay='today';tDate='';drawAdd();render();toast('Adicionada'+(due!==todayK()?' para '+(w==='tomorrow'?'amanhã':fmtD(due)):'')+': '+title,()=>{items=items.filter(x=>x.id!==id);render();db.doc('items/'+id).delete()});return true}
+  items.push({id,...doc});markFirst();tipAfterAdd();db.doc('items/'+id).set(doc).catch(()=>toast('Não foi possível guardar'));tPart='';tDay='today';tDate='';drawAdd();render();toast('Adicionada'+(due!==todayK()?' para '+(w==='tomorrow'?'amanhã':fmtD(due)):'')+': '+title,()=>{items=items.filter(x=>x.id!==id);render();db.doc('items/'+id).delete()});return true}

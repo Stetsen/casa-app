@@ -87,13 +87,13 @@ $('shF').onsubmit=e=>{
     if(s.when==='date'&&!s.date){toast('Escolhe o dia');return}
     if(s.when){ch.due=s.when==='date'?s.date:dueFor(s.when);ch.w=s.when}
     if(s.id)patch('items',s.id,ch);
-    else{const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={title,due:ch.due??null,w:s.when,part:s.part,owner:s.who,done:false,doneAt:0,createdAt:Date.now()};items.push({id,...doc});db.doc('items/'+id).set(doc).catch(()=>toast('Não foi possível guardar'))}
+    else{const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={title,due:ch.due??null,w:s.when,part:s.part,owner:s.who,done:false,doneAt:0,createdAt:Date.now()};items.push({id,...doc});markFirst();db.doc('items/'+id).set(doc).catch(()=>toast('Não foi possível guardar'))}
   }else{
     if(!s.days.length){toast('Escolhe pelo menos um dia');return}
     const m=monday(s.wo),days=[...s.days].sort((a,b)=>a-b);
     const ch={title,who:s.who,part:s.part,rep:s.rep,days:s.rep?days:[],dates:s.rep?[]:days.map(i=>ds(addDays(m,i)))};
     if(s.id)patch('events',s.id,ch);
-    else{const id='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={...ch,skip:[],createdAt:Date.now()};events.push({id,...doc});db.doc('events/'+id).set(doc).catch(()=>toast('Não foi possível guardar'))}
+    else{const id='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={...ch,skip:[],createdAt:Date.now()};events.push({id,...doc});markFirst();db.doc('events/'+id).set(doc).catch(()=>toast('Não foi possível guardar'))}
   }
   closeSheet();render();
 };
