@@ -11,7 +11,7 @@ function taskMeta(it,t){
     if(it.due&&it.due>ds(addDays(new Date(),1)))m.push(it.w==='week'?'Até '+fmtD(it.due):fmtD(it.due));
     if(PL[it.part])m.push(PL[it.part]);
   }
-  if(it.owner)m.push(`<span class="tag"><i class="dot ${it.owner}"></i>${esc(NAMES[it.owner]||'Sem nome')}</span>`);
+  if(it.owner)m.push(`<span class="tag"><i class="dot ${esc(it.owner)}"></i>${esc(NAMES[it.owner]||'Sem nome')}</span>`);
   return m.join(' · ');
 }
 function row(it,t){
