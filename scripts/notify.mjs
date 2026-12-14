@@ -48,6 +48,18 @@ async function send(house, tokensSnap, who, title, body) {
   console.log(`casa ${house.id.slice(0, 6)} · ${who}: ${res.successCount} ok, ${res.failureCount} falhas`);
 }
 
+// "[Nome] entrou na Casa": avisa quem convidou, uma vez, em qualquer corrida
+const houses = (await db.collection('households').get()).docs;
+if (force !== 'test') for (const h of houses) {
+  const d = h.data();
+  if (!d.joinedAt || d.joinNotified || Date.now() - d.joinedAt > 3 * 864e5) continue;
+  const joiner = Object.values(d.members || {}).find(x => x !== 'L');
+  const tokensSnap = await h.ref.collection('tokens').get();
+  const house = (d.name || '').trim() || 'Casa';
+  await send(h.ref, tokensSnap, 'L', house, `${(d.names || {})[joiner] || 'O teu par'} entrou na ${house}`);
+  await h.ref.update({ joinNotified: true });
+}
+
 // Que altura é agora?
 let slot = force === 'test' ? 'test' : SLOTS.find(([k]) => k === force)?.[0];
 if (!slot) {
@@ -59,7 +71,6 @@ if (!slot) {
   catch { console.log(`${slot} já enviado hoje`); process.exit(0); }
 }
 
-const houses = (await db.collection('households').get()).docs;
 console.log(`${houses.length} casa(s), altura: ${slot}`);
 
 for (const h of houses) {
