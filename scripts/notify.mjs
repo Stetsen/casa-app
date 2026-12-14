@@ -10,7 +10,7 @@ const SLOTS = [ // [altura, hora, minuto]
 ];
 const WINDOW_MIN = 45;           // o GitHub às vezes atrasa; aceita até 45 min depois
 const TZ = 'Europe/Madrid';
-const LABEL = { manha: 'De manhã', almoco: 'Ao almoço', fim: 'Fim do trabalho', noite: 'À noite' };
+const LABEL = { manha: 'Bom dia', almoco: 'Hora de almoço', fim: 'Acabou o trabalho', noite: 'À noite' };
 const EVL = { dia: 'dia todo', manha: 'manhã', tarde: 'tarde', noite: 'noite' };
 
 admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
@@ -25,7 +25,24 @@ const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
 const today = `${parts.year}-${parts.month}-${parts.day}`;
 const nowMin = (+parts.hour % 24) * 60 + +parts.minute;
 const dow = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(parts.weekday); // 0 = segunda
-const list = arr => arr.length <= 4 ? arr.join(', ') : arr.slice(0, 4).join(', ') + ` e mais ${arr.length - 4}`;
+// «Tarefa», «Outra» e «Mais uma» (no máximo 3 nomes, depois "e mais N")
+const q = t => `«${t}»`;
+const list = arr => {
+  const n = arr.map(q);
+  if (n.length > 3) return n.slice(0, 3).join(', ') + ` e mais ${n.length - 3}`;
+  return n.length > 1 ? n.slice(0, -1).join(', ') + ' e ' + n[n.length - 1] : n[0];
+};
+const daysLate = due => Math.round((Date.parse(today) - Date.parse(due)) / 864e5);
+// Escada dos avisos (guia de marca): factos, sem culpa
+function lateLine(late) {
+  if (!late.length) return '';
+  if (late.length > 1) return `Ficaram de dias anteriores: ${list(late.map(i => i.title))}.`;
+  const d = daysLate(late[0].due);
+  return d <= 1 ? `${q(late[0].title)} ficou de ontem. Convém tratar hoje.` : `${q(late[0].title)} está na lista há ${d} dias.`;
+}
+const stillLine = arr => arr.length === 1
+  ? `${q(arr[0].title)} ainda está na lista de hoje.`
+  : `${list(arr.map(i => i.title))} ainda estão na lista de hoje.`;
 
 // Envia a uma pessoa de uma casa (todos os telemóveis dela)
 async function send(house, tokensSnap, who, title, body) {
@@ -88,23 +105,29 @@ for (const h of houses) {
 
   for (const who of members) {
     const mine = items.filter(i => !i.done && i.due && i.due <= today && (!i.owner || i.owner === who));
-    let title, body;
+    let title = LABEL[slot], lines = [];
     if (slot === 'manha') {
       const evs = events.filter(e => (e.who === 'A' || e.who === who) &&
         (e.rep ? (e.days || []).includes(dow) && !(e.skip || []).includes(today) : (e.dates || []).includes(today)));
-      const bits = [];
-      if (mine.length) bits.push(`${mine.length} tarefa${mine.length > 1 ? 's' : ''}: ${list(mine.map(i => i.title))}`);
-      if (evs.length) bits.push('Agenda: ' + list(evs.map(e => e.title + (EVL[e.part] && e.part !== 'dia' ? ` (${EVL[e.part]})` : ''))));
-      if (!bits.length) continue;
-      title = 'Bom dia. Hoje no Rembit';
-      body = bits.join(' · ');
+      const due = mine.filter(i => i.due === today);
+      if (due.length) lines.push(`Hoje: ${list(due.map(i => i.title))}.`);
+      lines.push(lateLine(mine.filter(i => i.due < today)));
+      if (evs.length) lines.push('Na agenda: ' + evs.map(e => e.title + (EVL[e.part] && e.part !== 'dia' ? ` (${EVL[e.part]})` : '')).join(', ') + '.');
     } else {
-      let now = mine.filter(i => i.part === slot);
-      if (slot === 'noite') now = now.concat(mine.filter(i => !i.part));
-      if (!now.length) continue;
-      title = LABEL[slot];
-      body = (slot === 'noite' && now.some(i => !i.part) ? 'Ainda por fazer hoje: ' : '') + list(now.map(i => i.title));
+      const atSlot = mine.filter(i => i.part === slot);
+      const due = atSlot.filter(i => i.due === today);
+      if (due.length) lines.push(`${slot === 'noite' ? 'Hoje à noite' : 'Hoje'}: ${list(due.map(i => i.title))}.`);
+      let late = atSlot.filter(i => i.due < today);
+      if (slot === 'noite') {
+        // à noite também vai o que não tem altura
+        const open = mine.filter(i => !i.part && i.due === today);
+        if (open.length) lines.push(stillLine(open));
+        late = late.concat(mine.filter(i => !i.part && i.due < today));
+      }
+      lines.push(lateLine(late));
     }
+    const body = lines.filter(Boolean).join(' ');
+    if (!body) continue;
     await send(house, tokensSnap, who, title, body);
   }
 }

@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rembit</title>
 <meta name="theme-color" content="#4F6B3A">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest?v=20261214">
 <link rel="icon" href="icons/favicon-48.png" sizes="48x48">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/app.css?v=20261214">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -17,26 +17,26 @@
 
 <section class="gate" id="gate">
   <div class="box" id="gLogin">
-    <h1 class="brand"><img class="logo" src="icons/logo.png" alt="Rembit" width="840" height="326"></h1><p class="inv" id="gInv" hidden>Recebeste um convite para o Rembit. Cria conta ou entra para te juntares.</p><p>Entra com a tua conta. Da primeira vez, escreve o teu email e uma palavra-passe e toca em "Criar conta".</p>
-    <form id="gForm"><input id="gEmail" type="email" autocomplete="email" placeholder="Email" required><input id="gPass" type="password" autocomplete="current-password" placeholder="Palavra-passe (6+ caracteres)" required minlength="6">
+    <h1 class="brand"><img class="logo" src="icons/logo.png" alt="Rembit" width="840" height="326"></h1><p class="inv" id="gInv" hidden>Tens um convite à tua espera. Entra ou cria conta para te juntares.</p><p>Entra com o teu email. É a primeira vez? Escolhe uma palavra-passe e toca em Criar conta.</p>
+    <form id="gForm"><input id="gEmail" type="email" autocomplete="email" placeholder="Email" required><input id="gPass" type="password" autocomplete="current-password" placeholder="Palavra-passe (mínimo 6 caracteres)" required minlength="6">
     <button class="b1">Entrar</button><button type="button" class="b2" id="gNew">Criar conta</button><button type="button" class="b4" id="gForgot">Esqueci-me da palavra-passe</button></form>
     <p class="err" id="gErr" role="alert"></p>
     <p class="okmsg" id="gOk" role="status" hidden></p>
-    <p class="fine">Ao criar conta aceitas a <a href="privacy.html" target="_blank" rel="noopener">nota de privacidade</a>.</p>
+    <p class="fine">Ao criar conta, aceitas a <a href="privacy.html" target="_blank" rel="noopener">nota de privacidade</a>.</p>
   </div>
   <div class="box" id="gHouse" hidden>
-    <h1>Bem-vindo</h1><p>Vamos criar a vossa casa. Depois podes convidar o teu par.</p>
+    <h1>Olá!</h1><p>Vamos criar a vossa casa. Depois podes convidar o teu par.</p>
     <form id="gHouseF">
       <label class="gl" for="gHName">Como te chamas?</label><input id="gHName" maxlength="30" autocomplete="given-name" required>
-      <label class="gl" for="gHHouse">Nome da casa <span>(opcional)</span></label><input id="gHHouse" maxlength="40" placeholder="Ex.: Casa de Ventas">
+      <label class="gl" for="gHHouse">Nome da casa <span>(opcional)</span></label><input id="gHHouse" maxlength="40" placeholder="Ex.: A nossa casa">
       <button class="b1" id="gHouseBtn">Criar casa</button>
     </form>
   </div>
   <div class="box" id="gJoin" hidden>
-    <h1 id="gJT">Convite</h1><p id="gJP">A ver o convite…</p>
+    <h1 id="gJT">Um momento</h1><p id="gJP">A abrir o convite…</p>
     <form id="gJoinF" hidden>
       <label class="gl" for="gJName">Como te chamas?</label><input id="gJName" maxlength="30" autocomplete="given-name" required>
-      <button class="b1" id="gJoinBtn">Juntar-me</button>
+      <button class="b1" id="gJoinBtn">Juntar-me à casa</button>
     </form>
     <button type="button" class="b2" id="gJOut" hidden>Terminar sessão</button>
   </div>
@@ -46,14 +46,14 @@
   </div>
   <div class="box" id="gQuick" hidden>
     <p class="step">Passo 1 de 4</p>
-    <h1>O que costumas adicionar?</h1><p>Escolhe o que mais se repete aí em casa. Vão ser os teus botões rápidos. Podes mudar depois nas definições.</p>
+    <h1>O que costumas adicionar?</h1><p>Escolhe o que se repete aí em casa. Ficam como tarefas rápidas, a um toque. Podes mudar quando quiseres nas definições.</p>
     <div id="oqGroups"></div>
-    <form id="oqF" class="row"><input id="oqIn" maxlength="60" placeholder="Outra coisa" aria-label="Outra tarefa"><button class="b3">Adicionar</button></form>
+    <form id="oqF" class="row"><input id="oqIn" maxlength="60" placeholder="Outra tarefa" aria-label="Outra tarefa"><button class="b3">Adicionar</button></form>
     <button type="button" class="b1" id="oqNext">Continuar</button>
   </div>
   <div class="box" id="gInvite" hidden>
     <p class="step">Passo 2 de 4</p>
-    <h1>Convida o teu par</h1><p>O Rembit funciona a dois: o que um adiciona, o outro vê. Envia-lhe o convite pelo WhatsApp ou como preferires.</p>
+    <h1>Convida o teu par</h1><p>O Rembit funciona a dois: o que um adiciona, o outro vê logo. Envia-lhe o convite pelo WhatsApp ou como preferires.</p>
     <textarea id="oiMsg" rows="5" aria-label="Mensagem do convite"></textarea>
     <p class="hint" id="oiH"></p>
     <button type="button" class="b1" id="oiShare">Partilhar convite</button>
@@ -91,7 +91,7 @@
     <div class="wait" id="waitBan" hidden><span>À espera do teu par</span><button type="button" id="waitBtn">Convidar</button></div>
     <form class="add min" id="tForm">
       <div class="top"><input id="tIn" placeholder="O que é preciso fazer?" autocomplete="off" maxlength="120" aria-label="O que é preciso fazer"><button type="button" class="plus" data-open aria-label="Nova tarefa">+</button></div>
-      <p class="lb">Ou escolhe uma comum</p><div class="qk" id="tQuick"></div>
+      <p class="lb">Ou escolhe uma tarefa rápida</p><div class="qk" id="tQuick"></div>
       <p class="lb">Quando</p><div id="tDay"></div>
       <p class="lb">A que altura</p><div id="tPart"></div>
       <button class="cta">Adicionar tarefa</button>
@@ -102,7 +102,7 @@
   <section id="vWeek" aria-label="Semana" hidden>
     <form class="add min" id="eForm">
       <div class="top"><input id="eIn" placeholder="Novo evento, ex.: ginásio" autocomplete="off" maxlength="80" aria-label="O quê"><button type="button" class="plus" data-open aria-label="Novo evento">+</button></div>
-      <p class="lb">Ou escolhe um comum</p><div class="qk" id="eQuick"></div>
+      <p class="lb">Ou escolhe um evento rápido</p><div class="qk" id="eQuick"></div>
       <p class="lb">Quem</p><div id="eWhoC"></div>
       <p class="lb">Que dias</p><div id="eDaysC"></div>
       <p class="lb">Quando</p><div id="ePartC"></div>
@@ -140,12 +140,12 @@
         <button class="b1">Guardar</button>
       </form>
       <div class="card">
-        <h3>Tarefas rápidas</h3><p class="hint">Os botões que aparecem ao adicionar uma tarefa. São iguais para os dois.</p>
+        <h3>Tarefas rápidas</h3><p class="hint">Aparecem quando adicionas uma tarefa. São as mesmas para os dois.</p>
         <div class="qedit" id="stQuick"></div>
         <form id="stQF" class="row"><input id="stQIn" maxlength="60" placeholder="Nova tarefa rápida" aria-label="Nova tarefa rápida"><button class="b1 sm">Adicionar</button></form>
       </div>
       <div class="card">
-        <h3>Eventos rápidos</h3><p class="hint">Os botões que aparecem ao adicionar algo na Semana.</p>
+        <h3>Eventos rápidos</h3><p class="hint">Aparecem quando adicionas algo à Semana.</p>
         <div class="qedit" id="stEQuick"></div>
         <form id="stEQF" class="row"><input id="stEQIn" maxlength="60" placeholder="Novo evento rápido" aria-label="Novo evento rápido"><button class="b1 sm">Adicionar</button></form>
       </div>
@@ -170,14 +170,14 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
-<script src="config.js"></script>
-<script src="js/util.js"></script>
-<script src="js/sheet.js"></script>
-<script src="js/tasks.js"></script>
-<script src="js/week.js"></script>
-<script src="js/firebase.js"></script>
-<script src="js/settings.js"></script>
-<script src="js/onboarding.js"></script>
-<script src="js/app.js"></script>
+<script src="config.js?v=20261214"></script>
+<script src="js/util.js?v=20261214"></script>
+<script src="js/sheet.js?v=20261214"></script>
+<script src="js/tasks.js?v=20261214"></script>
+<script src="js/week.js?v=20261214"></script>
+<script src="js/firebase.js?v=20261214"></script>
+<script src="js/settings.js?v=20261214"></script>
+<script src="js/onboarding.js?v=20261214"></script>
+<script src="js/app.js?v=20261214"></script>
 </body>
 </html>

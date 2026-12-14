@@ -22,12 +22,12 @@ addEventListener('hashchange',()=>{if(/^#join-/.test(location.hash))location.rel
 function clearJoin(){joinCode='';try{sessionStorage.removeItem('casa-join')}catch(e){}$('gInv').hidden=true}
 
 /* ---------- login ---------- */
-const ERR={'auth/invalid-credential':'Email ou palavra-passe errados.','auth/wrong-password':'Email ou palavra-passe errados.','auth/user-not-found':'Ainda não há conta com este email. Toca em "Criar conta".','auth/email-already-in-use':'Já existe conta com este email. Toca em "Entrar".','auth/weak-password':'A palavra-passe precisa de pelo menos 6 caracteres.','auth/invalid-email':'Esse email não parece válido.','auth/network-request-failed':'Sem internet.'};
-const showErr=e=>{$('gErr').textContent=ERR[e.code]||'Não deu: '+(e.code||e.message)};
+const ERR={'auth/invalid-credential':'O email ou a palavra-passe não estão certos. Tenta outra vez ou toca em Esqueci-me da palavra-passe.','auth/wrong-password':'O email ou a palavra-passe não estão certos. Tenta outra vez ou toca em Esqueci-me da palavra-passe.','auth/user-not-found':'Ainda não há conta com este email. Toca em "Criar conta".','auth/email-already-in-use':'Já existe conta com este email. Toca em "Entrar".','auth/weak-password':'A palavra-passe precisa de pelo menos 6 caracteres.','auth/invalid-email':'Esse email não parece válido.','auth/network-request-failed':'Parece que estás sem internet. Tenta outra vez quando tiveres ligação.'};
+const showErr=e=>{$('gErr').textContent=ERR[e.code]||(console.error(e),'Não deu para entrar. Tenta outra vez daqui a pouco.')};
 $('gForm').onsubmit=e=>{e.preventDefault();$('gErr').textContent='';auth.signInWithEmailAndPassword($('gEmail').value.trim(),$('gPass').value).catch(showErr)};
 $('gForgot').onclick=async()=>{
   const em=$('gEmail').value.trim();$('gOk').hidden=true;
-  if(!em){$('gErr').textContent='Escreve primeiro o teu email, depois toca outra vez em "Esqueci-me da palavra-passe".';$('gEmail').focus();return}
+  if(!em){$('gErr').textContent='Escreve o teu email acima e toca outra vez aqui.';$('gEmail').focus();return}
   $('gErr').textContent='';$('gForgot').disabled=true;
   try{await auth.sendPasswordResetEmail(em)}
   catch(e){if(e.code==='auth/invalid-email'||e.code==='auth/network-request-failed'){showErr(e);$('gForgot').disabled=false;return}}
@@ -45,27 +45,28 @@ $('gHouseF').onsubmit=async e=>{
   $('gHouseBtn').disabled=true;
   const ref=fs.collection('households').doc();
   try{await ref.set({name:house,names:{L:name},members:{[u.uid]:'L'},createdAt:Date.now()});await fs.doc('users/'+u.uid).set({household:ref.id,onboarded:false})}
-  catch(err){$('gHouseBtn').disabled=false;toast('Não foi possível criar a casa');return}
+  catch(err){$('gHouseBtn').disabled=false;toast('Não deu para criar a casa. Verifica a ligação e tenta outra vez.');return}
   hid=ref.id;me='L';onbRole='initiator';onbPending=true;start();
 };
 
 /* ---------- juntar-se por convite ---------- */
 let invite=null;
 async function showJoin(){
-  gate('gJoin');$('gJoinF').hidden=true;$('gJOut').hidden=true;$('gJT').textContent='Convite';$('gJP').textContent='A ver o convite…';
+  gate('gJoin');$('gJoinF').hidden=true;$('gJOut').hidden=true;$('gJT').textContent='Um momento';$('gJP').textContent='A abrir o convite…';
   let s=null;try{s=await fs.doc('invites/'+joinCode).get()}catch(e){}
   const inv=s&&s.exists?s.data():null;
   const exp=inv&&inv.expiresAt&&inv.expiresAt.toMillis?inv.expiresAt.toMillis():0;
   if(!inv||inv.usedBy||exp<Date.now()){
-    $('gJT').textContent='Convite sem efeito';
-    $('gJP').textContent=inv&&inv.fromName?`Este convite já foi usado ou expirou. Pede um novo a ${inv.fromName}.`:'Este convite já foi usado ou expirou. Pede um novo a quem te convidou.';
+    $('gJT').textContent='Este convite já não funciona';
+    $('gJP').textContent='Já foi usado ou passou o prazo. Pede um convite novo a quem to enviou.';
     $('gJOut').hidden=false;clearJoin();return;
   }
   invite={code:joinCode,...inv};
   const house=(inv.householdName||'').trim();
-  $('gJT').textContent='Bem-vindo';
-  $('gJP').textContent=house?`${inv.fromName} convidou-te para a ${house}.`:`${inv.fromName} convidou-te para o Rembit.`;
-  $('gJoinBtn').textContent=house?`Juntar-me à ${house}`:'Juntar-me';
+  $('gJT').textContent='Olá!';
+  if(house){$('gJP').textContent=`${inv.fromName} convidou-te para partilharem a casa:`;$('gJP').append(document.createElement('br'),Object.assign(document.createElement('strong'),{textContent:house}))}
+  else $('gJP').textContent=`${inv.fromName} convidou-te para o Rembit.`;
+  $('gJoinBtn').textContent='Juntar-me à casa';
   $('gJoinF').hidden=false;$('gJName').focus();
 }
 $('gJoinF').onsubmit=async e=>{
@@ -77,7 +78,7 @@ $('gJoinF').onsubmit=async e=>{
   b.update(fs.doc('invites/'+invite.code),{usedBy:u.uid,usedAt:now});
   b.set(fs.doc('users/'+u.uid),{household:invite.household,onboarded:false});
   try{await b.commit()}
-  catch(err){$('gJoinBtn').disabled=false;toast('Não foi possível entrar. O convite pode ter expirado.');return}
+  catch(err){$('gJoinBtn').disabled=false;toast('Não deu para te juntar à casa. O convite pode ter expirado: pede um novo.');return}
   hid=invite.household;me=invite.slot;clearJoin();invite=null;onbRole='partner';onbPending=true;start();
 };
 $('gJOut').onclick=()=>auth.signOut();
@@ -85,7 +86,7 @@ $('gJOut').onclick=()=>auth.signOut();
 /* ---------- nome em falta (casas antigas) ---------- */
 $('gNameF').onsubmit=async e=>{
   e.preventDefault();const n=$('gNName').value.trim();if(!n)return;
-  try{await fs.doc('households/'+hid).update({['names.'+me]:n})}catch(err){toast('Não foi possível guardar');return}
+  try{await fs.doc('households/'+hid).update({['names.'+me]:n})}catch(err){toast('Não deu para guardar. Verifica a ligação e tenta outra vez.');return}
   gate('');
 };
 
@@ -104,7 +105,7 @@ auth.onAuthStateChanged(async u=>{
       if(m){hid=h.id;me=m}
     }
   }catch(e){}
-  if(hid){if(joinCode){clearJoin();toast('Já pertences a uma casa, por isso o convite foi ignorado.')}start();return}
+  if(hid){if(joinCode){clearJoin();toast('Já fazes parte de uma casa, por isso não usámos este convite.')}start();return}
   if(joinCode){showJoin();return}
   gate('gHouse');
 });
@@ -127,7 +128,7 @@ function start(){
     const cut=Date.now()-30*864e5;
     for(const i of items)if(i.done&&i.doneAt&&i.doneAt<cut)db.doc('items/'+i.id).delete().catch(()=>{});
     render();
-  },()=>{$('sub').textContent='Não foi possível carregar'}));
+  },()=>{$('sub').textContent='Não deu para carregar a lista. Fecha a app e abre outra vez.'}));
   setupPush(false);
 }
 
@@ -137,12 +138,12 @@ async function setupPush(ask){
   if(!pushOK){$('bell').hidden=true;return false}
   if(!ask&&Notification.permission!=='granted'){$('bell').hidden=Notification.permission==='denied';return false}
   try{
-    if(ask&&(await Notification.requestPermission())!=='granted'){toast('Os avisos estão bloqueados. Ativa-os nas definições do Chrome para este site.');$('bell').hidden=true;return false}
+    if(ask&&(await Notification.requestPermission())!=='granted'){toast('Os avisos estão bloqueados neste telemóvel. Para os ligar: Chrome › ⋮ › Definições › Definições de sites › Notificações.');$('bell').hidden=true;return false}
     const reg=await navigator.serviceWorker.register('firebase-messaging-sw.js');
     const token=await firebase.messaging().getToken({vapidKey:CFG.vapidKey,serviceWorkerRegistration:reg});
     await db.doc('tokens/'+token).set({uid:auth.currentUser.uid,who:me,updatedAt:Date.now()});
     $('bell').hidden=true;markNotif();if(ask)toast('Avisos ativados neste telemóvel');return true;
-  }catch(e){if(ask)toast('Não foi possível ativar os avisos');console.error(e);return false}
+  }catch(e){if(ask)toast('Não deu para ativar os avisos. Tenta outra vez.');console.error(e);return false}
 }
 $('bell').onclick=()=>setupPush(true);
 if(pushOK)firebase.messaging().onMessage(async m=>{
