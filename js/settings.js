@@ -17,18 +17,28 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settings').hidd
 
 function fillSettings(){
   $('stMe').value=NAMES[me]||'';$('stHouse').value=HOUSE.name||'';
-  renderQEdit();renderPartner();
+  renderQEdit();renderPartner();renderRepeat();
 }
 // chamado sempre que a casa muda no Firebase
 function houseChanged(){
   $('waitBan').hidden=!hid||slotsIn().length>=2;
-  if(!$('settings').hidden){renderQEdit();renderPartner()}
+  if(!$('settings').hidden){renderQEdit();renderPartner();renderRepeat()}
 }
 
 /* ---------- nomes ---------- */
 $('stNames').onsubmit=async e=>{
   e.preventDefault();const n=$('stMe').value.trim(),h=$('stHouse').value.trim();if(!n)return;
   try{await houseRef().update({['names.'+me]:n,name:h});toast('Nomes guardados')}catch(err){toast('Não deu para guardar. Verifica a ligação e tenta outra vez.')}
+};
+
+/* ---------- lembrar de novo (só para mim) ---------- */
+const REP=[['0','Não'],['60','1h'],['90','1h30'],['120','2h']];
+function renderRepeat(){$('stRep').innerHTML=seg('rep',REP,String((HOUSE.repeat||{})[me]||0))}
+$('stRep').onclick=async e=>{
+  const b=e.target.closest('button[data-v]');if(!b||!me)return;
+  const v=+b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  try{await houseRef().update({['repeat.'+me]:v});toast(v?'Vamos lembrar-te de novo ao longo do dia':'Só os avisos habituais')}
+  catch(err){toast('Não deu para guardar. Verifica a ligação e tenta outra vez.');renderRepeat()}
 };
 
 /* ---------- botões rápidos (tarefas e eventos) ---------- */

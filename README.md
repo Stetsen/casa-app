@@ -54,7 +54,7 @@ Total time: about 45 minutes, done once on a computer.
 
 ## 6. Test it
 
-GitHub repo > **Actions > Avisos da Casa > Run workflow**, choose `test` and run it. Both phones should get "Os avisos estão a funcionar" within a minute.
+GitHub repo > **Actions > Avisos (envio manual) > Run workflow**, choose `test` and run it. Both phones should get "Os avisos estão a funcionar" within a minute.
 
 Optional: once you've both created accounts, go to Firebase **Authentication > Settings > User actions** and turn off **Enable create (sign-up)**.
 
@@ -71,10 +71,35 @@ Optional: once you've both created accounts, go to Firebase **Authentication > S
 
 - Each person only gets their own tasks and tasks for "qualquer um". Nothing is sent when there's nothing to do.
 - GitHub sometimes runs scheduled jobs a few minutes late, so a notification can arrive up to about 30 minutes after the time above.
-- To change the times, edit the `SLOTS` list at the top of `scripts/notify.mjs`.
+- Reminders are sent by the Cloud Function `avisos` (see section 7). To change the times, edit the `SLOTS` list at the top of `functions/core.js` and deploy again.
 
 ## If something doesn't work
 
 - **"Esta conta não tem acesso"**: the email isn't in the Firestore rules, or has a typo there.
 - **No "Ativar avisos" button**: notifications are blocked for the site. In Chrome: site settings > Notifications > Allow.
 - **Test notification doesn't arrive**: open **Actions**, click the last run and read the log. It says how many phones it sent to and whether any failed.
+
+## 7. Reminders on Firebase Cloud Functions
+
+Automatic reminders run on Firebase, not on GitHub. GitHub Actions is only used for manual tests.
+
+**One-time setup**
+1. Firebase console > **Upgrade** > Blaze plan, add a card.
+2. Google Cloud console > **Billing > Budgets & alerts** > create a budget of 1 € with email alerts at 50 % and 100 %.
+3. The Firestore database is in `nam5` (United States), so the functions run in `us-central1` (`REGION` in `functions/index.js`). Firestore triggers must run in a region compatible with the database location.
+
+**Deploy (first time and after any change in `functions/`)**
+1. Open https://console.cloud.google.com, choose the project, and click the **Cloud Shell** icon (top right, `>_`).
+2. Run:
+   ```
+   git clone https://github.com/Stetsen/casa-app.git && cd casa-app/functions && npm install && cd ..
+   npx firebase-tools login --no-localhost
+   npx firebase-tools deploy --only functions --project casa-app-d7ea5
+   ```
+3. If it asks to enable APIs (Cloud Functions, Cloud Build, Artifact Registry, Cloud Scheduler, Eventarc), answer yes and run the deploy again if needed.
+4. Next time: `cd casa-app && git pull && cd functions && npm install && cd .. && npx firebase-tools deploy --only functions --project casa-app-d7ea5`
+
+**Check it works**
+- Firebase console > **Functions**: `avisos` and `parEntrou` are listed.
+- Google Cloud console > **Cloud Scheduler**: one job for `avisos`, running every 30 minutes from 8:00 to 22:30 (Madrid). Fixed reminders go out at 8:30, 13:00, 18:30 and 21:00 (up to 10 minutes after). People who turned on **Lembrar de novo** in Definições also get repeats between 9:00 and 22:30 (see `runRepeats` in `functions/core.js`).
+- Logs: Firebase console > Functions > `avisos` > Logs.

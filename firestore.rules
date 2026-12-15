@@ -42,13 +42,23 @@ service cloud.firestore {
     function editingHouse() {
       let d = request.resource.data;
       return signedIn() && request.auth.uid in resource.data.members
-        && d.diff(resource.data).affectedKeys().hasOnly(['name', 'names', 'quick', 'equick', 'inviteSharedAt', 'notifOn', 'firstAction'])
+        && d.diff(resource.data).affectedKeys().hasOnly(['name', 'names', 'quick', 'equick', 'inviteSharedAt', 'notifOn', 'firstAction', 'repeat'])
         && text(d.get('name', ''), 40)
         && validNames(d.get('names', {}))
         && validQuick(d)
         && onceDate(d, 'inviteSharedAt')
         && oncePerPerson(d, 'notifOn')
-        && oncePerPerson(d, 'firstAction');
+        && oncePerPerson(d, 'firstAction')
+        && ownRepeat(d);
+    }
+
+    // "Lembrar de novo": cada pessoa só muda a sua escolha (0 = não, 60, 90 ou 120 minutos).
+    function ownRepeat(d) {
+      let before = resource.data.get('repeat', {});
+      let after = d.get('repeat', {});
+      let slot = resource.data.members[request.auth.uid];
+      return after is map && after.diff(before).affectedKeys().hasOnly([slot])
+        && (!(slot in after) || after[slot] in [0, 60, 90, 120]);
     }
 
     // Success-measure dates: each can be set once and never changed.
