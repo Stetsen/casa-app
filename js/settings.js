@@ -17,12 +17,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settings').hidd
 
 function fillSettings(){
   $('stMe').value=NAMES[me]||'';$('stHouse').value=HOUSE.name||'';
-  renderQEdit();renderPartner();renderRepeat();
+  renderQEdit();renderPartner();renderRepeat();renderPn();
 }
 // chamado sempre que a casa muda no Firebase
 function houseChanged(){
   $('waitBan').hidden=!hid||slotsIn().length>=2;
-  if(!$('settings').hidden){renderQEdit();renderPartner();renderRepeat()}
+  if(!$('settings').hidden){renderQEdit();renderPartner();renderRepeat();renderPn()}
 }
 
 /* ---------- nomes ---------- */
@@ -39,6 +39,16 @@ $('stRep').onclick=async e=>{
   const v=+b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   try{await houseRef().update({['repeat.'+me]:v});toast(v?'Vamos lembrar-te de novo ao longo do dia':'Só os avisos habituais')}
   catch(err){toast('Não deu para guardar. Verifica a ligação e tenta outra vez.');renderRepeat()}
+};
+
+/* ---------- avisos do par (só para mim; ligado por defeito) ---------- */
+const PN=[['1','Avisar-me'],['0','Não avisar']];
+function renderPn(){$('stPn').innerHTML=seg('pn',PN,(HOUSE.pnotify||{})[me]===false?'0':'1')}
+$('stPn').onclick=async e=>{
+  const b=e.target.closest('button[data-v]');if(!b||!me)return;
+  const v=b.dataset.v==='1';b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  try{await houseRef().update({['pnotify.'+me]:v});toast(v?'Vamos avisar-te do que o teu par fizer':'Já não te avisamos do que o teu par fizer')}
+  catch(err){toast('Não deu para guardar. Verifica a ligação e tenta outra vez.');renderPn()}
 };
 
 /* ---------- botões rápidos (tarefas e eventos) ---------- */

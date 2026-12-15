@@ -6,6 +6,7 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function houseDoc(hid) { return /databases/$(database)/documents/households/$(hid); }
     function house(hid) { return get(houseDoc(hid)).data; }
+    function mine(hid) { return house(hid).members[request.auth.uid]; }
     function member(hid) { return signedIn() && request.auth.uid in house(hid).members; }
     function text(v, max) { return v is string && v.size() <= max; }
 
@@ -20,7 +21,7 @@ service cloud.firestore {
     }
 
     function validItem(d) {
-      return d.keys().hasOnly(['title', 'due', 'w', 'part', 'owner', 'done', 'doneAt', 'createdAt'])
+      return d.keys().hasOnly(['title', 'due', 'w', 'part', 'owner', 'done', 'doneAt', 'createdAt', 'createdBy', 'doneBy'])
         && text(d.title, 120) && d.title.size() > 0
         && (!('due' in d) || d.due == null || text(d.due, 10))
         && (!('owner' in d) || text(d.owner, 2))
@@ -42,14 +43,24 @@ service cloud.firestore {
     function editingHouse() {
       let d = request.resource.data;
       return signedIn() && request.auth.uid in resource.data.members
-        && d.diff(resource.data).affectedKeys().hasOnly(['name', 'names', 'quick', 'equick', 'inviteSharedAt', 'notifOn', 'firstAction', 'repeat'])
+        && d.diff(resource.data).affectedKeys().hasOnly(['name', 'names', 'quick', 'equick', 'inviteSharedAt', 'notifOn', 'firstAction', 'repeat', 'pnotify'])
         && text(d.get('name', ''), 40)
         && validNames(d.get('names', {}))
         && validQuick(d)
         && onceDate(d, 'inviteSharedAt')
         && oncePerPerson(d, 'notifOn')
         && oncePerPerson(d, 'firstAction')
-        && ownRepeat(d);
+        && ownRepeat(d)
+        && ownPnotify(d);
+    }
+
+    // "Avisar-me quando o meu par adiciona ou faz algo": cada pessoa só muda a sua (true/false).
+    function ownPnotify(d) {
+      let before = resource.data.get('pnotify', {});
+      let after = d.get('pnotify', {});
+      let slot = resource.data.members[request.auth.uid];
+      return after is map && after.diff(before).affectedKeys().hasOnly([slot])
+        && (!(slot in after) || after[slot] is bool);
     }
 
     // "Lembrar de novo": cada pessoa só muda a sua escolha (0 = não, 60, 90 ou 120 minutos).
@@ -118,7 +129,14 @@ service cloud.firestore {
 
       match /items/{id} {
         allow read, delete: if member(hid);
-        allow create, update: if member(hid) && validItem(request.resource.data);
+        // createdBy / doneBy: each person can only mark themselves, never the other
+        allow create: if member(hid) && validItem(request.resource.data)
+          && request.resource.data.get('createdBy', mine(hid)) == mine(hid)
+          && request.resource.data.get('doneBy', null) in [null, mine(hid)];
+        allow update: if member(hid) && validItem(request.resource.data)
+          && request.resource.data.get('createdBy', null) == resource.data.get('createdBy', null)
+          && (request.resource.data.get('doneBy', null) == resource.data.get('doneBy', null)
+              || request.resource.data.get('doneBy', null) in [null, mine(hid)]);
       }
       match /events/{id} {
         allow read, delete: if member(hid);

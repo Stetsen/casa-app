@@ -99,7 +99,9 @@ Automatic reminders run on Firebase, not on GitHub. GitHub Actions is only used 
 3. If it asks to enable APIs (Cloud Functions, Cloud Build, Artifact Registry, Cloud Scheduler, Eventarc), answer yes and run the deploy again if needed.
 4. Next time: `cd casa-app && git pull && cd functions && npm install && cd .. && npx firebase-tools deploy --only functions --project casa-app-d7ea5`
 
+**Partner notifications**: `tarefaNova` and `tarefaFeita` tell the other person when a task is added for them (or for nobody), and when a task is done that was theirs, nobody's or created by them. Never between 22:30 and 8:00. Each person can turn them off in Definições.
+
 **Check it works**
-- Firebase console > **Functions**: `avisos` and `parEntrou` are listed.
+- Firebase console > **Functions**: `avisos`, `parEntrou`, `tarefaNova` and `tarefaFeita` are listed.
 - Google Cloud console > **Cloud Scheduler**: one job for `avisos`, running every 30 minutes from 8:00 to 22:30 (Madrid). Fixed reminders go out at 8:30, 13:00, 18:30 and 21:00 (up to 10 minutes after). People who turned on **Lembrar de novo** in Definições also get repeats between 9:00 and 22:30 (see `runRepeats` in `functions/core.js`).
 - Logs: Firebase console > Functions > `avisos` > Logs.
