@@ -1,13 +1,14 @@
 // Rembit: Cloud Functions dos avisos.
 // - avisos: corre às horas certas (hora de Madrid) e envia a altura que corresponder.
 // - parEntrou: avisa quem convidou assim que o par entra na casa.
+// - tarefaNova / tarefaFeita: avisam o par quando uma tarefa é adicionada ou feita.
 import { setGlobalOptions } from 'firebase-functions/v2';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
-import { onDocumentUpdated } from 'firebase-functions/v2/firestore';
+import { onDocumentCreated, onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
-import { TZ, madridNow, slotAt, claim, runSlot, runRepeats, joinNotice } from './core.js';
+import { TZ, madridNow, slotAt, claim, runSlot, runRepeats, joinNotice, notifyCreated, notifyDone } from './core.js';
 
 // Região: tem de ser compatível com a localização da base de dados Firestore (ver README).
 const REGION = 'us-central1'; // Firestore em nam5 (EUA): os triggers têm de estar numa região compatível
@@ -31,4 +32,17 @@ export const parEntrou = onDocumentUpdated('households/{hid}', async (event) => 
   const after = event.data?.after?.data() || {};
   if (!after.joinedAt || before.joinedAt || after.joinNotified) return;
   await joinNotice({ messaging: getMessaging(), app: APP }, event.data.after.ref, after);
+});
+
+export const tarefaNova = onDocumentCreated('households/{hid}/items/{id}', async (event) => {
+  const item = event.data?.data();
+  if (!item || item.done) return;
+  await notifyCreated({ messaging: getMessaging(), app: APP }, event.data.ref.parent.parent, item);
+});
+
+export const tarefaFeita = onDocumentUpdated('households/{hid}/items/{id}', async (event) => {
+  const before = event.data?.before?.data() || {};
+  const after = event.data?.after?.data() || {};
+  if (before.done || !after.done || !after.doneBy) return;
+  await notifyDone({ messaging: getMessaging(), app: APP }, event.data.after.ref.parent.parent, after);
 });

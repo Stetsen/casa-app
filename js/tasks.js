@@ -5,7 +5,7 @@
 /* ---------- lista ---------- */
 function taskMeta(it,t){
   const m=[];
-  if(it.done)m.push(`Feita ${esc(ago(it.doneAt))}`);
+  if(it.done)m.push(it.doneBy&&NAMES[it.doneBy]?`Feita ${it.doneBy===me?'por ti':'por '+esc(NAMES[it.doneBy])} ${esc(ago(it.doneAt))}`:`Feita ${esc(ago(it.doneAt))}`);
   else{
     if(it.due&&it.due<t){const d=Math.round((parse(t)-parse(it.due))/864e5);m.push(`<span class="late">${d===1?'Atrasada desde ontem':'Atrasada há '+d+' dias'}</span>`)}
     if(it.due&&it.due>ds(addDays(new Date(),1)))m.push(it.w==='week'?'Até '+fmtD(it.due):fmtD(it.due));
@@ -54,8 +54,8 @@ $('list').onclick=e=>{
 };
 function toggleDone(id){
   const it=items.find(i=>i.id===id);if(!it)return;
-  if(it.done)patch('items',id,{done:false,doneAt:0});
-  else{patch('items',id,{done:true,doneAt:Date.now()});markFirst();toast('Menos uma: '+it.title,()=>patch('items',id,{done:false,doneAt:0}))}
+  if(it.done)patch('items',id,{done:false,doneAt:0,doneBy:null});
+  else{patch('items',id,{done:true,doneAt:Date.now(),doneBy:me});markFirst();toast('Menos uma: '+it.title,()=>patch('items',id,{done:false,doneAt:0,doneBy:null}))}
 }
 
 
@@ -71,5 +71,5 @@ $('tForm').onsubmit=e=>{e.preventDefault();const title=$('tIn').value.trim();if(
 function addTask(title){if(!db){toast('Ainda a ligar… tenta daqui a uns segundos.');return}
   if(tDay==='date'&&!tDate){toast('Escolhe o dia');return}
   const due=tDay==='date'?tDate:dueFor(tDay),w=tDay;
-  const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={title,due,w,part:tPart,owner:'',done:false,doneAt:0,createdAt:Date.now()};
+  const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={title,due,w,part:tPart,owner:'',done:false,doneAt:0,createdAt:Date.now(),createdBy:me};
   items.push({id,...doc});markFirst();tipAfterAdd();db.doc('items/'+id).set(doc).catch(()=>toast('Não deu para guardar. Verifica a ligação e tenta outra vez.'));tPart='';tDay='today';tDate='';drawAdd();render();toast('Adicionada'+(due!==todayK()?' para '+(w==='tomorrow'?'amanhã':fmtD(due)):'')+': '+title,()=>{items=items.filter(x=>x.id!==id);render();db.doc('items/'+id).delete()});return true}

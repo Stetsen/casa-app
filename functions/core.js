@@ -187,3 +187,70 @@ export async function runRepeats({ db, messaging, app = '', now = madridNow(), a
     }
   }
 }
+
+// ---------- Avisos do par: tarefa nova e tarefa feita ----------
+// Um aviso por ação, ao outro membro da casa. Nunca entre as 22:30 e as 8:00 (hora de Madrid).
+// Cada pessoa pode desligar em Definições (pnotify[slot] === false); ligado por defeito.
+const DOW = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
+const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const QUIET = { from: 22 * 60 + 30, to: 8 * 60 };
+
+export function isQuiet(now = madridNow()) {
+  return now.min >= QUIET.from || now.min < QUIET.to;
+}
+
+function addDaysISO(iso, n) {
+  const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+// "para hoje", "para amanhã", "para qui 17 dez", "para quando der"
+export function whenText(item, today) {
+  if (!item.due) return 'para quando der';
+  if (item.due === today) return 'para hoje';
+  if (item.due === addDaysISO(today, 1)) return 'para amanhã';
+  const d = new Date(item.due + 'T12:00:00Z');
+  const label = `${DOW[(d.getUTCDay() + 6) % 7]} ${d.getUTCDate()} ${MES[d.getUTCMonth()]}`;
+  return item.w === 'week' ? `até ${label}` : `para ${label}`;
+}
+
+const otherOf = (members, who) => [...new Set(Object.values(members || {}))].find(x => x !== who);
+const wants = (house, who) => (house.pnotify || {})[who] !== false;
+
+// Quem deve ser avisado quando uma tarefa é criada: o outro, se for para ele ou para ninguém.
+export function createdRecipient(house, item) {
+  const by = item.createdBy;
+  if (!by) return null;
+  const to = otherOf(house.members, by);
+  if (!to || !(!item.owner || item.owner === to)) return null;
+  return wants(house, to) ? to : null;
+}
+
+// Quem deve ser avisado quando uma tarefa é feita: o outro, se era para ele, para ninguém, ou se foi ele que a criou.
+export function doneRecipient(house, item) {
+  const by = item.doneBy;
+  if (!by) return null;
+  const to = otherOf(house.members, by);
+  if (!to) return null;
+  if (!(!item.owner || item.owner === to || item.createdBy === to)) return null;
+  return wants(house, to) ? to : null;
+}
+
+export async function notifyCreated(ctx, houseRef, item, now = madridNow()) {
+  if (isQuiet(now)) return;
+  const house = (await houseRef.get()).data() || {};
+  const to = createdRecipient(house, item);
+  if (!to) return;
+  const name = (house.names || {})[item.createdBy] || 'O teu par';
+  await send(ctx, houseRef, await houseRef.collection('tokens').get(), to, 'Rembit',
+    `${name} adicionou «${item.title}» ${whenText(item, now.today)}.`);
+}
+
+export async function notifyDone(ctx, houseRef, item, now = madridNow()) {
+  if (isQuiet(now)) return;
+  const house = (await houseRef.get()).data() || {};
+  const to = doneRecipient(house, item);
+  if (!to) return;
+  const name = (house.names || {})[item.doneBy] || 'O teu par';
+  await send(ctx, houseRef, await houseRef.collection('tokens').get(), to, 'Rembit', `${name} fez «${item.title}».`);
+}
