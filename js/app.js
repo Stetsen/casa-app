@@ -7,10 +7,16 @@ function setView(v){
   view=v;document.body.classList.toggle('wk',v==='week');
   $('tbT').toggleAttribute('aria-current',v==='tasks');$('tbW').toggleAttribute('aria-current',v==='week');
   if(v==='tasks')$('tbT').setAttribute('aria-current','page');else $('tbW').setAttribute('aria-current','page');
-  $('vTasks').hidden=v!=='tasks';$('vWeek').hidden=v!=='week';$('wnav').hidden=v!=='week';
+  $('vTasks').hidden=v!=='tasks';$('vWeek').hidden=v!=='week';$('wnav').hidden=true;
+  if(v==='week')resetAgenda();
+  syncTop();
   $('h1').textContent=v==='tasks'?t('Tarefas'):t('Agenda');
   render();window.scrollTo(0,0);
 }
+// botão para voltar ao início da Agenda, depois de descer um ecrã
+function syncTop(){$('toTop').hidden=!(view==='week'&&window.scrollY>window.innerHeight*.8)}
+window.addEventListener('scroll',syncTop,{passive:true});
+$('toTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 $('tbT').onclick=()=>setView('tasks');$('tbW').onclick=()=>setView('week');
 $('wPrev').onclick=()=>{weekOff--;drawAdd();render()};$('wNext').onclick=()=>{weekOff++;drawAdd();render()};$('wNow').onclick=()=>{weekOff=0;drawAdd();render()};
 

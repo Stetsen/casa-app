@@ -4,7 +4,8 @@
 // Carregado como script normal: partilha variáveis com os outros ficheiros, pela ordem em index.html.
 
 /* ---------- agenda ---------- */
-let showPast=false;
+let showPast=false,agendaWeeks=[{w:0},{w:1}];   // semanas à vista (0 = esta)
+const resetAgenda=()=>{agendaWeeks=[{w:0},{w:1}];showPast=false};
 function evOn(x,i,k){return x.rep?(x.days||[]).includes(i)&&!(x.skip||[]).includes(k):(x.dates||[]).includes(k)}
 const hhmm=s=>s?s.replace(/^0(\d)/,'$1'):'';   // 07:00 → 7:00
 const REP_I=`<svg class="rp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${t('Todas as semanas')}"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`;
@@ -12,25 +13,44 @@ function evRow(x,k){
   const tm=x.time?`<span class="tm">${esc(hhmm(x.time))}</span>`:`<span class="tm all">${t('Dia todo')}</span>`;
   return `<button class="ev" data-ev="${esc(x.id)}" data-k="${k}">${tm}<b>${esc(x.title)}</b>${x.rep?REP_I:''}<small><span class="dot ${esc(x.who)}"></span>${esc(NAMES[x.who]||'')}</small></button>`;
 }
+// Agenda por semanas: esta semana (a partir de hoje) e a próxima.
+// "Ver mais" salta para a semana seguinte que tem eventos; as semanas vazias pelo meio ficam numa linha.
+const MAXAHEAD=26;   // procura eventos até ~6 meses à frente
+const evsOn=d=>{const k=ds(d),i=dow(d);return events.filter(x=>evOn(x,i,k)&&showP(x.who))};
+function weekDays(off){const m=monday(off),now=new Date();now.setHours(0,0,0,0);return [...Array(7)].map((_,i)=>addDays(m,i)).filter(d=>off>0||d>=now)}
+const weekHas=off=>weekDays(off).some(d=>evsOn(d).length);
+function nextWithEvents(after){for(let o=after+1;o<=after+MAXAHEAD;o++)if(weekHas(o))return o;return -1}
+function dayRow(d,t0){
+  const k=ds(d),i=dow(d),now=new Date();
+  const evs=evsOn(d).sort((a,b)=>(a.time||'').localeCompare(b.time||'')||a.createdAt-b.createdAt);
+  const mon=d.getMonth()!==now.getMonth()?`<small>${MES[d.getMonth()]}</small>`:'';
+  return `<div class="day${k===t0?' today':''}${k<t0?' past':''}${evs.length?'':' free'}"><div class="dn"><small>${DN[i]}</small><b>${d.getDate()}</b>${mon}</div><div class="dc">${evs.map(x=>evRow(x,k)).join('')}</div></div>`;
+}
+const fD=d=>d.getDate()+' '+MES[d.getMonth()];
 function renderWeek(){
-  const m=monday(weekOff),e=addDays(m,6),t0=todayK();
-  $('sub').textContent=tr('{a} a {b}',{a:m.getDate()+' '+MES[m.getMonth()],b:e.getDate()+' '+MES[e.getMonth()]});
-  $('kick').textContent=weekOff===0?tr('Esta semana'):weekOff===1?tr('Próxima semana'):weekOff===-1?tr('Semana passada'):'Rembit';
-  $('wNow').hidden=weekOff===0;
-  const past=weekOff===0?dow(new Date()):0;
-  let h='';
-  if(past)h+=`<button class="pastbtn" id="wPast" aria-expanded="${showPast}">${tr(showPast?'Esconder dias anteriores':'Ver dias anteriores ({n})',{n:past})}</button>`;
-  for(let i=0;i<7;i++){
-    if(i<past&&!showPast)continue;
-    const d=addDays(m,i),k=ds(d);
-    const evs=events.filter(x=>evOn(x,i,k)&&showP(x.who)).sort((a,b)=>(a.time||'').localeCompare(b.time||'')||a.createdAt-b.createdAt);
-    h+=`<div class="day${k===t0?' today':''}${k<t0?' past':''}${evs.length?'':' free'}"><div class="dn"><small>${DN[i]}</small><b>${d.getDate()}</b></div><div class="dc">${evs.map(x=>evRow(x,k)).join('')}</div></div>`;
+  const t0=todayK(),now=new Date();now.setHours(0,0,0,0);
+  const last=agendaWeeks.filter(x=>x.w!==undefined).pop().w;
+  $('kick').textContent=(HOUSE.name||'').trim()||'Rembit';
+  $('sub').textContent=tr('{a} a {b}',{a:fD(now),b:fD(addDays(monday(last),6))});
+  let h=`<button class="pastbtn" id="wPast" aria-expanded="${showPast}">${tr(showPast?'Esconder dias anteriores':'Ver dias anteriores')}</button>`;
+  if(showPast)h+=`<h3 class="wkt">${tr('Dias anteriores')}</h3>`+[...Array(7)].map((_,i)=>dayRow(addDays(now,i-7),t0)).join('');
+  for(const x of agendaWeeks){
+    if(x.gap){h+=`<p class="wgap">${tr('Sem eventos de {a} a {b}',{a:fD(monday(x.gap[0])),b:fD(addDays(monday(x.gap[1]),6))})}</p>`;continue}
+    const off=x.w,title=off===0?tr('Esta semana'):off===1?tr('Próxima semana'):tr('Semana de {d}',{d:fD(monday(off))});
+    h+=`<h3 class="wkt">${title}</h3>`;
+    h+=weekHas(off)?weekDays(off).map(d=>dayRow(d,t0)).join(''):`<p class="wnone">${tr(off===0?'Sem eventos esta semana':'Sem eventos nesta semana')}</p>`;
   }
+  const nx=nextWithEvents(last);
+  h+=nx<0?`<p class="wend">${tr('Nada mais marcado')}</p>`:`<button class="more" id="wMore">${tr('Ver mais')}</button>`;
   $('week').innerHTML=h;
 }
 $('week').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='wPast'){showPast=!showPast;renderWeek();return}
+  if(b.id==='wMore'){
+    const last=agendaWeeks.filter(x=>x.w!==undefined).pop().w,nx=nextWithEvents(last);if(nx<0)return;
+    if(nx>last+1)agendaWeeks.push({gap:[last+1,nx-1]});
+    agendaWeeks.push({w:nx});renderWeek();return}
   if(b.dataset.ev)openEvent(b.dataset.ev,b.dataset.k);
 };
 
