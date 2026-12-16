@@ -21,6 +21,7 @@ const DATES={
 const TR={
 es:{
 // contas
+'Outro valor':'Otro importe',
 '{name} deve-te':'{name} te debe','Deves a {name}':'Debes a {name}','+{n} na próxima saída e outros':'+{n} para la próxima salida y otros','+{n} na próxima saída':'+{n} para la próxima salida','+{n} na compra da semana':'+{n} en la compra de la semana',
 'Contas':'Cuentas','Contas em dia':'Cuentas al día','{name} deve-te {v}':'{name} te debe {v}','Deves {v} a {name}':'Debes {v} a {name}','Ontem':'Ayer',
 '{name} deve tudo':'{name} debe todo','a meias':'a medias','A meias':'A medias','Pagou {name}':'Pagó {name}','Pagamento':'Pago','{a} pagou a {b}':'{a} pagó a {b}',
@@ -167,6 +168,7 @@ es:{
 'Ginásio':'Gimnasio','Escritório':'Oficina'
 },
 en:{
+'Outro valor':'Another amount',
 '{name} deve-te':'{name} owes you','Deves a {name}':'You owe {name}','+{n} na próxima saída e outros':'+{n} for next time out and more','+{n} na próxima saída':'+{n} for next time out','+{n} na compra da semana':'+{n} in the weekly shop',
 'Contas':'Money','Contas em dia':'All settled','{name} deve-te {v}':'{name} owes you {v}','Deves {v} a {name}':'You owe {name} {v}','Ontem':'Yesterday',
 '{name} deve tudo':'{name} owes it all','a meias':'split 50/50','A meias':'Split 50/50','Pagou {name}':'{name} paid','Pagamento':'Payment','{a} pagou a {b}':'{a} paid {b}',

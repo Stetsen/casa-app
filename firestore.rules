@@ -9,6 +9,8 @@ service cloud.firestore {
     function mine(hid) { return house(hid).members[request.auth.uid]; }
     function member(hid) { return signedIn() && request.auth.uid in house(hid).members; }
     function text(v, max) { return v is string && v.size() <= max; }
+    // lugares de cada casa: L (quem criou), S (quem entrou pelo convite); A = os dois (só eventos)
+    function slot(v) { return v in ['L', 'S']; }
 
     function validNames(n) {
       return n is map && n.keys().hasOnly(['L', 'S'])
@@ -24,7 +26,7 @@ service cloud.firestore {
       return d.keys().hasOnly(['title', 'due', 'w', 'part', 'owner', 'done', 'doneAt', 'createdAt', 'createdBy', 'doneBy'])
         && text(d.title, 120) && d.title.size() > 0
         && (!('due' in d) || d.due == null || text(d.due, 10))
-        && (!('owner' in d) || text(d.owner, 2))
+        && (!('owner' in d) || d.owner == '' || slot(d.owner))
         && (!('part' in d) || text(d.part, 10))
         && (!('done' in d) || d.done is bool);
     }
@@ -33,13 +35,13 @@ service cloud.firestore {
     function validMoney(d) {
       return d.keys().hasOnly(['title', 'amount', 'paidBy', 'split', 'createdAt', 'createdBy', 'settleId'])
         && text(d.title, 80) && d.title.size() > 0
-        && cents(d.amount) && text(d.paidBy, 2)
+        && cents(d.amount) && slot(d.paidBy)
         && d.split in ['half', 'all']
         && text(d.settleId, 40);
     }
     function validSettle(d) {
       return d.keys().hasOnly(['from', 'to', 'amount', 'full', 'createdAt', 'createdBy', 'settleId'])
-        && text(d.from, 2) && text(d.to, 2) && cents(d.amount) && d.full is bool
+        && slot(d.from) && slot(d.to) && d.from != d.to && cents(d.amount) && d.full is bool
         && text(d.settleId, 40);
     }
     // só muda o settleId (fechar ou reabrir um período de contas)
@@ -58,7 +60,7 @@ service cloud.firestore {
     function validEvent(d) {
       return d.keys().hasOnly(['title', 'who', 'part', 'time', 'rep', 'days', 'dates', 'skip', 'createdAt'])
         && text(d.title, 80) && d.title.size() > 0
-        && text(d.who, 2)
+        && (slot(d.who) || d.who == 'A')
         && (!('part' in d) || text(d.part, 10))
         && (!('time' in d) || text(d.time, 5))
         && d.days is list && d.days.size() <= 7
