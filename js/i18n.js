@@ -21,7 +21,8 @@ const DATES={
 const TR={
 es:{
 // agenda
-'Agenda':'Agenda','Ver dias anteriores ({n})':'Ver días anteriores ({n})','Esconder dias anteriores':'Ocultar días anteriores',
+'Ver mais':'Ver más','Dias anteriores':'Días anteriores','Sem eventos esta semana':'Sin eventos esta semana','Sem eventos nesta semana':'Sin eventos esta semana','Sem eventos de {a} a {b}':'Sin eventos del {a} al {b}','Nada mais marcado':'Nada más previsto','Voltar ao início':'Volver arriba',
+'Agenda':'Agenda','Ver dias anteriores ({n})':'Ver días anteriores ({n})','Ver dias anteriores':'Ver días anteriores','Ver mais 7 dias':'Ver 7 días más','Esconder dias anteriores':'Ocultar días anteriores',
 'Que dias':'Qué días','Outra data':'Otra fecha','{n} dias escolhidos':'{n} días elegidos','A que horas':'A qué hora','Hora certa':'Hora fija','Hora':'Hora',
 'Como da última vez: {s}':'Como la última vez: {s}','Apagar só {d}':'Borrar solo el {d}','Jantar fora':'Cenar fuera',
 // ecrãs de entrada
@@ -141,7 +142,8 @@ es:{
 'Ginásio':'Gimnasio','Escritório':'Oficina'
 },
 en:{
-'Agenda':'Calendar','Ver dias anteriores ({n})':'Show earlier days ({n})','Esconder dias anteriores':'Hide earlier days',
+'Ver mais':'Show more','Dias anteriores':'Earlier days','Sem eventos esta semana':'Nothing on this week','Sem eventos nesta semana':'Nothing on that week','Sem eventos de {a} a {b}':'Nothing from {a} to {b}','Nada mais marcado':'Nothing else planned','Voltar ao início':'Back to top',
+'Agenda':'Calendar','Ver dias anteriores ({n})':'Show earlier days ({n})','Ver dias anteriores':'Show earlier days','Ver mais 7 dias':'Show 7 more days','Esconder dias anteriores':'Hide earlier days',
 'Que dias':'Which days','Outra data':'Another date','{n} dias escolhidos':'{n} days picked','A que horas':'What time','Hora certa':'Set time','Hora':'Time',
 'Como da última vez: {s}':'Same as last time: {s}','Apagar só {d}':'Delete just {d}','Jantar fora':'Dinner out',
 'Tens um convite à tua espera. Entra ou cria conta para te juntares.':'You have an invite waiting. Sign in or create an account to join.',
