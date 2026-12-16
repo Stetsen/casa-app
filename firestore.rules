@@ -43,7 +43,7 @@ service cloud.firestore {
     function editingHouse() {
       let d = request.resource.data;
       return signedIn() && request.auth.uid in resource.data.members
-        && d.diff(resource.data).affectedKeys().hasOnly(['name', 'names', 'quick', 'equick', 'inviteSharedAt', 'notifOn', 'firstAction', 'repeat', 'pnotify'])
+        && d.diff(resource.data).affectedKeys().hasOnly(['name', 'names', 'quick', 'equick', 'inviteSharedAt', 'notifOn', 'firstAction', 'repeat', 'pnotify', 'langs'])
         && text(d.get('name', ''), 40)
         && validNames(d.get('names', {}))
         && validQuick(d)
@@ -51,7 +51,8 @@ service cloud.firestore {
         && oncePerPerson(d, 'notifOn')
         && oncePerPerson(d, 'firstAction')
         && ownRepeat(d)
-        && ownPnotify(d);
+        && ownPnotify(d)
+        && ownLang(d);
     }
 
     // "Avisar-me quando o meu par adiciona ou faz algo": cada pessoa só muda a sua (true/false).
@@ -61,6 +62,15 @@ service cloud.firestore {
       let slot = resource.data.members[request.auth.uid];
       return after is map && after.diff(before).affectedKeys().hasOnly([slot])
         && (!(slot in after) || after[slot] is bool);
+    }
+
+    // Idioma dos avisos: cada pessoa só muda o seu (pt, es ou en).
+    function ownLang(d) {
+      let before = resource.data.get('langs', {});
+      let after = d.get('langs', {});
+      let slot = resource.data.members[request.auth.uid];
+      return after is map && after.diff(before).affectedKeys().hasOnly([slot])
+        && (!(slot in after) || after[slot] in ['pt', 'es', 'en']);
     }
 
     // "Lembrar de novo": cada pessoa só muda a sua escolha (0 = não, 60, 90 ou 120 minutos).

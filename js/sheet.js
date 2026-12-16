@@ -9,32 +9,32 @@ function seg(name,opts,val,multi){
 function drawSheet(){
   const s=sh,isT=s.kind==='task';let c='';
   if(isT){
-    c+=`<div class="f"><span class="lb">Quando</span>${seg('when',WHEN,s.when)}${s.when==='date'?wdSeg('wd',s.date)+(s.date&&s.date>ds(addDays(new Date(),7))?`<p class="hint">Agora: ${fmtD(s.date)}</p>`:''):''}${s.when===''?(()=>{const o=items.find(x=>x.id===s.id);return o&&o.due?'<p class="hint">Está marcada para '+fmtD(o.due)+'. Escolhe outra opção para mudar.</p>':''})():''}</div>`;
-    c+=`<div class="f"><span class="lb">A que altura</span>${seg('part',PARTS,s.part)}</div>`;
-    c+=`<div class="f"><span class="lb">Quem faz</span>${seg('who',taskWhoOpts(),s.who)}</div>`;
+    c+=`<div class="f"><span class="lb">${t('Quando')}</span>${seg('when',WHEN,s.when)}${s.when==='date'?wdSeg('wd',s.date)+(s.date&&s.date>ds(addDays(new Date(),7))?`<p class="hint">${t('Agora: {d}',{d:fmtD(s.date)})}</p>`:''):''}${s.when===''?(()=>{const o=items.find(x=>x.id===s.id);return o&&o.due?'<p class="hint">'+t('Está marcada para {d}. Escolhe outra opção para mudar.',{d:fmtD(o.due)})+'</p>':''})():''}</div>`;
+    c+=`<div class="f"><span class="lb">${t('A que altura')}</span>${seg('part',PARTS,s.part)}</div>`;
+    c+=`<div class="f"><span class="lb">${t('Quem faz')}</span>${seg('who',taskWhoOpts(),s.who)}</div>`;
   }else{
     const m=monday(s.wo);
-    c+=`<div class="f"><span class="lb">Quem</span>${seg('who',evWhoOpts(),s.who)}</div>`;
-    c+=`<div class="f"><span class="lb">Repete</span>${seg('rep',[['1','Todas as semanas'],['0','Só uma vez']],s.rep?'1':'0')}</div>`;
-    c+=`<div class="f"><span class="lb">${s.rep?'Em que dias':'Que dia'}</span>${seg('days',DN.map((d,i)=>[String(i),s.rep?d:`${d}<small>${addDays(m,i).getDate()}</small>`]),s.days.map(String),true)}${s.rep?'':`<p class="hint">Semana de ${m.getDate()} ${MES[m.getMonth()]}</p>`}</div>`;
-    c+=`<div class="f"><span class="lb">Quando</span>${seg('part',EPARTS,s.part)}</div>`;
+    c+=`<div class="f"><span class="lb">${t('Quem')}</span>${seg('who',evWhoOpts(),s.who)}</div>`;
+    c+=`<div class="f"><span class="lb">${t('Repete')}</span>${seg('rep',[['1',t('Todas as semanas')],['0',t('Só uma vez')]],s.rep?'1':'0')}</div>`;
+    c+=`<div class="f"><span class="lb">${s.rep?t('Em que dias'):t('Que dia')}</span>${seg('days',DN.map((d,i)=>[String(i),s.rep?d:`${d}<small>${addDays(m,i).getDate()}</small>`]),s.days.map(String),true)}${s.rep?'':`<p class="hint">${t('Semana de {d}',{d:m.getDate()+' '+MES[m.getMonth()]})}</p>`}</div>`;
+    c+=`<div class="f"><span class="lb">${t('Quando')}</span>${seg('part',EPARTS,s.part)}</div>`;
   }
   $('shC').innerHTML=c;
 }
 function openSheet(s){
   sh=s;const isT=s.kind==='task',isNew=!s.id;
-  $('shB').textContent=isT?'Tarefa':'Evento';
-  $('shT').textContent=isNew?(isT?'Nova tarefa':'Novo evento'):(isT?'Editar tarefa':'Editar evento');
-  $('shL').textContent=isT?'O que é preciso fazer?':'O quê?';
-  $('shI').placeholder=isT?'Ex.: pôr roupa a lavar':'Ex.: ginásio, escritório';
+  $('shB').textContent=isT?t('Tarefa'):t('Evento');
+  $('shT').textContent=t(isNew?(isT?'Nova tarefa':'Novo evento'):(isT?'Editar tarefa':'Editar evento'));
+  $('shL').textContent=t(isT?'O que é preciso fazer?':'O quê?');
+  $('shI').placeholder=t(isT?'Ex.: pôr roupa a lavar':'Ex.: ginásio, escritório');
   $('shI').value=s.title||'';
   $('shS').innerHTML=isNew?(isT?TQ:EQ).map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join(''):'';
-  $('shOk').textContent=isNew?(isT?'Adicionar tarefa':'Adicionar evento'):'Guardar';
+  $('shOk').textContent=t(isNew?(isT?'Adicionar tarefa':'Adicionar evento'):'Guardar');
   let sec='';
-  if(!isNew&&isT)sec+=`<button type="button" class="del" data-act="del">Apagar tarefa</button>`;
+  if(!isNew&&isT)sec+=`<button type="button" class="del" data-act="del">${t('Apagar tarefa')}</button>`;
   if(!isNew&&!isT){
-    if(s.rep&&s.dayK){const d=parse(s.dayK);sec+=`<button type="button" data-act="skip">Saltar só ${DNL[dow(d)]} ${d.getDate()}</button>`}
-    sec+=`<button type="button" class="del" data-act="del">${s.rep?'Apagar de todas as semanas':'Apagar evento'}</button>`;
+    if(s.rep&&s.dayK){const d=parse(s.dayK);sec+=`<button type="button" data-act="skip">${t('Saltar só {d}',{d:DNL[dow(d)]+' '+d.getDate()})}</button>`}
+    sec+=`<button type="button" class="del" data-act="del">${t(s.rep?'Apagar de todas as semanas':'Apagar evento')}</button>`;
   }
   $('shSec').innerHTML=sec;
   drawSheet();$('scrim').hidden=false;$('sheet').hidden=false;
@@ -69,31 +69,31 @@ $('shSec').onclick=e=>{
     const list=s.kind==='task'?items:events,old=list.find(x=>x.id===s.id);if(!old)return;
     const{id,...data}=old;
     if(s.kind==='task')items=items.filter(x=>x.id!==s.id);else events=events.filter(x=>x.id!==s.id);
-    closeSheet();render();db.doc(col+'/'+id).delete().catch(()=>toast('Não deu para apagar. Verifica a ligação e tenta outra vez.'));
-    toast((s.kind==='task'?'Apagada: ':'Apagado: ')+old.title,()=>{(s.kind==='task'?items:events).push(old);render();db.doc(col+'/'+id).set(data)});
+    closeSheet();render();db.doc(col+'/'+id).delete().catch(()=>toast(t('Não deu para apagar. Verifica a ligação e tenta outra vez.')));
+    toast(t(s.kind==='task'?'Apagada: {t}':'Apagado: {t}',{t:old.title}),()=>{(s.kind==='task'?items:events).push(old);render();db.doc(col+'/'+id).set(data)});
   }else if(b.dataset.act==='skip'){
     const x=events.find(v=>v.id===s.id);if(!x)return;const k=s.dayK;
     closeSheet();patch('events',x.id,{skip:[...(x.skip||[]),k]});
-    toast('Não acontece neste dia',()=>patch('events',x.id,{skip:(x.skip||[]).filter(d=>d!==k)}));
+    toast(t('Não acontece neste dia'),()=>patch('events',x.id,{skip:(x.skip||[]).filter(d=>d!==k)}));
   }
 };
 $('shF').onsubmit=e=>{
   e.preventDefault();if(!sh)return;
-  const title=$('shI').value.trim();if(!title){$('shI').focus();toast('Escreve o que é');return}
-  if(!db){toast('Ainda a ligar… tenta daqui a uns segundos.');return}
+  const title=$('shI').value.trim();if(!title){$('shI').focus();toast(t('Escreve o que é'));return}
+  if(!db){toast(t('Ainda a ligar… tenta daqui a uns segundos.'));return}
   const s=sh;
   if(s.kind==='task'){
     const ch={title,part:s.part,owner:s.who};
-    if(s.when==='date'&&!s.date){toast('Escolhe o dia');return}
+    if(s.when==='date'&&!s.date){toast(t('Escolhe o dia'));return}
     if(s.when){ch.due=s.when==='date'?s.date:dueFor(s.when);ch.w=s.when}
     if(s.id)patch('items',s.id,ch);
-    else{const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={title,due:ch.due??null,w:s.when,part:s.part,owner:s.who,done:false,doneAt:0,createdAt:Date.now(),createdBy:me};items.push({id,...doc});markFirst();db.doc('items/'+id).set(doc).catch(()=>toast('Não deu para guardar. Verifica a ligação e tenta outra vez.'))}
+    else{const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={title,due:ch.due??null,w:s.when,part:s.part,owner:s.who,done:false,doneAt:0,createdAt:Date.now(),createdBy:me};items.push({id,...doc});markFirst();db.doc('items/'+id).set(doc).catch(()=>toast(t('Não deu para guardar. Verifica a ligação e tenta outra vez.')))}
   }else{
-    if(!s.days.length){toast('Escolhe pelo menos um dia');return}
+    if(!s.days.length){toast(t('Escolhe pelo menos um dia'));return}
     const m=monday(s.wo),days=[...s.days].sort((a,b)=>a-b);
     const ch={title,who:s.who,part:s.part,rep:s.rep,days:s.rep?days:[],dates:s.rep?[]:days.map(i=>ds(addDays(m,i)))};
     if(s.id)patch('events',s.id,ch);
-    else{const id='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={...ch,skip:[],createdAt:Date.now()};events.push({id,...doc});markFirst();db.doc('events/'+id).set(doc).catch(()=>toast('Não deu para guardar. Verifica a ligação e tenta outra vez.'))}
+    else{const id='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={...ch,skip:[],createdAt:Date.now()};events.push({id,...doc});markFirst();db.doc('events/'+id).set(doc).catch(()=>toast(t('Não deu para guardar. Verifica a ligação e tenta outra vez.')))}
   }
   closeSheet();render();
 };

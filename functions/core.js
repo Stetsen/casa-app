@@ -8,8 +8,59 @@ export const SLOTS = [ // [altura, hora, minuto], hora de Madrid
   ['fim', 18, 30],
   ['noite', 21, 0],
 ];
-const LABEL = { manha: 'Bom dia', almoco: 'Hora de almoço', fim: 'Acabou o trabalho', noite: 'À noite' };
-const EVL = { dia: 'dia todo', manha: 'manhã', tarde: 'tarde', noite: 'noite' };
+
+// Textos dos avisos em cada idioma. Cada pessoa recebe no seu (house.langs[slot]); por defeito português.
+const L = {
+  pt: {
+    label: { manha: 'Bom dia', almoco: 'Hora de almoço', fim: 'Acabou o trabalho', noite: 'À noite' },
+    evl: { dia: 'dia todo', manha: 'manhã', tarde: 'tarde', noite: 'noite' },
+    q: t => `«${t}»`, and: 'e', more: n => ` e mais ${n}`,
+    lateMany: l => `Ficaram de dias anteriores: ${l}.`,
+    lateYesterday: x => `${x} ficou de ontem. Convém tratar hoje.`,
+    lateDays: (x, d) => `${x} está na lista há ${d} dias.`,
+    stillOne: x => `${x} ainda está na lista de hoje.`,
+    stillMany: l => `${l} ainda estão na lista de hoje.`,
+    today: 'Hoje', tonight: 'Hoje à noite', agenda: 'Na agenda', still: 'Ainda na lista',
+    test: 'Os avisos estão a funcionar.', joined: n => `${n} juntou-se à vossa casa.`, partner: 'O teu par',
+    added: (n, x, w) => `${n} adicionou ${x} ${w}.`, did: (n, x) => `${n} fez ${x}.`,
+    w: { any: 'para quando der', today: 'para hoje', tomorrow: 'para amanhã', on: l => `para ${l}`, by: l => `até ${l}` },
+    dow: ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'],
+    mes: ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'],
+  },
+  es: {
+    label: { manha: 'Buenos días', almoco: 'Hora de comer', fim: 'Fin del trabajo', noite: 'Esta noche' },
+    evl: { dia: 'todo el día', manha: 'mañana', tarde: 'tarde', noite: 'noche' },
+    q: t => `«${t}»`, and: 'y', more: n => ` y ${n} más`,
+    lateMany: l => `Quedaron de días anteriores: ${l}.`,
+    lateYesterday: x => `${x} quedó de ayer. Conviene hacerlo hoy.`,
+    lateDays: (x, d) => `${x} lleva ${d} días en la lista.`,
+    stillOne: x => `${x} sigue en la lista de hoy.`,
+    stillMany: l => `${l} siguen en la lista de hoy.`,
+    today: 'Hoy', tonight: 'Esta noche', agenda: 'En la agenda', still: 'Aún en la lista',
+    test: 'Los avisos funcionan.', joined: n => `${n} se ha unido a vuestra casa.`, partner: 'Tu pareja',
+    added: (n, x, w) => `${n} ha añadido ${x} ${w}.`, did: (n, x) => `${n} ha hecho ${x}.`,
+    w: { any: 'para cuando se pueda', today: 'para hoy', tomorrow: 'para mañana', on: l => `para el ${l}`, by: l => `hasta el ${l}` },
+    dow: ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'],
+    mes: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
+  },
+  en: {
+    label: { manha: 'Good morning', almoco: 'Lunchtime', fim: 'Work’s done', noite: 'Tonight' },
+    evl: { dia: 'all day', manha: 'morning', tarde: 'afternoon', noite: 'night' },
+    q: t => `“${t}”`, and: 'and', more: n => ` and ${n} more`,
+    lateMany: l => `Left over from earlier days: ${l}.`,
+    lateYesterday: x => `${x} is from yesterday. Best done today.`,
+    lateDays: (x, d) => `${x} has been on the list for ${d} days.`,
+    stillOne: x => `${x} is still on today’s list.`,
+    stillMany: l => `${l} are still on today’s list.`,
+    today: 'Today', tonight: 'Tonight', agenda: 'On the calendar', still: 'Still on the list',
+    test: 'Reminders are working.', joined: n => `${n} joined your home.`, partner: 'Your partner',
+    added: (n, x, w) => `${n} added ${x} ${w}.`, did: (n, x) => `${n} finished ${x}.`,
+    w: { any: 'for whenever', today: 'for today', tomorrow: 'for tomorrow', on: l => `for ${l}`, by: l => `by ${l}` },
+    dow: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    mes: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  },
+};
+export const langOf = (house, who) => { const l = ((house || {}).langs || {})[who]; return L[l] ? l : 'pt'; };
 
 // Data e hora em Madrid
 export function madridNow(date = new Date()) {
@@ -37,26 +88,25 @@ export async function claim(db, today, slot) {
 }
 
 // Frases dos avisos para um dia (guia de marca: factos, sem culpa)
-function texts(today) {
+function texts(today, lang = 'pt') {
+  const T = L[lang] || L.pt;
   // «Tarefa», «Outra» e «Mais uma» (no máximo 3 nomes, depois "e mais N")
-  const q = t => `«${t}»`;
+  const q = T.q;
   const list = arr => {
     const n = arr.map(q);
-    if (n.length > 3) return n.slice(0, 3).join(', ') + ` e mais ${n.length - 3}`;
-    return n.length > 1 ? n.slice(0, -1).join(', ') + ' e ' + n[n.length - 1] : n[0];
+    if (n.length > 3) return n.slice(0, 3).join(', ') + T.more(n.length - 3);
+    return n.length > 1 ? n.slice(0, -1).join(', ') + ` ${T.and} ` + n[n.length - 1] : n[0];
   };
   const daysLate = due => Math.round((Date.parse(today) - Date.parse(due)) / 864e5);
   // Escada dos avisos (guia de marca): factos, sem culpa
   function lateLine(late) {
     if (!late.length) return '';
-    if (late.length > 1) return `Ficaram de dias anteriores: ${list(late.map(i => i.title))}.`;
+    if (late.length > 1) return T.lateMany(list(late.map(i => i.title)));
     const d = daysLate(late[0].due);
-    return d <= 1 ? `${q(late[0].title)} ficou de ontem. Convém tratar hoje.` : `${q(late[0].title)} está na lista há ${d} dias.`;
+    return d <= 1 ? T.lateYesterday(q(late[0].title)) : T.lateDays(q(late[0].title), d);
   }
-  const stillLine = arr => arr.length === 1
-    ? `${q(arr[0].title)} ainda está na lista de hoje.`
-    : `${list(arr.map(i => i.title))} ainda estão na lista de hoje.`;
-  return { q, list, lateLine, stillLine };
+  const stillLine = arr => arr.length === 1 ? T.stillOne(q(arr[0].title)) : T.stillMany(list(arr.map(i => i.title)));
+  return { T, q, list, lateLine, stillLine };
 }
 
 // Envia a uma pessoa de uma casa (todos os telemóveis dela)
@@ -89,7 +139,8 @@ export async function joinNotice(ctx, ref, data) {
   if (!data.joinedAt || data.joinNotified) return;
   const joiner = Object.values(data.members || {}).find(x => x !== 'L');
   const tokensSnap = await ref.collection('tokens').get();
-  await send(ctx, ref, tokensSnap, 'L', 'Rembit', `${(data.names || {})[joiner] || 'O teu par'} juntou-se à vossa casa.`);
+  const T = L[langOf(data, 'L')];
+  await send(ctx, ref, tokensSnap, 'L', 'Rembit', T.joined((data.names || {})[joiner] || T.partner));
   await ref.update({ joinNotified: true });
 }
 
@@ -97,18 +148,18 @@ export async function joinNotice(ctx, ref, data) {
 export async function runSlot({ db, messaging, app = '', slot, now = madridNow() }) {
   const ctx = { messaging, app };
   const { today, dow } = now;
-  const { list, lateLine, stillLine } = texts(today);
 
   const houses = (await db.collection('households').get()).docs;
   console.log(`${houses.length} casa(s), altura: ${slot}`);
   for (const h of houses) {
     const house = h.ref;
-    const members = [...new Set(Object.values(h.data().members || {}))];
+    const hd = h.data();
+    const members = [...new Set(Object.values(hd.members || {}))];
     const tokensSnap = await house.collection('tokens').get();
     if (!tokensSnap.size) continue;
 
     if (slot === 'test') {
-      for (const who of members) await send(ctx, house, tokensSnap, who, 'Rembit', 'Os avisos estão a funcionar.');
+      for (const who of members) await send(ctx, house, tokensSnap, who, 'Rembit', L[langOf(hd, who)].test);
       continue;
     }
 
@@ -116,19 +167,20 @@ export async function runSlot({ db, messaging, app = '', slot, now = madridNow()
     const events = slot === 'manha' ? (await house.collection('events').get()).docs.map(d => d.data()) : [];
 
     for (const who of members) {
+      const { T, list, lateLine, stillLine } = texts(today, langOf(hd, who));
       const mine = items.filter(i => !i.done && i.due && i.due <= today && (!i.owner || i.owner === who));
-      let title = LABEL[slot], lines = [];
+      let title = T.label[slot], lines = [];
       if (slot === 'manha') {
         const evs = events.filter(e => (e.who === 'A' || e.who === who) &&
           (e.rep ? (e.days || []).includes(dow) && !(e.skip || []).includes(today) : (e.dates || []).includes(today)));
         const due = mine.filter(i => i.due === today);
-        if (due.length) lines.push(`Hoje: ${list(due.map(i => i.title))}.`);
+        if (due.length) lines.push(`${T.today}: ${list(due.map(i => i.title))}.`);
         lines.push(lateLine(mine.filter(i => i.due < today)));
-        if (evs.length) lines.push('Na agenda: ' + evs.map(e => e.title + (EVL[e.part] && e.part !== 'dia' ? ` (${EVL[e.part]})` : '')).join(', ') + '.');
+        if (evs.length) lines.push(`${T.agenda}: ` + evs.map(e => e.title + (T.evl[e.part] && e.part !== 'dia' ? ` (${T.evl[e.part]})` : '')).join(', ') + '.');
       } else {
         const atSlot = mine.filter(i => i.part === slot);
         const due = atSlot.filter(i => i.due === today);
-        if (due.length) lines.push(`${slot === 'noite' ? 'Hoje à noite' : 'Hoje'}: ${list(due.map(i => i.title))}.`);
+        if (due.length) lines.push(`${slot === 'noite' ? T.tonight : T.today}: ${list(due.map(i => i.title))}.`);
         let late = atSlot.filter(i => i.due < today);
         if (slot === 'noite') {
           // à noite também vai o que não tem altura
@@ -158,7 +210,6 @@ export async function runRepeats({ db, messaging, app = '', now = madridNow(), a
   if (!win) return;
   const parts = win[2];
   const { today } = now;
-  const { list, lateLine } = texts(today);
   const ctx = { messaging, app };
 
   for (const h of (await db.collection('households').get()).docs) {
@@ -175,11 +226,12 @@ export async function runRepeats({ db, messaging, app = '', now = madridNow(), a
       const last = st.exists ? st.data().at || 0 : 0;
       if (at - last < repeat[who] * 60e3 - SLACK_MS) continue;
       items ??= (await h.ref.collection('items').get()).docs.map(x => x.data());
+      const { T, list, lateLine } = texts(today, langOf(d, who));
       const mine = items.filter(i => !i.done && i.due && i.due <= today && (!i.owner || i.owner === who));
       const todays = mine.filter(i => i.due === today)
         .filter(i => !parts || parts.includes(i.part) || (i.part && PART_MIN[i.part] <= now.min));
       const lines = [];
-      if (todays.length) lines.push(`Ainda na lista: ${list(todays.map(i => i.title))}.`);
+      if (todays.length) lines.push(`${T.still}: ${list(todays.map(i => i.title))}.`);
       lines.push(lateLine(mine.filter(i => i.due < today)));
       const body = lines.filter(Boolean).join(' ');
       if (!body) continue;
@@ -191,8 +243,6 @@ export async function runRepeats({ db, messaging, app = '', now = madridNow(), a
 // ---------- Avisos do par: tarefa nova e tarefa feita ----------
 // Um aviso por ação, ao outro membro da casa. Nunca entre as 22:30 e as 8:00 (hora de Madrid).
 // Cada pessoa pode desligar em Definições (pnotify[slot] === false); ligado por defeito.
-const DOW = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
-const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const QUIET = { from: 22 * 60 + 30, to: 8 * 60 };
 
 export function isQuiet(now = madridNow()) {
@@ -204,14 +254,15 @@ function addDaysISO(iso, n) {
   return d.toISOString().slice(0, 10);
 }
 
-// "para hoje", "para amanhã", "para qui 17 dez", "para quando der"
-export function whenText(item, today) {
-  if (!item.due) return 'para quando der';
-  if (item.due === today) return 'para hoje';
-  if (item.due === addDaysISO(today, 1)) return 'para amanhã';
+// "para hoje", "para amanhã", "para qui 17 dez", "para quando der" (e o mesmo em ES e EN)
+export function whenText(item, today, lang = 'pt') {
+  const T = L[lang] || L.pt, W = T.w;
+  if (!item.due) return W.any;
+  if (item.due === today) return W.today;
+  if (item.due === addDaysISO(today, 1)) return W.tomorrow;
   const d = new Date(item.due + 'T12:00:00Z');
-  const label = `${DOW[(d.getUTCDay() + 6) % 7]} ${d.getUTCDate()} ${MES[d.getUTCMonth()]}`;
-  return item.w === 'week' ? `até ${label}` : `para ${label}`;
+  const label = `${T.dow[(d.getUTCDay() + 6) % 7]} ${d.getUTCDate()} ${T.mes[d.getUTCMonth()]}`;
+  return item.w === 'week' ? W.by(label) : W.on(label);
 }
 
 const otherOf = (members, who) => [...new Set(Object.values(members || {}))].find(x => x !== who);
@@ -241,9 +292,10 @@ export async function notifyCreated(ctx, houseRef, item, now = madridNow()) {
   const house = (await houseRef.get()).data() || {};
   const to = createdRecipient(house, item);
   if (!to) return;
-  const name = (house.names || {})[item.createdBy] || 'O teu par';
+  const lang = langOf(house, to), T = L[lang];
+  const name = (house.names || {})[item.createdBy] || T.partner;
   await send(ctx, houseRef, await houseRef.collection('tokens').get(), to, 'Rembit',
-    `${name} adicionou «${item.title}» ${whenText(item, now.today)}.`);
+    T.added(name, T.q(item.title), whenText(item, now.today, lang)));
 }
 
 export async function notifyDone(ctx, houseRef, item, now = madridNow()) {
@@ -251,6 +303,7 @@ export async function notifyDone(ctx, houseRef, item, now = madridNow()) {
   const house = (await houseRef.get()).data() || {};
   const to = doneRecipient(house, item);
   if (!to) return;
-  const name = (house.names || {})[item.doneBy] || 'O teu par';
-  await send(ctx, houseRef, await houseRef.collection('tokens').get(), to, 'Rembit', `${name} fez «${item.title}».`);
+  const T = L[langOf(house, to)];
+  const name = (house.names || {})[item.doneBy] || T.partner;
+  await send(ctx, houseRef, await houseRef.collection('tokens').get(), to, 'Rembit', T.did(name, T.q(item.title)));
 }

@@ -11,6 +11,7 @@ const GROUPS=[
   ['Compras',['Fazer compras','Encher o frigorífico']],
   ['Casa',['Regar as plantas','Aspirar']],
 ];
+for(const g of GROUPS){g[0]=t(g[0]);g[1]=g[1].map(x=>t(x))}
 let onbSteps=[],onbI=0,onbQuick=[];
 const onbKey=()=>'casa-onb-'+(auth.currentUser?auth.currentUser.uid:'');
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -39,7 +40,7 @@ function startOnboarding(){
 function showStep(){
   try{localStorage.setItem(onbKey(),String(onbI))}catch(e){}
   if(onbI>=onbSteps.length){finishOnboarding();return}
-  const s=onbSteps[onbI],n=`Passo ${onbI+1} de ${onbSteps.length}`;
+  const s=onbSteps[onbI],n=t('Passo {a} de {b}',{a:onbI+1,b:onbSteps.length});
   for(const id of ['gQuick','gInvite','gNotif','gInstall']){const st=$(id).querySelector('.step');if(st)st.textContent=n}
   if(s==='quick'){onbQuick=TQ.slice();drawQuickPick();gate('gQuick')}
   if(s==='invite'){gate('gInvite');prepInvite()}
@@ -52,30 +53,30 @@ const next=()=>{onbI++;showStep()};
 function drawQuickPick(){
   const all=new Set(GROUPS.flatMap(g=>g[1]));
   const own=onbQuick.filter(q=>!all.has(q));
-  const groups=own.length?[...GROUPS,['As tuas',own]]:GROUPS;
+  const groups=own.length?[...GROUPS,[t('As tuas'),own]]:GROUPS;
   $('oqGroups').innerHTML=groups.map(([g,list])=>`<div class="og"><h3>${esc(g)}</h3><div>${list.map(q=>`<button type="button" data-q="${esc(q)}" aria-pressed="${onbQuick.includes(q)}">${esc(q)}</button>`).join('')}</div></div>`).join('');
 }
 $('oqGroups').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const q=b.dataset.q;onbQuick=onbQuick.includes(q)?onbQuick.filter(x=>x!==q):[...onbQuick,q];drawQuickPick()};
 $('oqF').onsubmit=e=>{e.preventDefault();const v=$('oqIn').value.trim();if(!v)return;if(!onbQuick.some(x=>x.toLowerCase()===v.toLowerCase())&&onbQuick.length<20)onbQuick.push(v);$('oqIn').value='';drawQuickPick()};
 $('oqNext').onclick=async()=>{
-  if(!onbQuick.length){toast('Escolhe pelo menos uma tarefa');return}
-  try{await houseRef().update({quick:onbQuick.slice(0,20)})}catch(e){toast('Não deu para guardar. Verifica a ligação e tenta outra vez.');return}
+  if(!onbQuick.length){toast(t('Escolhe pelo menos uma tarefa'));return}
+  try{await houseRef().update({quick:onbQuick.slice(0,20)})}catch(e){toast(t('Não deu para guardar. Verifica a ligação e tenta outra vez.'));return}
   next();
 };
 
 // 2. convite
 async function prepInvite(){
-  $('oiMsg').value='';$('oiH').textContent='A preparar o convite…';$('oiShare').disabled=true;
-  let c;try{c=await getInvite()}catch(e){$('oiH').textContent='Não deu para criar o convite. Podes fazê-lo mais tarde nas definições.';return}
+  $('oiMsg').value='';$('oiH').textContent=t('A preparar o convite…');$('oiShare').disabled=true;
+  let c;try{c=await getInvite()}catch(e){$('oiH').textContent=t('Não deu para criar o convite. Podes fazê-lo mais tarde nas definições.');return}
   const link=location.origin+location.pathname+'#join-'+c.code,d=new Date(c.exp);
-  $('oiMsg').value=`Criei o nosso Rembit. Assim nenhum de nós tem de lembrar o outro da roupa, do lixo e afins. Entra aqui: ${link}`;
-  $('oiH').textContent=`O link funciona até ${d.getDate()} ${MES[d.getMonth()]} e só uma vez. Podes mudar a mensagem antes de enviar.`;
+  $('oiMsg').value=t('Criei o nosso Rembit. Assim nenhum de nós tem de lembrar o outro da roupa, do lixo e afins. Entra aqui: {link}',{link});
+  $('oiH').textContent=t('O link funciona até {d} e só uma vez. Podes mudar a mensagem antes de enviar.',{d:d.getDate()+' '+MES[d.getMonth()]});
   $('oiShare').disabled=false;
 }
 $('oiShare').onclick=async()=>{
   const text=$('oiMsg').value;
   if(navigator.share){try{await navigator.share({text});markInviteShared();next();return}catch(e){if(e&&e.name==='AbortError')return}}
-  try{await navigator.clipboard.writeText(text);markInviteShared();toast('Mensagem copiada. Cola-a no WhatsApp.');next()}catch(e){$('oiMsg').select();toast('Seleciona e copia a mensagem')}
+  try{await navigator.clipboard.writeText(text);markInviteShared();toast(t('Mensagem copiada. Cola-a no WhatsApp.'));next()}catch(e){$('oiMsg').select();toast(t('Seleciona e copia a mensagem'))}
 };
 $('oiLater').onclick=next;
 
@@ -87,8 +88,8 @@ $('onNo').onclick=next;
 function drawInstall(){
   $('oaInstall').hidden=!installEvt;
   $('oaHow').innerHTML=isIOS
-    ?'<li>No Safari, toca em <b>Partilhar</b> (o quadrado com uma seta para cima).</li><li>Escolhe <b>Adicionar ao ecrã principal</b>.</li><li>Toca em <b>Adicionar</b>.</li>'
-    :installEvt?'':'<li>No Chrome, toca em <b>⋮</b> no canto superior direito.</li><li>Escolhe <b>Instalar app</b> ou <b>Adicionar ao ecrã principal</b>.</li>';
+    ?t('<li>No Safari, toca em <b>Partilhar</b> (o quadrado com uma seta para cima).</li><li>Escolhe <b>Adicionar ao ecrã principal</b>.</li><li>Toca em <b>Adicionar</b>.</li>')
+    :installEvt?'':t('<li>No Chrome, toca em <b>⋮</b> no canto superior direito.</li><li>Escolhe <b>Instalar app</b> ou <b>Adicionar ao ecrã principal</b>.</li>');
 }
 $('oaInstall').onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;next()};
 $('oaNext').onclick=next;
@@ -102,18 +103,18 @@ function finishOnboarding(){
   if(!NAMES[me]){gate('gName');return}
   if(me==='L'&&!items.length){
     $('tForm').classList.remove('min');tipStage='add';
-    showTip('Adiciona a primeira tarefa: escreve-a ou toca numa tarefa rápida.');
+    showTip(t('Adiciona a primeira tarefa: escreve-a ou toca numa tarefa rápida.'));
   }else{
     tipStage='done';
-    showTip('Isto é o que há para fazer cá em casa. Quando fizeres alguma coisa, toca no círculo.');
+    showTip(t('Isto é o que há para fazer cá em casa. Quando fizeres alguma coisa, toca no círculo.'));
   }
 }
-function tipAfterAdd(){if(tipStage==='add'){tipStage='done';setTimeout(()=>showTip('Quando a fizeres, toca no círculo. O teu par vê logo.'),400)}}
+function tipAfterAdd(){if(tipStage==='add'){tipStage='done';setTimeout(()=>showTip(t('Quando a fizeres, toca no círculo. O teu par vê logo.')),400)}}
 function showTip(t){$('tipT').textContent=t;$('tip').hidden=false}
 $('tipX').onclick=()=>{$('tip').hidden=true;if(tipStage==='done')tipStage=''};
 
 // dica da Semana, uma vez por telemóvel
 $('tbW').addEventListener('click',()=>{
   let seen=true;try{seen=!!localStorage.getItem('casa-tip-week');localStorage.setItem('casa-tip-week','1')}catch(e){}
-  if(!seen)showTip('Aqui ficam as coisas com dia certo: ginásio, escritório, jantares. Toca no + para adicionar.');
+  if(!seen)showTip(t('Aqui ficam as coisas com dia certo: ginásio, escritório, jantares. Toca no + para adicionar.'));
 });
