@@ -20,6 +20,15 @@ const DATES={
 
 const TR={
 es:{
+// compras
+'Compras':'Compra','Compra da semana':'Compra de la semana','Na próxima saída':'Próxima salida','na próxima saída':'la próxima salida','na compra da semana':'en la compra de la semana',
+'Leite':'Leche','Pão':'Pan','Ovos':'Huevos','Papel higiénico':'Papel higiénico','Detergente':'Detergente','Fruta':'Fruta',
+'Comprado':'Comprado','Comprado por ti':'Comprado por ti','Comprado por {name}':'Comprado por {name}','Não falta nada.':'No falta nada.',
+'Ver comprados hoje ({n})':'Ver comprados hoy ({n})','Esconder comprados hoje ({n})':'Ocultar comprados hoy ({n})','Saem da lista à meia-noite.':'Salen de la lista a medianoche.',
+'{n} por comprar':'{n} por comprar','Tudo comprado':'Todo comprado','Comprado: {t}':'Comprado: {t}','Costumas comprar':'Sueles comprar','Para quando':'Para cuándo',
+'O que falta? Ex.: leite':'¿Qué falta? Ej.: leche','O que falta?':'¿Qué falta?','Escreve ou escolhe o que falta':'Escribe o elige qué falta',
+'{t} já está na lista, na próxima saída.':'{t} ya está en la lista, para la próxima salida.','{t} já está na lista, na compra da semana.':'{t} ya está en la lista, en la compra de la semana.',
+'Editar':'Editar','Apagar':'Borrar',
 // agenda
 'Ver mais':'Ver más','Dias anteriores':'Días anteriores','Sem eventos esta semana':'Sin eventos esta semana','Sem eventos nesta semana':'Sin eventos esta semana','Sem eventos de {a} a {b}':'Sin eventos del {a} al {b}','Nada mais marcado':'Nada más previsto','Voltar ao início':'Volver arriba',
 'Agenda':'Agenda','Ver dias anteriores ({n})':'Ver días anteriores ({n})','Ver dias anteriores':'Ver días anteriores','Ver mais 7 dias':'Ver 7 días más','Esconder dias anteriores':'Ocultar días anteriores',
@@ -142,6 +151,14 @@ es:{
 'Ginásio':'Gimnasio','Escritório':'Oficina'
 },
 en:{
+'Compras':'Shopping','Compra da semana':'Weekly shop','Na próxima saída':'Next time out','na próxima saída':'next time out','na compra da semana':'in the weekly shop',
+'Leite':'Milk','Pão':'Bread','Ovos':'Eggs','Papel higiénico':'Toilet paper','Detergente':'Washing-up liquid','Fruta':'Fruit',
+'Comprado':'Bought','Comprado por ti':'Bought by you','Comprado por {name}':'Bought by {name}','Não falta nada.':'Nothing missing.',
+'Ver comprados hoje ({n})':'Show bought today ({n})','Esconder comprados hoje ({n})':'Hide bought today ({n})','Saem da lista à meia-noite.':'They leave the list at midnight.',
+'{n} por comprar':'{n} to buy','Tudo comprado':'All bought','Comprado: {t}':'Bought: {t}','Costumas comprar':'You usually buy','Para quando':'When',
+'O que falta? Ex.: leite':'What’s missing? E.g. milk','O que falta?':'What’s missing?','Escreve ou escolhe o que falta':'Type or pick what’s missing',
+'{t} já está na lista, na próxima saída.':'{t} is already on the list, for next time out.','{t} já está na lista, na compra da semana.':'{t} is already on the list, in the weekly shop.',
+'Editar':'Edit','Apagar':'Delete',
 'Ver mais':'Show more','Dias anteriores':'Earlier days','Sem eventos esta semana':'Nothing on this week','Sem eventos nesta semana':'Nothing on that week','Sem eventos de {a} a {b}':'Nothing from {a} to {b}','Nada mais marcado':'Nothing else planned','Voltar ao início':'Back to top',
 'Agenda':'Calendar','Ver dias anteriores ({n})':'Show earlier days ({n})','Ver dias anteriores':'Show earlier days','Ver mais 7 dias':'Show 7 more days','Esconder dias anteriores':'Hide earlier days',
 'Que dias':'Which days','Outra data':'Another date','{n} dias escolhidos':'{n} days picked','A que horas':'What time','Hora certa':'Set time','Hora':'Time',

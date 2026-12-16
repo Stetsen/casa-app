@@ -5,19 +5,19 @@
 /* ---------- navegação ---------- */
 function setView(v){
   view=v;document.body.classList.toggle('wk',v==='week');
-  $('tbT').toggleAttribute('aria-current',v==='tasks');$('tbW').toggleAttribute('aria-current',v==='week');
-  if(v==='tasks')$('tbT').setAttribute('aria-current','page');else $('tbW').setAttribute('aria-current','page');
-  $('vTasks').hidden=v!=='tasks';$('vWeek').hidden=v!=='week';$('wnav').hidden=true;
+  for(const[id,k]of [['tbT','tasks'],['tbW','week'],['tbC','shop']]){if(v===k)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
+  $('vTasks').hidden=v!=='tasks';$('vWeek').hidden=v!=='week';$('vShop').hidden=v!=='shop';$('wnav').hidden=true;
   if(v==='week')resetAgenda();
   syncTop();
-  $('h1').textContent=v==='tasks'?t('Tarefas'):t('Agenda');
+  $('h1').textContent=v==='tasks'?t('Tarefas'):v==='shop'?t('Compras'):t('Agenda');
+  if(v==='shop')showBought=false;
   render();window.scrollTo(0,0);
 }
 // botão para voltar ao início da Agenda, depois de descer um ecrã
 function syncTop(){$('toTop').hidden=!(view==='week'&&window.scrollY>window.innerHeight*.8)}
 window.addEventListener('scroll',syncTop,{passive:true});
 $('toTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
-$('tbT').onclick=()=>setView('tasks');$('tbW').onclick=()=>setView('week');
+$('tbT').onclick=()=>setView('tasks');$('tbC').onclick=()=>setView('shop');$('tbW').onclick=()=>setView('week');
 $('wPrev').onclick=()=>{weekOff--;drawAdd();render()};$('wNext').onclick=()=>{weekOff++;drawAdd();render()};$('wNow').onclick=()=>{weekOff=0;drawAdd();render()};
 
 /* ---------- formulários de adicionar ---------- */
@@ -28,7 +28,8 @@ function drawAdd(){
 }
 
 renderQuick();renderEQuick();drawAdd();
-for(const f of [$('tForm'),$('eForm')]){
+drawShopAdd();
+for(const f of [$('tForm'),$('eForm'),$('cForm')]){
   f.addEventListener('focusin',e=>{if(e.target.matches('.top input'))f.classList.remove('min')});
-  f.addEventListener('click',e=>{if(e.target.closest('[data-open]')){f.classList.remove('min');f.querySelector('.top input').focus()}else if(e.target.closest('[data-close]')){f.classList.add('min');f.querySelector('.top input').value='';syncQuick();syncEQ();if(f.id==='eForm')resetEForm();document.activeElement.blur()}});
+  f.addEventListener('click',e=>{if(e.target.closest('[data-open]')){f.classList.remove('min');f.querySelector('.top input').focus()}else if(e.target.closest('[data-close]')){f.classList.add('min');f.querySelector('.top input').value='';syncQuick();syncEQ();if(f.id==='eForm')resetEForm();if(f.id==='cForm')resetShopAdd();document.activeElement.blur()}});
 }
