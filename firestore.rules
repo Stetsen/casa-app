@@ -30,12 +30,13 @@ service cloud.firestore {
     }
 
     function validEvent(d) {
-      return d.keys().hasOnly(['title', 'who', 'part', 'rep', 'days', 'dates', 'skip', 'createdAt'])
+      return d.keys().hasOnly(['title', 'who', 'part', 'time', 'rep', 'days', 'dates', 'skip', 'createdAt'])
         && text(d.title, 80) && d.title.size() > 0
         && text(d.who, 2)
         && (!('part' in d) || text(d.part, 10))
+        && (!('time' in d) || text(d.time, 5))
         && d.days is list && d.days.size() <= 7
-        && d.dates is list && d.dates.size() <= 7
+        && d.dates is list && d.dates.size() <= 60
         && (!('skip' in d) || (d.skip is list && d.skip.size() <= 400));
     }
 

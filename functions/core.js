@@ -176,7 +176,10 @@ export async function runSlot({ db, messaging, app = '', slot, now = madridNow()
         const due = mine.filter(i => i.due === today);
         if (due.length) lines.push(`${T.today}: ${list(due.map(i => i.title))}.`);
         lines.push(lateLine(mine.filter(i => i.due < today)));
-        if (evs.length) lines.push(`${T.agenda}: ` + evs.map(e => e.title + (T.evl[e.part] && e.part !== 'dia' ? ` (${T.evl[e.part]})` : '')).join(', ') + '.');
+        if (evs.length) lines.push(`${T.agenda}: ` + evs
+          .sort((a, b) => (a.time || '').localeCompare(b.time || ''))
+          .map(e => e.title + (e.time ? ` (${e.time.replace(/^0(\d)/, '$1')})` : T.evl[e.part] && e.part !== 'dia' ? ` (${T.evl[e.part]})` : ''))
+          .join(', ') + '.');
       } else {
         const atSlot = mine.filter(i => i.part === slot);
         const due = atSlot.filter(i => i.due === today);
