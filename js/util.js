@@ -15,7 +15,7 @@ const PARTS=[['',t('Qualquer altura')],['manha',t('Manhã')],['almoco',t('Almoç
 const PL={manha:t('De manhã'),almoco:t('Ao almoço'),fim:t('Fim do trabalho'),noite:t('À noite')};
 const PO={manha:1,almoco:2,fim:3,noite:4,'':9};
 const DEFAULT_TQ=['Pôr a roupa a lavar','Estender a roupa','Pôr a loiça a lavar','Arrumar a loiça','Levar o lixo','Lavar os lençóis'].map(x=>t(x));
-const DEFAULT_EQ=['Ginásio','Escritório'].map(x=>t(x));
+const DEFAULT_EQ=['Ginásio','Escritório','Jantar fora'].map(x=>t(x));
 let TQ=DEFAULT_TQ.slice(),EQ=DEFAULT_EQ.slice();   // a casa pode personalizar
 let HOUSE={members:{}};
 const slotsIn=()=>['L','S'].filter(x=>Object.values(HOUSE.members||{}).includes(x));

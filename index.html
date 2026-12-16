@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rembit</title>
 <meta name="theme-color" content="#4F6B3A">
-<link rel="manifest" href="manifest.webmanifest?v=20261216-2">
+<link rel="manifest" href="manifest.webmanifest?v=20261216-3">
 <link rel="icon" href="icons/favicon-48.png" sizes="48x48">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/app.css?v=20261216-2">
+<link rel="stylesheet" href="css/app.css?v=20261216-3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -41,7 +41,7 @@
     <button type="button" class="b2" id="gJOut" hidden>Terminar sessão</button>
   </div>
   <div class="box" id="gName" hidden>
-    <h1>Como te chamas?</h1><p>O teu nome aparece ao teu par nas tarefas e na Semana.</p>
+    <h1>Como te chamas?</h1><p>O teu nome aparece ao teu par nas tarefas e na Agenda.</p>
     <form id="gNameF"><input id="gNName" maxlength="30" autocomplete="given-name" required><button class="b1">Guardar</button></form>
   </div>
   <div class="box" id="gQuick" hidden>
@@ -105,13 +105,12 @@ if(!on){document.getElementById('gWait').hidden=true;document.getElementById('gL
     </form>
     <div id="list"><div class="empty">A carregar…</div></div></section>
 
-  <section id="vWeek" aria-label="Semana" hidden>
+  <section id="vWeek" aria-label="Agenda" hidden>
     <form class="add min" id="eForm">
       <div class="top"><input id="eIn" placeholder="Novo evento, ex.: ginásio" autocomplete="off" maxlength="80" aria-label="O quê"><button type="button" class="plus" data-open aria-label="Novo evento">+</button></div>
       <p class="lb">Ou escolhe um evento rápido</p><div class="qk" id="eQuick"></div>
-      <p class="lb">Quem</p><div id="eWhoC"></div>
-      <p class="lb">Que dias</p><div id="eDaysC"></div>
-      <p class="lb">Quando</p><div id="ePartC"></div>
+      <p class="hint" id="eHint" hidden></p>
+      <div id="eFields"></div>
       <button class="cta">Adicionar evento</button>
       <button type="button" class="close" data-close>Fechar</button>
     </form>
@@ -121,7 +120,7 @@ if(!on){document.getElementById('gWait').hidden=true;document.getElementById('gL
 
 <nav class="tabs" aria-label="Vistas">
   <button id="tbT" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>Tarefas</button>
-  <button id="tbW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Semana</button>
+  <button id="tbW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Agenda</button>
 </nav>
 
 <div class="scrim" id="scrim" hidden></div>
@@ -163,7 +162,7 @@ if(!on){document.getElementById('gWait').hidden=true;document.getElementById('gL
         <form id="stQF" class="row"><input id="stQIn" maxlength="60" placeholder="Nova tarefa rápida" aria-label="Nova tarefa rápida"><button class="b1 sm">Adicionar</button></form>
       </div>
       <div class="card">
-        <h3>Eventos rápidos</h3><p class="hint">Aparecem quando adicionas algo à Semana.</p>
+        <h3>Eventos rápidos</h3><p class="hint">Aparecem quando adicionas algo à Agenda.</p>
         <div class="qedit" id="stEQuick"></div>
         <form id="stEQF" class="row"><input id="stEQIn" maxlength="60" placeholder="Novo evento rápido" aria-label="Novo evento rápido"><button class="b1 sm">Adicionar</button></form>
       </div>
@@ -188,15 +187,15 @@ if(!on){document.getElementById('gWait').hidden=true;document.getElementById('gL
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
-<script src="config.js?v=20261216-2"></script>
-<script src="js/i18n.js?v=20261216-2"></script>
-<script src="js/util.js?v=20261216-2"></script>
-<script src="js/sheet.js?v=20261216-2"></script>
-<script src="js/tasks.js?v=20261216-2"></script>
-<script src="js/week.js?v=20261216-2"></script>
-<script src="js/firebase.js?v=20261216-2"></script>
-<script src="js/settings.js?v=20261216-2"></script>
-<script src="js/onboarding.js?v=20261216-2"></script>
-<script src="js/app.js?v=20261216-2"></script>
+<script src="config.js?v=20261216-3"></script>
+<script src="js/i18n.js?v=20261216-3"></script>
+<script src="js/util.js?v=20261216-3"></script>
+<script src="js/sheet.js?v=20261216-3"></script>
+<script src="js/tasks.js?v=20261216-3"></script>
+<script src="js/week.js?v=20261216-3"></script>
+<script src="js/firebase.js?v=20261216-3"></script>
+<script src="js/settings.js?v=20261216-3"></script>
+<script src="js/onboarding.js?v=20261216-3"></script>
+<script src="js/app.js?v=20261216-3"></script>
 </body>
 </html>

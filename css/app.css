@@ -84,15 +84,22 @@ h2 span{color:var(--mute);font:600 14px/1.2 Figtree,system-ui,sans-serif;align-s
 .today .dn{background:var(--deep);border-color:var(--deep);color:var(--on)}.today .dn small{color:var(--on);opacity:.85}
 .past{opacity:.6}
 .dc{display:grid;gap:6px;align-content:center;min-height:56px}
-.ev{display:flex;align-items:center;gap:8px;width:100%;text-align:start;padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);border-left:6px solid}
-.ev.L{border-left-color:var(--L)}.ev.S{border-left-color:var(--S)}.ev.A{border-left-color:var(--A)}
-.ev b{flex:1;font-weight:600}
-.ev small{color:var(--mute);font-size:13px;text-align:end}
-.tk{display:flex;align-items:center;border:1px dashed var(--line);border-radius:12px;min-height:44px}
-.tk .tick{width:44px}.tk .tick span{width:20px;height:20px}
-.tk .open{min-height:44px;padding:6px 10px 6px 0;font-size:14px;color:var(--mute)}
-.tk .open b{color:var(--ink);font-weight:600}
-.free{color:var(--mute);font-size:14px}
+.day.free{padding:6px 0}.day.free .dc{min-height:0}.day.free .dn{padding:4px 0}
+.ev{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;text-align:start;padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.ev .tm{width:46px;flex:none;font-weight:700;font-size:15px}
+.ev .tm.all{font-size:12px;font-weight:600;color:var(--mute);line-height:1.2}
+.ev b{flex:1;min-width:0;font-weight:600}
+.ev .rp{width:14px;height:14px;flex:none;color:var(--mute)}
+.ev small{display:flex;align-items:center;gap:6px;flex:none;color:var(--mute);font-size:13px}
+.ev .dot{width:10px;height:10px}
+.pastbtn{min-height:44px;padding:0 2px;margin-top:4px;color:var(--deep);font-weight:700;font-size:14px}
+.seg.days.dates button.far{flex:0 0 auto;padding:0 10px}
+.seg .tmi,.f .seg .tmi{flex:none;width:auto;height:40px;margin:0;border:1.5px solid var(--acc);border-radius:10px;padding:0 10px;background:var(--card);font-size:16px;font-weight:700;color:var(--ink)}
+.f .pick input{height:100%}
+.evf .lb{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 6px}
+.evf .lb:first-child{margin-top:0}
+.evf .chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;font-weight:600;min-height:40px}
+.evf .chk input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--deep)}
 .key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin:14px 0 2px}
 .fab{position:fixed;right:max(16px,calc(50% - 304px));bottom:88px;height:56px;padding:0 22px 0 18px;border-radius:18px;background:var(--acc);color:var(--on);font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(46,36,32,.3);z-index:5;transition:background .25s}
 .fab svg{width:22px;height:22px}

@@ -13,11 +13,7 @@ function drawSheet(){
     c+=`<div class="f"><span class="lb">${t('A que altura')}</span>${seg('part',PARTS,s.part)}</div>`;
     c+=`<div class="f"><span class="lb">${t('Quem faz')}</span>${seg('who',taskWhoOpts(),s.who)}</div>`;
   }else{
-    const m=monday(s.wo);
-    c+=`<div class="f"><span class="lb">${t('Quem')}</span>${seg('who',evWhoOpts(),s.who)}</div>`;
-    c+=`<div class="f"><span class="lb">${t('Repete')}</span>${seg('rep',[['1',t('Todas as semanas')],['0',t('Só uma vez')]],s.rep?'1':'0')}</div>`;
-    c+=`<div class="f"><span class="lb">${s.rep?t('Em que dias'):t('Que dia')}</span>${seg('days',DN.map((d,i)=>[String(i),s.rep?d:`${d}<small>${addDays(m,i).getDate()}</small>`]),s.days.map(String),true)}${s.rep?'':`<p class="hint">${t('Semana de {d}',{d:m.getDate()+' '+MES[m.getMonth()]})}</p>`}</div>`;
-    c+=`<div class="f"><span class="lb">${t('Quando')}</span>${seg('part',EPARTS,s.part)}</div>`;
+    c+=`<div class="f evf">${evFields(s)}</div>`;
   }
   $('shC').innerHTML=c;
 }
@@ -34,6 +30,7 @@ function openSheet(s){
   if(!isNew&&isT)sec+=`<button type="button" class="del" data-act="del">${t('Apagar tarefa')}</button>`;
   if(!isNew&&!isT){
     if(s.rep&&s.dayK){const d=parse(s.dayK);sec+=`<button type="button" data-act="skip">${t('Saltar só {d}',{d:DNL[dow(d)]+' '+d.getDate()})}</button>`}
+    if(!s.rep&&s.dayK&&(s.dates||[]).length>1){const d=parse(s.dayK);sec+=`<button type="button" data-act="drop">${t('Apagar só {d}',{d:DNL[dow(d)]+' '+d.getDate()})}</button>`}
     sec+=`<button type="button" class="del" data-act="del">${t(s.rep?'Apagar de todas as semanas':'Apagar evento')}</button>`;
   }
   $('shSec').innerHTML=sec;
@@ -49,13 +46,12 @@ function openTask(id){
   openSheet({kind:'task',id,title:it.title,when:whenOf(it),date:it.due&&it.due>ds(addDays(new Date(),1))?it.due:'',part:it.part||'',who:it.owner||''});
 }
 function openEvent(id,k){
-  if(!id)return openSheet({kind:'event',title:'',who:'A',rep:true,days:[],part:'',wo:weekOff});
   const x=events.find(v=>v.id===id);if(!x)return;
-  const days=x.rep?[...(x.days||[])]:(x.dates||[]).map(d=>dow(parse(d)));
-  openSheet({kind:'event',id,title:x.title,who:x.who||'A',rep:!!x.rep,days,part:EPL[x.part]?x.part:'dia',wo:weekOff,dayK:k});
+  openSheet({kind:'event',id,title:x.title,who:x.who||'A',rep:!!x.rep,days:[...(x.days||[])],dates:[...(x.dates||[])],timeOn:!!x.time,time:x.time||'',prev:null,dayK:k});
 }
 $('shS').onclick=e=>{const b=e.target.closest('[data-q]');if(b){$('shI').value=b.dataset.q;$('shI').focus()}};
 $('shC').onclick=e=>{
+  if(sh&&sh.kind==='event'){if(evFieldsClick(sh,e))drawSheet();return}
   const b=e.target.closest('[data-v]');if(!b)return;const n=b.closest('[data-n]').dataset.n,v=b.dataset.v;
   if(n==='wd'){sh.date=nextDow(+v)}
   else if(n==='days'){const i=+v;sh.days=sh.days.includes(i)?sh.days.filter(x=>x!==i):[...sh.days,i];if(!sh.rep&&sh.days.length>1)sh.days=[i]}
@@ -63,6 +59,7 @@ $('shC').onclick=e=>{
   else sh[n]=v;
   drawSheet();
 };
+$('shC').addEventListener('change',e=>{if(sh&&sh.kind==='event'&&evFieldsChange(sh,e))drawSheet()});
 $('shSec').onclick=e=>{
   const b=e.target.closest('[data-act]');if(!b||!sh)return;const s=sh,col=s.kind==='task'?'items':'events';
   if(b.dataset.act==='del'){
@@ -71,6 +68,10 @@ $('shSec').onclick=e=>{
     if(s.kind==='task')items=items.filter(x=>x.id!==s.id);else events=events.filter(x=>x.id!==s.id);
     closeSheet();render();db.doc(col+'/'+id).delete().catch(()=>toast(t('Não deu para apagar. Verifica a ligação e tenta outra vez.')));
     toast(t(s.kind==='task'?'Apagada: {t}':'Apagado: {t}',{t:old.title}),()=>{(s.kind==='task'?items:events).push(old);render();db.doc(col+'/'+id).set(data)});
+  }else if(b.dataset.act==='drop'){
+    const x=events.find(v=>v.id===s.id);if(!x)return;const k=s.dayK,before=[...(x.dates||[])];
+    closeSheet();patch('events',x.id,{dates:before.filter(d=>d!==k)});
+    toast(t('Não acontece neste dia'),()=>patch('events',x.id,{dates:before}));
   }else if(b.dataset.act==='skip'){
     const x=events.find(v=>v.id===s.id);if(!x)return;const k=s.dayK;
     closeSheet();patch('events',x.id,{skip:[...(x.skip||[]),k]});
@@ -89,9 +90,8 @@ $('shF').onsubmit=e=>{
     if(s.id)patch('items',s.id,ch);
     else{const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={title,due:ch.due??null,w:s.when,part:s.part,owner:s.who,done:false,doneAt:0,createdAt:Date.now(),createdBy:me};items.push({id,...doc});markFirst();db.doc('items/'+id).set(doc).catch(()=>toast(t('Não deu para guardar. Verifica a ligação e tenta outra vez.')))}
   }else{
-    if(!s.days.length){toast(t('Escolhe pelo menos um dia'));return}
-    const m=monday(s.wo),days=[...s.days].sort((a,b)=>a-b);
-    const ch={title,who:s.who,part:s.part,rep:s.rep,days:s.rep?days:[],dates:s.rep?[]:days.map(i=>ds(addDays(m,i)))};
+    if(!(s.rep?s.days:s.dates).length){toast(t('Escolhe pelo menos um dia'));return}
+    const ch={title,...evDoc(s)};
     if(s.id)patch('events',s.id,ch);
     else{const id='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={...ch,skip:[],createdAt:Date.now()};events.push({id,...doc});markFirst();db.doc('events/'+id).set(doc).catch(()=>toast(t('Não deu para guardar. Verifica a ligação e tenta outra vez.')))}
   }

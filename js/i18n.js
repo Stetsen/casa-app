@@ -20,6 +20,10 @@ const DATES={
 
 const TR={
 es:{
+// agenda
+'Agenda':'Agenda','Ver dias anteriores ({n})':'Ver días anteriores ({n})','Esconder dias anteriores':'Ocultar días anteriores',
+'Que dias':'Qué días','Outra data':'Otra fecha','{n} dias escolhidos':'{n} días elegidos','A que horas':'A qué hora','Hora certa':'Hora fija','Hora':'Hora',
+'Como da última vez: {s}':'Como la última vez: {s}','Apagar só {d}':'Borrar solo el {d}','Jantar fora':'Cenar fuera',
 // ecrãs de entrada
 'Tens um convite à tua espera. Entra ou cria conta para te juntares.':'Tienes una invitación esperándote. Entra o crea una cuenta para unirte.',
 'Entra com o teu email. É a primeira vez? Escolhe uma palavra-passe e toca em Criar conta.':'Entra con tu email. ¿Es la primera vez? Elige una contraseña y toca Crear cuenta.',
@@ -29,7 +33,7 @@ es:{
 'Olá!':'¡Hola!','Vamos criar a vossa casa. Depois podes convidar o teu par.':'Vamos a crear vuestra casa. Después podrás invitar a tu pareja.',
 'Como te chamas?':'¿Cómo te llamas?','Nome da casa':'Nombre de la casa','(opcional)':'(opcional)','Ex.: A nossa casa':'Ej.: Nuestra casa','Criar casa':'Crear casa',
 'Um momento':'Un momento','A abrir o convite…':'Abriendo la invitación…','Juntar-me à casa':'Unirme a la casa','Terminar sessão':'Cerrar sesión',
-'O teu nome aparece ao teu par nas tarefas e na Semana.':'Tu pareja verá tu nombre en las tareas y en la Semana.','Guardar':'Guardar',
+'O teu nome aparece ao teu par nas tarefas e na Agenda.':'Tu pareja verá tu nombre en las tareas y en la Agenda.','Guardar':'Guardar',
 'O que costumas adicionar?':'¿Qué sueles apuntar?',
 'Escolhe o que se repete aí em casa. Ficam como tarefas rápidas, a um toque. Podes mudar quando quiseres nas definições.':'Elige lo que se repite en casa. Quedarán como tareas rápidas, a un toque. Puedes cambiarlas cuando quieras en los ajustes.',
 'Outra tarefa':'Otra tarea','Adicionar':'Añadir','Continuar':'Continuar',
@@ -55,7 +59,7 @@ es:{
 'Quando o teu par mexe na lista':'Cuando tu pareja toca la lista',
 'Avisamos-te quando adiciona uma tarefa para ti ou faz uma que te diz respeito. Nunca entre as 22h30 e as 8h.':'Te avisamos cuando apunta una tarea para ti o hace una que te afecta. Nunca entre las 22:30 y las 8:00.',
 'Tarefas rápidas':'Tareas rápidas','Aparecem quando adicionas uma tarefa. São as mesmas para os dois.':'Aparecen al añadir una tarea. Son las mismas para los dos.',
-'Nova tarefa rápida':'Nueva tarea rápida','Eventos rápidos':'Eventos rápidos','Aparecem quando adicionas algo à Semana.':'Aparecen al añadir algo a la Semana.',
+'Nova tarefa rápida':'Nueva tarea rápida','Eventos rápidos':'Eventos rápidos','Aparecem quando adicionas algo à Agenda.':'Aparecen al añadir algo a la Agenda.',
 'Novo evento rápido':'Nuevo evento rápido','Convidar o teu par':'Invitar a tu pareja','A preparar o convite…':'Preparando la invitación…',
 'Mensagem':'Mensaje','Copiar mensagem':'Copiar mensaje','Voltar':'Volver','Desfazer':'Deshacer',
 'Idioma':'Idioma','A app muda de idioma neste telemóvel. Os avisos chegam-te no idioma que escolheres.':'La app cambia de idioma en este móvil. Los avisos te llegan en el idioma que elijas.',
@@ -137,6 +141,9 @@ es:{
 'Ginásio':'Gimnasio','Escritório':'Oficina'
 },
 en:{
+'Agenda':'Calendar','Ver dias anteriores ({n})':'Show earlier days ({n})','Esconder dias anteriores':'Hide earlier days',
+'Que dias':'Which days','Outra data':'Another date','{n} dias escolhidos':'{n} days picked','A que horas':'What time','Hora certa':'Set time','Hora':'Time',
+'Como da última vez: {s}':'Same as last time: {s}','Apagar só {d}':'Delete just {d}','Jantar fora':'Dinner out',
 'Tens um convite à tua espera. Entra ou cria conta para te juntares.':'You have an invite waiting. Sign in or create an account to join.',
 'Entra com o teu email. É a primeira vez? Escolhe uma palavra-passe e toca em Criar conta.':'Sign in with your email. First time here? Choose a password and tap Create account.',
 'Palavra-passe (mínimo 6 caracteres)':'Password (at least 6 characters)',
@@ -145,7 +152,7 @@ en:{
 'Olá!':'Hi!','Vamos criar a vossa casa. Depois podes convidar o teu par.':'Let’s set up your home. Then you can invite your partner.',
 'Como te chamas?':'What’s your name?','Nome da casa':'Home name','(opcional)':'(optional)','Ex.: A nossa casa':'E.g. Our place','Criar casa':'Create home',
 'Um momento':'One moment','A abrir o convite…':'Opening the invite…','Juntar-me à casa':'Join the home','Terminar sessão':'Sign out',
-'O teu nome aparece ao teu par nas tarefas e na Semana.':'Your partner sees your name in tasks and in the Week.','Guardar':'Save',
+'O teu nome aparece ao teu par nas tarefas e na Agenda.':'Your partner sees your name in tasks and in the Calendar.','Guardar':'Save',
 'O que costumas adicionar?':'What do you usually add?',
 'Escolhe o que se repete aí em casa. Ficam como tarefas rápidas, a um toque. Podes mudar quando quiseres nas definições.':'Pick what keeps coming up at home. They become quick tasks, one tap away. You can change them anytime in Settings.',
 'Outra tarefa':'Another task','Adicionar':'Add','Continuar':'Continue',
@@ -168,7 +175,7 @@ en:{
 'Quando o teu par mexe na lista':'When your partner updates the list',
 'Avisamos-te quando adiciona uma tarefa para ti ou faz uma que te diz respeito. Nunca entre as 22h30 e as 8h.':'We let you know when they add a task for you or finish one that concerns you. Never between 22:30 and 8:00.',
 'Tarefas rápidas':'Quick tasks','Aparecem quando adicionas uma tarefa. São as mesmas para os dois.':'They show up when you add a task. Shared by both of you.',
-'Nova tarefa rápida':'New quick task','Eventos rápidos':'Quick events','Aparecem quando adicionas algo à Semana.':'They show up when you add something to the Week.',
+'Nova tarefa rápida':'New quick task','Eventos rápidos':'Quick events','Aparecem quando adicionas algo à Agenda.':'They show up when you add something to the Calendar.',
 'Novo evento rápido':'New quick event','Convidar o teu par':'Invite your partner','A preparar o convite…':'Preparing the invite…',
 'Mensagem':'Message','Copiar mensagem':'Copy message','Voltar':'Back','Desfazer':'Undo',
 'Idioma':'Language','A app muda de idioma neste telemóvel. Os avisos chegam-te no idioma que escolheres.':'The app changes language on this phone. Your reminders come in the language you choose.',
