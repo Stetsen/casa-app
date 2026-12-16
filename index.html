@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rembit</title>
 <meta name="theme-color" content="#4F6B3A">
-<link rel="manifest" href="manifest.webmanifest?v=20261215-3">
+<link rel="manifest" href="manifest.webmanifest?v=20261216-1">
 <link rel="icon" href="icons/favicon-48.png" sizes="48x48">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/app.css?v=20261215-3">
+<link rel="stylesheet" href="css/app.css?v=20261216-1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
 <section class="gate" id="gate">
-  <div class="box" id="gLogin">
+  <div class="box" id="gLogin" hidden>
     <h1 class="brand"><img class="logo" src="icons/logo.png" alt="Rembit" width="840" height="326"></h1><p class="inv" id="gInv" hidden>Tens um convite à tua espera. Entra ou cria conta para te juntares.</p><p>Entra com o teu email. É a primeira vez? Escolhe uma palavra-passe e toca em Criar conta.</p>
     <form id="gForm"><input id="gEmail" type="email" autocomplete="email" placeholder="Email" required><input id="gPass" type="password" autocomplete="current-password" placeholder="Palavra-passe (mínimo 6 caracteres)" required minlength="6">
     <button class="b1">Entrar</button><button type="button" class="b2" id="gNew">Criar conta</button><button type="button" class="b4" id="gForgot">Esqueci-me da palavra-passe</button></form>
@@ -74,6 +74,12 @@
   </div>
   <div class="box" id="gWait"><h1 class="brand"><img class="logo" src="icons/logo.png" alt="Rembit" width="840" height="326"></h1><p>A carregar…</p></div>
 </section>
+<script>
+// Quem já entrou neste telemóvel vê o logótipo enquanto o Firebase confirma a sessão.
+// Quem nunca entrou vê logo o ecrã de entrada.
+(function(){var on=false;try{on=localStorage.getItem('rembit-signed')==='1'}catch(e){}
+if(!on){document.getElementById('gWait').hidden=true;document.getElementById('gLogin').hidden=false}})();
+</script>
 <header>
   <div class="wrap">
     <button class="gear" id="gear" aria-label="Definições"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -182,15 +188,15 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
-<script src="config.js?v=20261215-3"></script>
-<script src="js/i18n.js?v=20261215-3"></script>
-<script src="js/util.js?v=20261215-3"></script>
-<script src="js/sheet.js?v=20261215-3"></script>
-<script src="js/tasks.js?v=20261215-3"></script>
-<script src="js/week.js?v=20261215-3"></script>
-<script src="js/firebase.js?v=20261215-3"></script>
-<script src="js/settings.js?v=20261215-3"></script>
-<script src="js/onboarding.js?v=20261215-3"></script>
-<script src="js/app.js?v=20261215-3"></script>
+<script src="config.js?v=20261216-1"></script>
+<script src="js/i18n.js?v=20261216-1"></script>
+<script src="js/util.js?v=20261216-1"></script>
+<script src="js/sheet.js?v=20261216-1"></script>
+<script src="js/tasks.js?v=20261216-1"></script>
+<script src="js/week.js?v=20261216-1"></script>
+<script src="js/firebase.js?v=20261216-1"></script>
+<script src="js/settings.js?v=20261216-1"></script>
+<script src="js/onboarding.js?v=20261216-1"></script>
+<script src="js/app.js?v=20261216-1"></script>
 </body>
 </html>

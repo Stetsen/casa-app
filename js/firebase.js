@@ -92,7 +92,12 @@ $('gNameF').onsubmit=async e=>{
 };
 
 /* ---------- arranque ---------- */
+// Rede de segurança: se o Firebase demorar mais de 5 s a responder, mostra o ecrã de entrada.
+let authKnown=false;
+setTimeout(()=>{if(!authKnown)gate('gLogin')},5000);
 auth.onAuthStateChanged(async u=>{
+  authKnown=true;
+  try{u?localStorage.setItem('rembit-signed','1'):localStorage.removeItem('rembit-signed')}catch(e){}
   unsub.forEach(f=>f());unsub=[];
   if(!u){for(const id of ['gHName','gHHouse','gJName','gNName','gPass'])$(id).value='';$('gHouseBtn').disabled=false;$('gJoinBtn').disabled=false;items=[];events=[];HOUSE={members:{}};hid='';db=null;gate('gLogin');return}
   gate('gWait');
