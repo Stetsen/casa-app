@@ -12,6 +12,8 @@ const DN=DATES.DN,DNL=DATES.DNL,MES=DATES.MES;   // por idioma (i18n.js)
 const NAMES={L:'',S:'',A:t('Os dois')};   // nomes vêm da casa (Firebase)
 const WHEN=[['today',t('Hoje')],['tomorrow',t('Amanhã')],['date',t('Outro dia')],['any',t('Quando der')]];
 const PARTS=[['',t('Qualquer altura')],['manha',t('Manhã')],['almoco',t('Almoço')],['fim',t('Fim do trabalho')],['noite',t('Noite')]];
+const PARTS_OPT=PARTS.filter(p=>p[0]);   // altura opcional: nada escolhido = qualquer altura
+const whoDots=()=>who2().map(([k,n])=>[k,`<span class="dot ${k}"></span>${n}`]);   // quem faz opcional: nada escolhido = qualquer um
 const PL={manha:t('De manhã'),almoco:t('Ao almoço'),fim:t('Fim do trabalho'),noite:t('À noite')};
 const PO={manha:1,almoco:2,fim:3,noite:4,'':9};
 const DEFAULT_TQ=['Pôr a roupa a lavar','Estender a roupa','Pôr a loiça a lavar','Arrumar a loiça','Levar o lixo','Lavar os lençóis'].map(x=>t(x));

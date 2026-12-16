@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rembit</title>
 <meta name="theme-color" content="#4F6B3A">
-<link rel="manifest" href="manifest.webmanifest?v=20261216-5">
+<link rel="manifest" href="manifest.webmanifest?v=20261216-6">
 <link rel="icon" href="icons/favicon-48.png" sizes="48x48">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/app.css?v=20261216-5">
+<link rel="stylesheet" href="css/app.css?v=20261216-6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -97,9 +97,11 @@ if(!on){document.getElementById('gWait').hidden=true;document.getElementById('gL
     <div class="wait" id="waitBan" hidden><span>À espera do teu par</span><button type="button" id="waitBtn">Convidar</button></div>
     <form class="add min" id="tForm">
       <div class="top"><input id="tIn" placeholder="O que é preciso fazer?" autocomplete="off" maxlength="120" aria-label="O que é preciso fazer"><button type="button" class="plus" data-open aria-label="Nova tarefa">+</button></div>
-      <p class="lb">Ou escolhe uma tarefa rápida</p><div class="qk" id="tQuick"></div>
+      <div class="qk" id="tQuick" style="margin-top:10px"></div>
       <p class="lb">Quando</p><div id="tDay"></div>
-      <p class="lb">A que altura</p><div id="tPart"></div>
+      <p class="lb">A que altura <span class="opt">(opcional)</span></p><div id="tPart"></div>
+      <p class="lb">Quem faz <span class="opt">(opcional)</span></p><div id="tWho"></div>
+      <p class="hint" id="tWhoHint" hidden></p>
       <button class="cta">Adicionar tarefa</button>
       <button type="button" class="close" data-close>Fechar</button>
     </form>
@@ -200,16 +202,16 @@ if(!on){document.getElementById('gWait').hidden=true;document.getElementById('gL
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
-<script src="config.js?v=20261216-5"></script>
-<script src="js/i18n.js?v=20261216-5"></script>
-<script src="js/util.js?v=20261216-5"></script>
-<script src="js/sheet.js?v=20261216-5"></script>
-<script src="js/tasks.js?v=20261216-5"></script>
-<script src="js/week.js?v=20261216-5"></script>
-<script src="js/shop.js?v=20261216-5"></script>
-<script src="js/firebase.js?v=20261216-5"></script>
-<script src="js/settings.js?v=20261216-5"></script>
-<script src="js/onboarding.js?v=20261216-5"></script>
-<script src="js/app.js?v=20261216-5"></script>
+<script src="config.js?v=20261216-6"></script>
+<script src="js/i18n.js?v=20261216-6"></script>
+<script src="js/util.js?v=20261216-6"></script>
+<script src="js/sheet.js?v=20261216-6"></script>
+<script src="js/tasks.js?v=20261216-6"></script>
+<script src="js/week.js?v=20261216-6"></script>
+<script src="js/shop.js?v=20261216-6"></script>
+<script src="js/firebase.js?v=20261216-6"></script>
+<script src="js/settings.js?v=20261216-6"></script>
+<script src="js/onboarding.js?v=20261216-6"></script>
+<script src="js/app.js?v=20261216-6"></script>
 </body>
 </html>
