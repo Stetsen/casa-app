@@ -226,7 +226,7 @@ header :focus-visible{outline-color:var(--butter)}
 .hlink{width:100%;margin-top:6px;color:var(--deep);font-weight:700;font-size:15px}
 .hpills{display:flex;flex-wrap:wrap;gap:6px}
 .hpill{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 10px;border:1.5px solid var(--line);border-radius:999px;font-size:14px;font-weight:600}
-.hpill span{width:16px;height:16px;border-radius:4px;border:1.5px solid #B8AD9F;flex:none}
+.hpill .sq{width:16px;height:16px;border-radius:4px;border:1.5px solid #B8AD9F;flex:none}
 .hadd{width:100%;margin-top:10px;border-radius:12px;background:var(--soft);font-weight:700;font-size:15px}
 
 /* Contas */
@@ -258,3 +258,15 @@ header :focus-visible{outline-color:var(--butter)}
 .msettle .tmi{width:120px}
 .mexp{margin:0;font-size:14px;line-height:1.6}
 .msettle .lb{font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 6px}
+.hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.hgrid.one{grid-template-columns:1fr}
+.hgrid .hcard{margin:0}
+.hsmall{display:flex;flex-direction:column;gap:6px;padding:14px}
+.hsmall h2{margin:0;font-size:17px;line-height:1.2}
+.hsmall .hpills{flex-direction:column;align-items:flex-start}
+.hsmall .hpill{max-width:100%;min-height:36px;padding:0 12px 0 8px}
+.hpill .pt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.hlink.sm{width:auto;margin:0;min-height:36px;text-align:start;font-size:14px}
+.hsmall .hadd{margin-top:auto}
+.hbt{margin:4px 0 0;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.hbv{margin:0;font:400 26px/1.1 Caprasimo,Georgia,serif}
