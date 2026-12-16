@@ -18,6 +18,20 @@ function row(it,t){
   return `<li class="it${it.done?' done':''}${!it.done&&it.due&&it.due<t?' overdue':''}"><button class="tick" data-tick="${esc(it.id)}" aria-label="${it.done?tr('Desmarcar'):tr('Marcar como feita')}: ${esc(it.title)}"><span></span></button>
   <button class="open" data-task="${esc(it.id)}"><span class="t">${esc(it.title)}</span>${(()=>{const m=taskMeta(it,t);return m?`<span class="meta">${m}</span>`:''})()}</button></li>`;
 }
+// tarefas de um grupo separadas por pessoa: tu, o teu par, qualquer um (como no Hoje)
+function byPerson(list,t){
+  const other=who2().map(o=>o[0]).find(k=>k!==me);
+  const groups=[[me,tr('Para ti')]];
+  if(other)groups.push([other,tr('Para {name}',{name:NAMES[other]||tr('O teu par')})]);
+  groups.push(['',tr('Qualquer um')]);
+  const own=k=>i=>(i.owner||'')===k||(k===''&&i.owner&&!groups.some(g=>g[0]===i.owner));
+  let h='';
+  for(const[k,label]of groups){
+    const g=list.filter(own(k));if(!g.length)continue;
+    h+=`<p class="hglb pg"><span class="dot ${k||'none'}"></span>${esc(label)}</p><ul class="list">${g.map(i=>row({...i,owner:''},t)).join('')}</ul>`;
+  }
+  return h;
+}
 function renderTasks(){
   const t=todayK(),tom=ds(addDays(new Date(),1));
   const open=items.filter(i=>!i.done&&showP(i.owner));
@@ -29,11 +43,11 @@ function renderTasks(){
   let later=0,laterH='';
   for(const[n,f,always]of groups){
     const g=open.filter(i=>!used.has(i.id)&&f(i)).sort(sortF);g.forEach(i=>used.add(i.id));
-    if(!always){if(g.length){later+=g.length;laterH+=`<h2>${n}<span>${g.length}</span></h2><ul class="list">${g.map(i=>row(i,t)).join('')}</ul>`}continue}
+    if(!always){if(g.length){later+=g.length;laterH+=`<h2>${n}<span>${g.length}</span></h2>${byPerson(g,t)}`}continue}
     const dt=always?doneToday:[];
     if(!g.length&&!dt.length&&!always)continue;
     h+=`<h2>${n}<span>${dt.length?tr('{a} de {b} feitas',{a:dt.length,b:g.length+dt.length}):g.length||''}</span></h2>`;
-    h+=g.length||dt.length?`<ul class="list">${g.map(i=>row(i,t)).join('')}${dt.map(i=>row(i,t)).join('')}</ul>`:`<div class="empty">${tr('Tudo em dia. Nada para lembrar.')}</div>`;
+    h+=g.length||dt.length?byPerson([...g,...dt],t):`<div class="empty">${tr('Tudo em dia. Nada para lembrar.')}</div>`;
   }
   if(later){h+=`<button class="more" id="tgNext" aria-expanded="${showNext}">${showNext?tr('Esconder próximos dias'):tr('Ver próximos dias ({n})',{n:later})}</button>`;if(showNext)h+=laterH}
   const done=items.filter(i=>i.done&&i.doneAt<sod&&i.doneAt>Date.now()-7*864e5&&showP(i.owner)).sort((a,b)=>b.doneAt-a.doneAt);
