@@ -33,6 +33,7 @@ es:{
 'Ficas a dever <b>{v}</b> a {name} desta despesa.':'Le debes <b>{v}</b> a {name} de este gasto.','Escreve o que foi':'Escribe qué fue','Escreve quanto custou':'Escribe cuánto costó',
 'Quanto':'Cuánto','Quem pagou':'Quién pagó','Como dividir':'Cómo dividir','Adicionar despesa':'Añadir gasto','Paga o que deves':'Paga lo que debes',
 // compras
+'Comprar o que faz falta':'Comprar lo que hace falta',
 'Hoje há…':'Hoy hay…','Nada marcado para hoje.':'Nada previsto para hoy.','Para ti':'Para ti','Para {name}':'Para {name}','{n} para ti':'{n} para ti','{n} de qualquer um':'{n} de cualquiera','Tudo em dia.':'Todo al día.','Ver todas as tarefas ({n})':'Ver todas las tareas ({n})','Faz falta':'Hace falta','Nada urgente.':'Nada urgente.','{n} na compra da semana':'{n} en la compra de la semana','+ Adicionar':'+ Añadir',
 '(opcional)':'(opcional)','{name} recebe um aviso.':'{name} recibirá un aviso.',
 'Compras':'Compra','Compra da semana':'Compra de la semana','Na próxima saída':'Próxima salida','na próxima saída':'la próxima salida','na compra da semana':'en la compra de la semana',
@@ -164,6 +165,7 @@ es:{
 'Ginásio':'Gimnasio','Escritório':'Oficina'
 },
 en:{
+'Comprar o que faz falta':'Buy what we need',
 'Outro valor':'Another amount',
 '{name} deve-te':'{name} owes you','Deves a {name}':'You owe {name}','+{n} na próxima saída e outros':'+{n} for next time out and more','+{n} na próxima saída':'+{n} for next time out','+{n} na compra da semana':'+{n} in the weekly shop',
 'Contas':'Money','Contas em dia':'All settled','{name} deve-te {v}':'{name} owes you {v}','Deves {v} a {name}':'You owe {name} {v}','Ontem':'Yesterday',
