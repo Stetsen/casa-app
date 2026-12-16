@@ -15,7 +15,7 @@ function taskMeta(it,t){
   return m.join(' · ');
 }
 function row(it,t){
-  return `<li class="it${it.done?' done':''}"><button class="tick" data-tick="${esc(it.id)}" aria-label="${it.done?tr('Desmarcar'):tr('Marcar como feita')}: ${esc(it.title)}"><span></span></button>
+  return `<li class="it${it.done?' done':''}${!it.done&&it.due&&it.due<t?' overdue':''}"><button class="tick" data-tick="${esc(it.id)}" aria-label="${it.done?tr('Desmarcar'):tr('Marcar como feita')}: ${esc(it.title)}"><span></span></button>
   <button class="open" data-task="${esc(it.id)}"><span class="t">${esc(it.title)}</span>${(()=>{const m=taskMeta(it,t);return m?`<span class="meta">${m}</span>`:''})()}</button></li>`;
 }
 function renderTasks(){

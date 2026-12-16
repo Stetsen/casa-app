@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rembit</title>
 <meta name="theme-color" content="#4F6B3A">
-<link rel="manifest" href="manifest.webmanifest?v=20261216-6">
+<link rel="manifest" href="manifest.webmanifest?v=20261216-7">
 <link rel="icon" href="icons/favicon-48.png" sizes="48x48">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/app.css?v=20261216-6">
+<link rel="stylesheet" href="css/app.css?v=20261216-7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -84,7 +84,7 @@ if(!on){document.getElementById('gWait').hidden=true;document.getElementById('gL
   <div class="wrap">
     <button class="gear" id="gear" aria-label="Definições"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <div class="hrow">
-      <div><p class="kicker" id="kick">Rembit</p><h1 id="h1">Tarefas</h1><p class="sub" id="sub">A carregar…</p></div>
+      <div><p class="kicker" id="kick">Rembit</p><h1 id="h1">Hoje</h1><p class="sub" id="sub">A carregar…</p></div>
       <button class="bell" id="bell" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Ativar avisos</button>
       <div class="wnav" id="wnav" hidden><button id="wPrev" aria-label="Semana anterior">‹</button><button class="now" id="wNow">Hoje</button><button id="wNext" aria-label="Semana seguinte">›</button></div>
     </div>
@@ -93,7 +93,8 @@ if(!on){document.getElementById('gWait').hidden=true;document.getElementById('gL
 
 <main class="wrap">
   <div class="tip" id="tip" role="status" hidden><span id="tipT"></span><button id="tipX">Ok</button></div>
-  <section id="vTasks" aria-label="Tarefas">
+  <section id="vHub" aria-label="Hoje"><div id="hub"></div></section>
+  <section id="vTasks" aria-label="Tarefas" hidden>
     <div class="wait" id="waitBan" hidden><span>À espera do teu par</span><button type="button" id="waitBtn">Convidar</button></div>
     <form class="add min" id="tForm">
       <div class="top"><input id="tIn" placeholder="O que é preciso fazer?" autocomplete="off" maxlength="120" aria-label="O que é preciso fazer"><button type="button" class="plus" data-open aria-label="Nova tarefa">+</button></div>
@@ -132,7 +133,8 @@ if(!on){document.getElementById('gWait').hidden=true;document.getElementById('gL
 </main>
 
 <nav class="tabs" aria-label="Vistas">
-  <button id="tbT" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>Tarefas</button>
+  <button id="tbH" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hoje</button>
+  <button id="tbT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>Tarefas</button>
   <button id="tbW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Agenda</button>
   <button id="tbC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14l-1.5 10a2 2 0 0 1-2 1.7h-7a2 2 0 0 1-2-1.7z"/><path d="M9 9l3-5 3 5"/></svg>Compras</button>
 </nav>
@@ -202,16 +204,17 @@ if(!on){document.getElementById('gWait').hidden=true;document.getElementById('gL
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
-<script src="config.js?v=20261216-6"></script>
-<script src="js/i18n.js?v=20261216-6"></script>
-<script src="js/util.js?v=20261216-6"></script>
-<script src="js/sheet.js?v=20261216-6"></script>
-<script src="js/tasks.js?v=20261216-6"></script>
-<script src="js/week.js?v=20261216-6"></script>
-<script src="js/shop.js?v=20261216-6"></script>
-<script src="js/firebase.js?v=20261216-6"></script>
-<script src="js/settings.js?v=20261216-6"></script>
-<script src="js/onboarding.js?v=20261216-6"></script>
-<script src="js/app.js?v=20261216-6"></script>
+<script src="config.js?v=20261216-7"></script>
+<script src="js/i18n.js?v=20261216-7"></script>
+<script src="js/util.js?v=20261216-7"></script>
+<script src="js/sheet.js?v=20261216-7"></script>
+<script src="js/tasks.js?v=20261216-7"></script>
+<script src="js/week.js?v=20261216-7"></script>
+<script src="js/shop.js?v=20261216-7"></script>
+<script src="js/hub.js?v=20261216-7"></script>
+<script src="js/firebase.js?v=20261216-7"></script>
+<script src="js/settings.js?v=20261216-7"></script>
+<script src="js/onboarding.js?v=20261216-7"></script>
+<script src="js/app.js?v=20261216-7"></script>
 </body>
 </html>

@@ -28,7 +28,7 @@ const EPARTS=[['dia',t('Dia todo')],['manha',t('Manhã')],['tarde',t('Tarde')],[
 const EPL={dia:t('Dia todo'),manha:t('Manhã'),tarde:t('Tarde'),noite:t('Noite')},EPO={dia:0,manha:1,tarde:2,noite:3};
 const epl=p=>EPL[p]||PL[p]||'';
 
-let showNext=false,view='tasks',filter='all',weekOff=0,items=[],events=[],db=null,showDone=false,sh=null,undoFn=null,toastTimer;
+let showNext=false,view='hub',filter='all',weekOff=0,items=[],events=[],db=null,showDone=false,sh=null,undoFn=null,toastTimer;
 const todayK=()=>ds(new Date());
 const monday=off=>{const t=new Date();t.setHours(0,0,0,0);return addDays(t,-((t.getDay()+6)%7)+7*off)};
 const dow=d=>(d.getDay()+6)%7;
