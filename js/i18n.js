@@ -21,6 +21,7 @@ const DATES={
 const TR={
 es:{
 // compras
+'Hoje há…':'Hoy hay…','Nada marcado para hoje.':'Nada previsto para hoy.','Para ti':'Para ti','Para {name}':'Para {name}','{n} para ti':'{n} para ti','{n} para {name}':'{n} para {name}','{n} de qualquer um':'{n} de cualquiera','Tudo em dia.':'Todo al día.','Ver todas as tarefas ({n})':'Ver todas las tareas ({n})','Faz falta':'Hace falta','Nada urgente.':'Nada urgente.','e mais {n} na compra da semana':'y {n} más en la compra de la semana','{n} na compra da semana':'{n} en la compra de la semana','+ Adicionar':'+ Añadir',
 '(opcional)':'(opcional)','{name} recebe um aviso.':'{name} recibirá un aviso.',
 'Compras':'Compra','Compra da semana':'Compra de la semana','Na próxima saída':'Próxima salida','na próxima saída':'la próxima salida','na compra da semana':'en la compra de la semana',
 'Leite':'Leche','Pão':'Pan','Ovos':'Huevos','Papel higiénico':'Papel higiénico','Detergente':'Detergente','Fruta':'Fruta',
@@ -139,8 +140,8 @@ es:{
 '<li>No Safari, toca em <b>Partilhar</b> (o quadrado com uma seta para cima).</li><li>Escolhe <b>Adicionar ao ecrã principal</b>.</li><li>Toca em <b>Adicionar</b>.</li>':'<li>En Safari, toca <b>Compartir</b> (el cuadrado con una flecha hacia arriba).</li><li>Elige <b>Añadir a pantalla de inicio</b>.</li><li>Toca <b>Añadir</b>.</li>',
 '<li>No Chrome, toca em <b>⋮</b> no canto superior direito.</li><li>Escolhe <b>Instalar app</b> ou <b>Adicionar ao ecrã principal</b>.</li>':'<li>En Chrome, toca <b>⋮</b> arriba a la derecha.</li><li>Elige <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.</li>',
 'Adiciona a primeira tarefa: escreve-a ou toca numa tarefa rápida.':'Añade la primera tarea: escríbela o toca una tarea rápida.',
-'Isto é o que há para fazer cá em casa. Quando fizeres alguma coisa, toca no círculo.':'Esto es lo que hay que hacer en casa. Cuando hagas algo, toca el círculo.',
-'Quando a fizeres, toca no círculo. O teu par vê logo.':'Cuando la hagas, toca el círculo. Tu pareja lo verá al momento.',
+'Isto é o que há para fazer cá em casa. Quando fizeres alguma coisa, toca no quadrado.':'Esto es lo que hay que hacer en casa. Cuando hagas algo, toca el cuadrado.',
+'Quando a fizeres, toca no quadrado. O teu par vê logo.':'Cuando la hagas, toca el cuadrado. Tu pareja lo verá al momento.',
 'Aqui ficam as coisas com dia certo: ginásio, escritório, jantares. Toca no + para adicionar.':'Aquí van las cosas con día fijo: gimnasio, oficina, cenas. Toca + para añadir.',
 // tarefas e eventos sugeridos
 'Roupa':'Ropa','Cozinha':'Cocina','Lixo':'Basura','Animais':'Animales','Compras':'Compra','Casa':'Casa',
@@ -152,6 +153,7 @@ es:{
 'Ginásio':'Gimnasio','Escritório':'Oficina'
 },
 en:{
+'Hoje há…':'Today…','Nada marcado para hoje.':'Nothing planned for today.','Para ti':'For you','Para {name}':'For {name}','{n} para ti':'{n} for you','{n} para {name}':'{n} for {name}','{n} de qualquer um':'{n} for anyone','Tudo em dia.':'All caught up.','Ver todas as tarefas ({n})':'See all tasks ({n})','Faz falta':'Running low','Nada urgente.':'Nothing urgent.','e mais {n} na compra da semana':'and {n} more in the weekly shop','{n} na compra da semana':'{n} in the weekly shop','+ Adicionar':'+ Add',
 '(opcional)':'(optional)','{name} recebe um aviso.':'{name} will get a notification.',
 'Compras':'Shopping','Compra da semana':'Weekly shop','Na próxima saída':'Next time out','na próxima saída':'next time out','na compra da semana':'in the weekly shop',
 'Leite':'Milk','Pão':'Bread','Ovos':'Eggs','Papel higiénico':'Toilet paper','Detergente':'Washing-up liquid','Fruta':'Fruit',
@@ -258,8 +260,8 @@ en:{
 '<li>No Safari, toca em <b>Partilhar</b> (o quadrado com uma seta para cima).</li><li>Escolhe <b>Adicionar ao ecrã principal</b>.</li><li>Toca em <b>Adicionar</b>.</li>':'<li>In Safari, tap <b>Share</b> (the square with an arrow pointing up).</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li>',
 '<li>No Chrome, toca em <b>⋮</b> no canto superior direito.</li><li>Escolhe <b>Instalar app</b> ou <b>Adicionar ao ecrã principal</b>.</li>':'<li>In Chrome, tap <b>⋮</b> in the top right corner.</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li>',
 'Adiciona a primeira tarefa: escreve-a ou toca numa tarefa rápida.':'Add your first task: type it or tap a quick task.',
-'Isto é o que há para fazer cá em casa. Quando fizeres alguma coisa, toca no círculo.':'This is what needs doing at home. When you do something, tap the circle.',
-'Quando a fizeres, toca no círculo. O teu par vê logo.':'When it’s done, tap the circle. Your partner sees it straight away.',
+'Isto é o que há para fazer cá em casa. Quando fizeres alguma coisa, toca no quadrado.':'This is what needs doing at home. When you do something, tap the square.',
+'Quando a fizeres, toca no quadrado. O teu par vê logo.':'When it’s done, tap the square. Your partner sees it straight away.',
 'Aqui ficam as coisas com dia certo: ginásio, escritório, jantares. Toca no + para adicionar.':'This is for things on set days: gym, office, dinners. Tap + to add one.',
 'Roupa':'Laundry','Cozinha':'Kitchen','Lixo':'Bins','Animais':'Pets','Compras':'Shopping','Casa':'Home',
 'Pôr a roupa a lavar':'Start the laundry','Estender a roupa':'Hang the laundry','Apanhar a roupa':'Bring in the laundry','Lavar os lençóis':'Wash the sheets','Lavar as toalhas':'Wash the towels',

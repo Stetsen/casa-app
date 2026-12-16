@@ -147,7 +147,7 @@ function start(){
     shop=s.docs.map(x=>({id:x.id,...x.data()}));
     const cut=Date.now()-60*864e5;   // comprados há mais de 60 dias saem de vez
     for(const x of shop)if(x.bought&&x.boughtAt&&x.boughtAt<cut)db.doc('shop/'+x.id).delete().catch(()=>{});
-    if(view==='shop')render();
+    if(view==='shop'||view==='hub')render();
     if(!$('cForm').classList.contains('min'))return;drawShopAdd();
   },()=>{}));
   unsub.push(db.collection('events').onSnapshot(s=>{events=s.docs.map(x=>({id:x.id,...x.data()}));render()},()=>{}));
