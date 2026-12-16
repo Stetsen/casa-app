@@ -145,7 +145,7 @@ function resetEForm(){ef=newEf();efHint='';drawEForm()}
 $('eForm').onsubmit=e=>{e.preventDefault();const title=$('eIn').value.trim();if(!title){toast(t('Escreve ou escolhe o que é'));$('eIn').focus();return}if(!db){toast(t('Ainda a ligar… tenta daqui a uns segundos.'));return}
   if(!(ef.rep?ef.days:ef.dates).length){toast(t('Escolhe pelo menos um dia'));return}
   const id='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  const doc={title,...evDoc(ef),skip:[],createdAt:Date.now()};
+  const doc={title,...evDoc(ef),skip:[],createdAt:Date.now(),createdBy:me};
   events.push({id,...doc});markFirst();db.doc('events/'+id).set(doc).catch(()=>toast(t('Não deu para guardar. Verifica a ligação e tenta outra vez.')));
   $('eIn').value='';resetEForm();syncEQ();$('eForm').classList.add('min');document.activeElement.blur();render();
   toast(t('Adicionado: {t}',{t:title}),()=>{events=events.filter(x=>x.id!==id);render();db.doc('events/'+id).delete()});

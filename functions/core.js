@@ -23,6 +23,12 @@ const L = {
     today: 'Hoje', tonight: 'Hoje à noite', agenda: 'Na agenda', still: 'Ainda na lista',
     test: 'Os avisos estão a funcionar.', joined: n => `${n} juntou-se à vossa casa.`, partner: 'O teu par',
     added: (n, x, w) => `${n} adicionou ${x} ${w}.`, did: (n, x) => `${n} fez ${x}.`,
+    ev: (n, x, when, tm, forWho) => `${n} marcou ${x} ${when}${tm}, ${forWho}.`,
+    evWhen: { today: 'hoje', tomorrow: 'amanhã', more: k => ` e mais ${k} ${k > 1 ? 'dias' : 'dia'}`, weekly: d => `todas as semanas (${d})`, at: h => ` às ${h}` },
+    evFor: { A: 'para os dois', you: 'para ti' },
+    exp: (n, x, amt, share) => `${n} adicionou ${x}, ${amt}: deves ${share}.`,
+    expPaidByYou: (n, x, amt, share) => `${n} registou que pagaste ${x}, ${amt}: ${n} deve-te ${share}.`,
+    locale: 'pt-PT',
     w: { any: 'para quando der', today: 'para hoje', tomorrow: 'para amanhã', on: l => `para ${l}`, by: l => `até ${l}` },
     dow: ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'],
     mes: ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'],
@@ -39,6 +45,12 @@ const L = {
     today: 'Hoy', tonight: 'Esta noche', agenda: 'En la agenda', still: 'Aún en la lista',
     test: 'Los avisos funcionan.', joined: n => `${n} se ha unido a vuestra casa.`, partner: 'Tu pareja',
     added: (n, x, w) => `${n} ha añadido ${x} ${w}.`, did: (n, x) => `${n} ha hecho ${x}.`,
+    ev: (n, x, when, tm, forWho) => `${n} ha apuntado ${x} ${when}${tm}, ${forWho}.`,
+    evWhen: { today: 'hoy', tomorrow: 'mañana', more: k => ` y ${k} ${k > 1 ? 'días' : 'día'} más`, weekly: d => `todas las semanas (${d})`, at: h => ` a las ${h}` },
+    evFor: { A: 'para los dos', you: 'para ti' },
+    exp: (n, x, amt, share) => `${n} ha añadido ${x}, ${amt}: debes ${share}.`,
+    expPaidByYou: (n, x, amt, share) => `${n} ha apuntado que pagaste ${x}, ${amt}: ${n} te debe ${share}.`,
+    locale: 'es-ES',
     w: { any: 'para cuando se pueda', today: 'para hoy', tomorrow: 'para mañana', on: l => `para el ${l}`, by: l => `hasta el ${l}` },
     dow: ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'],
     mes: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
@@ -55,6 +67,12 @@ const L = {
     today: 'Today', tonight: 'Tonight', agenda: 'On the calendar', still: 'Still on the list',
     test: 'Reminders are working.', joined: n => `${n} joined your home.`, partner: 'Your partner',
     added: (n, x, w) => `${n} added ${x} ${w}.`, did: (n, x) => `${n} finished ${x}.`,
+    ev: (n, x, when, tm, forWho) => `${n} added ${x} ${when}${tm}, ${forWho}.`,
+    evWhen: { today: 'today', tomorrow: 'tomorrow', more: k => ` and ${k} more ${k > 1 ? 'days' : 'day'}`, weekly: d => `every week (${d})`, at: h => ` at ${h}`, on: l => `on ${l}` },
+    evFor: { A: 'for both of you', you: 'for you' },
+    exp: (n, x, amt, share) => `${n} added ${x}, ${amt}: you owe ${share}.`,
+    expPaidByYou: (n, x, amt, share) => `${n} noted you paid ${x}, ${amt}: ${n} owes you ${share}.`,
+    locale: 'en-IE',
     w: { any: 'for whenever', today: 'for today', tomorrow: 'for tomorrow', on: l => `for ${l}`, by: l => `by ${l}` },
     dow: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     mes: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
@@ -309,4 +327,53 @@ export async function notifyDone(ctx, houseRef, item, now = madridNow()) {
   const T = L[langOf(house, to)];
   const name = (house.names || {})[item.doneBy] || T.partner;
   await send(ctx, houseRef, await houseRef.collection('tokens').get(), to, 'Rembit', T.did(name, T.q(item.title)));
+}
+
+/* ---------- Agenda e Contas: avisos ao par ---------- */
+const hm = h => (h || '').replace(/^0(\d)/, '$1');   // 07:00 → 7:00
+
+// "hoje", "amanhã", "sex 18 dez e mais 2 dias", "todas as semanas (seg, qua)"; e a hora, se houver
+export function eventWhen(ev, today, lang = 'pt') {
+  const T = L[lang] || L.pt, W = T.evWhen;
+  const tm = ev.time ? W.at(hm(ev.time)) : '';
+  if (ev.rep) return [W.weekly((ev.days || []).slice().sort((a, b) => a - b).map(i => T.dow[i]).join(', ')), tm];
+  const dates = (ev.dates || []).filter(d => d >= today).sort();
+  const first = dates[0] || (ev.dates || [])[0] || today;
+  let w;
+  if (first === today) w = W.today;
+  else if (first === addDaysISO(today, 1)) w = W.tomorrow;
+  else {
+    const d = new Date(first + 'T12:00:00Z');
+    const l = `${T.dow[(d.getUTCDay() + 6) % 7]} ${d.getUTCDate()} ${T.mes[d.getUTCMonth()]}`;
+    w = W.on ? W.on(l) : l;
+  }
+  if (dates.length > 1) w += W.more(dates.length - 1);
+  return [w, tm];
+}
+
+// Evento novo: avisa o outro se o evento for para ele ou para os dois.
+export async function notifyEvent(ctx, houseRef, ev, now = madridNow()) {
+  if (isQuiet(now) || !ev.createdBy) return;
+  const house = (await houseRef.get()).data() || {};
+  const to = otherOf(house.members, ev.createdBy);
+  if (!to || !(ev.who === to || ev.who === 'A') || !wants(house, to)) return;
+  const lang = langOf(house, to), T = L[lang];
+  const name = (house.names || {})[ev.createdBy] || T.partner;
+  const [when, tm] = eventWhen(ev, now.today, lang);
+  await send(ctx, houseRef, await houseRef.collection('tokens').get(), to, 'Rembit',
+    T.ev(name, T.q(ev.title), when, tm, ev.who === 'A' ? T.evFor.A : T.evFor.you));
+}
+
+// Despesa nova: avisa sempre o outro, com o que muda para ele.
+export async function notifyExpense(ctx, houseRef, x, now = madridNow()) {
+  if (isQuiet(now) || !x.createdBy) return;
+  const house = (await houseRef.get()).data() || {};
+  const to = otherOf(house.members, x.createdBy);
+  if (!to || !wants(house, to)) return;
+  const lang = langOf(house, to), T = L[lang];
+  const eur = c => new Intl.NumberFormat(T.locale, { style: 'currency', currency: 'EUR' }).format(Math.round(c) / 100);
+  const share = x.split === 'all' ? x.amount : x.amount / 2;
+  const name = (house.names || {})[x.createdBy] || T.partner;
+  const text = x.paidBy === to ? T.expPaidByYou : T.exp;
+  await send(ctx, houseRef, await houseRef.collection('tokens').get(), to, 'Rembit', text(name, T.q(x.title), eur(x.amount), eur(share)));
 }

@@ -46,6 +46,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sh)closeSheet()});
 function openTask(id){
   if(!id)return openSheet({kind:'task',title:'',when:'today',part:'',who:''});
   const it=items.find(i=>i.id===id);if(!it)return;
+  if(it.auto==='shop'&&!it.done){setView('shop');return}   // a tarefa automática leva às Compras
   openSheet({kind:'task',id,title:it.title,when:whenOf(it),date:it.due&&it.due>ds(addDays(new Date(),1))?it.due:'',part:it.part||'',who:it.owner||''});
 }
 function openEvent(id,k){
@@ -71,7 +72,7 @@ $('shSec').onclick=e=>{
   if(b.dataset.act==='del'){
     const get=()=>s.kind==='task'?items:s.kind==='shop'?shop:s.kind==='money'?money:events,old=get().find(x=>x.id===s.id);if(!old)return;
     const{id,...data}=old;
-    if(s.kind==='task')items=items.filter(x=>x.id!==s.id);else if(s.kind==='money')money=money.filter(x=>x.id!==s.id);else if(s.kind==='shop')shop=shop.filter(x=>x.id!==s.id);else events=events.filter(x=>x.id!==s.id);
+    if(s.kind==='task')items=items.filter(x=>x.id!==s.id);else if(s.kind==='money')money=money.filter(x=>x.id!==s.id);else if(s.kind==='shop'){shop=shop.filter(x=>x.id!==s.id);closeShopTask(false)}else events=events.filter(x=>x.id!==s.id);
     closeSheet();render();db.doc(col+'/'+id).delete().catch(()=>toast(t('Não deu para apagar. Verifica a ligação e tenta outra vez.')));
     toast(t(s.kind==='task'?'Apagada: {t}':'Apagado: {t}',{t:old.title}),()=>{get().push(old);render();db.doc(col+'/'+id).set(data)});
   }else if(b.dataset.act==='drop'){
@@ -90,7 +91,7 @@ $('shF').onsubmit=e=>{
   if(!db){toast(t('Ainda a ligar… tenta daqui a uns segundos.'));return}
   const s=sh;
   if(s.kind==='money'){const amount=parseEur(s.amount);if(amount<1||amount>1e7){toast(t('Escreve quanto custou'));return}patch('money',s.id,{title,amount,paidBy:s.paidBy,split:s.split})}
-  else if(s.kind==='shop'){patch('shop',s.id,{title,when:s.when})}
+  else if(s.kind==='shop'){const was=urgentEmpty();patch('shop',s.id,{title,when:s.when});ensureShopTask(was);closeShopTask(false)}
   else if(s.kind==='task'){
     const ch={title,part:s.part,owner:s.who};
     if(s.when==='date'&&!s.date){toast(t('Escolhe o dia'));return}

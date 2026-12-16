@@ -50,8 +50,28 @@ $('shop').onclick=e=>{
 };
 function toggleBought(id){
   const x=shop.find(i=>i.id===id);if(!x)return;
-  if(x.bought)patch('shop',id,{bought:false,boughtAt:0,boughtBy:null});
-  else{patch('shop',id,{bought:true,boughtAt:Date.now(),boughtBy:me});markFirst();toast(t('Comprado: {t}',{t:x.title}),()=>patch('shop',id,{bought:false,boughtAt:0,boughtBy:null}))}
+  const unbuy=()=>{const was=urgentEmpty();patch('shop',id,{bought:false,boughtAt:0,boughtBy:null});ensureShopTask(was)};
+  if(x.bought)unbuy();
+  else{patch('shop',id,{bought:true,boughtAt:Date.now(),boughtBy:me});closeShopTask(true);markFirst();toast(t('Comprado: {t}',{t:x.title}),unbuy)}
+}
+
+/* ---------- tarefa automática "Comprar o que faz falta" ----------
+   Quando "Na próxima saída" passa de vazio a ter alguma coisa, cria uma tarefa para hoje, para qualquer um.
+   Fecha-se sozinha quando se compra o último urgente (feita por quem comprou); se os urgentes forem apagados
+   ou passarem para a compra da semana, a tarefa é apagada. Só há uma em aberto de cada vez. */
+const urgentEmpty=()=>!shop.some(x=>!x.bought&&x.when==='next');
+const openShopTask=()=>items.find(i=>i.auto==='shop'&&!i.done);
+function ensureShopTask(wasEmpty){
+  if(!wasEmpty||urgentEmpty()||openShopTask()||!db)return;
+  const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const doc={title:t('Comprar o que faz falta'),due:todayK(),w:'today',part:'',owner:'',done:false,doneAt:0,createdAt:Date.now(),createdBy:me,auto:'shop'};
+  items.push({id,...doc});db.doc('items/'+id).set(doc).catch(()=>{});render();
+}
+function closeShopTask(bought){
+  if(!urgentEmpty())return;
+  const x=openShopTask();if(!x)return;
+  if(bought)patch('items',x.id,{done:true,doneAt:Date.now(),doneBy:me});
+  else{items=items.filter(i=>i.id!==x.id);db.doc('items/'+x.id).delete().catch(()=>{});render()}
 }
 
 /* ---------- adicionar ---------- */
@@ -79,9 +99,10 @@ $('cForm').onsubmit=e=>{
   if(dup){toast(t(dup.when==='next'?'{t} já está na lista, na próxima saída.':'{t} já está na lista, na compra da semana.',{t:dup.title}));return}
   const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const doc={title,when:cWhen,bought:false,boughtAt:0,boughtBy:null,createdAt:Date.now(),createdBy:me};
-  shop.push({id,...doc});markFirst();db.doc('shop/'+id).set(doc).catch(()=>toast(t('Não deu para guardar. Verifica a ligação e tenta outra vez.')));
+  const was=urgentEmpty();
+  shop.push({id,...doc});ensureShopTask(was);markFirst();db.doc('shop/'+id).set(doc).catch(()=>toast(t('Não deu para guardar. Verifica a ligação e tenta outra vez.')));
   $('cIn').value='';resetShopAdd();$('cForm').classList.add('min');document.activeElement.blur();render();
-  toast(t('Adicionado: {t}',{t:title}),()=>{shop=shop.filter(x=>x.id!==id);render();db.doc('shop/'+id).delete()});
+  toast(t('Adicionado: {t}',{t:title}),()=>{shop=shop.filter(x=>x.id!==id);closeShopTask(false);render();db.doc('shop/'+id).delete()});
 };
 
 /* ---------- editar (painel) ---------- */

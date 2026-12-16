@@ -8,7 +8,7 @@ import { onDocumentCreated, onDocumentUpdated } from 'firebase-functions/v2/fire
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
-import { TZ, madridNow, slotAt, claim, runSlot, runRepeats, joinNotice, notifyCreated, notifyDone } from './core.js';
+import { TZ, madridNow, slotAt, claim, runSlot, runRepeats, joinNotice, notifyCreated, notifyDone, notifyEvent, notifyExpense } from './core.js';
 
 // Região: tem de ser compatível com a localização da base de dados Firestore (ver README).
 const REGION = 'us-central1'; // Firestore em nam5 (EUA): os triggers têm de estar numa região compatível
@@ -38,6 +38,18 @@ export const tarefaNova = onDocumentCreated('households/{hid}/items/{id}', async
   const item = event.data?.data();
   if (!item || item.done) return;
   await notifyCreated({ messaging: getMessaging(), app: APP }, event.data.ref.parent.parent, item);
+});
+
+export const eventoNovo = onDocumentCreated('households/{hid}/events/{id}', async (event) => {
+  const ev = event.data?.data();
+  if (!ev) return;
+  await notifyEvent({ messaging: getMessaging(), app: APP }, event.data.ref.parent.parent, ev);
+});
+
+export const despesaNova = onDocumentCreated('households/{hid}/money/{id}', async (event) => {
+  const x = event.data?.data();
+  if (!x) return;
+  await notifyExpense({ messaging: getMessaging(), app: APP }, event.data.ref.parent.parent, x);
 });
 
 export const tarefaFeita = onDocumentUpdated('households/{hid}/items/{id}', async (event) => {

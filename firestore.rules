@@ -23,7 +23,8 @@ service cloud.firestore {
     }
 
     function validItem(d) {
-      return d.keys().hasOnly(['title', 'due', 'w', 'part', 'owner', 'done', 'doneAt', 'createdAt', 'createdBy', 'doneBy'])
+      return d.keys().hasOnly(['title', 'due', 'w', 'part', 'owner', 'done', 'doneAt', 'createdAt', 'createdBy', 'doneBy', 'auto'])
+        && (!('auto' in d) || d.auto == 'shop')
         && text(d.title, 120) && d.title.size() > 0
         && (!('due' in d) || d.due == null || text(d.due, 10))
         && (!('owner' in d) || d.owner == '' || slot(d.owner))
@@ -58,7 +59,7 @@ service cloud.firestore {
     }
 
     function validEvent(d) {
-      return d.keys().hasOnly(['title', 'who', 'part', 'time', 'rep', 'days', 'dates', 'skip', 'createdAt'])
+      return d.keys().hasOnly(['title', 'who', 'part', 'time', 'rep', 'days', 'dates', 'skip', 'createdAt', 'createdBy'])
         && text(d.title, 80) && d.title.size() > 0
         && (slot(d.who) || d.who == 'A')
         && (!('part' in d) || text(d.part, 10))
@@ -207,7 +208,10 @@ service cloud.firestore {
       }
       match /events/{id} {
         allow read, delete: if member(hid);
-        allow create, update: if member(hid) && validEvent(request.resource.data);
+        allow create: if member(hid) && validEvent(request.resource.data)
+          && request.resource.data.get('createdBy', mine(hid)) == mine(hid);
+        allow update: if member(hid) && validEvent(request.resource.data)
+          && request.resource.data.get('createdBy', null) == resource.data.get('createdBy', null);
       }
       match /tokens/{token} {
         allow read, delete: if member(hid);
