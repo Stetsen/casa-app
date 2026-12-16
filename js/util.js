@@ -42,7 +42,7 @@ const showP=()=>true;
 
 /* ---------- dados ---------- */
 function patch(col,id,ch){
-  const list=col==='items'?items:events,it=list.find(i=>i.id===id);if(!it)return;
+  const list=col==='items'?items:col==='shop'?shop:events,it=list.find(i=>i.id===id);if(!it)return;
   Object.assign(it,ch);render();
   db.doc(col+'/'+id).update(ch).catch(()=>toast(t('Não deu para guardar. Verifica a ligação e tenta outra vez.')));
 }

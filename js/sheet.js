@@ -8,7 +8,8 @@ function seg(name,opts,val,multi){
 }
 function drawSheet(){
   const s=sh,isT=s.kind==='task';let c='';
-  if(isT){
+  if(s.kind==='shop'){c=`<div class="f"><span class="lb">${t('Para quando')}</span>${seg('cw',SHOP_WHEN,s.when)}</div>`}
+  else if(isT){
     c+=`<div class="f"><span class="lb">${t('Quando')}</span>${seg('when',WHEN,s.when)}${s.when==='date'?wdSeg('wd',s.date)+(s.date&&s.date>ds(addDays(new Date(),7))?`<p class="hint">${t('Agora: {d}',{d:fmtD(s.date)})}</p>`:''):''}${s.when===''?(()=>{const o=items.find(x=>x.id===s.id);return o&&o.due?'<p class="hint">'+t('Está marcada para {d}. Escolhe outra opção para mudar.',{d:fmtD(o.due)})+'</p>':''})():''}</div>`;
     c+=`<div class="f"><span class="lb">${t('A que altura')}</span>${seg('part',PARTS,s.part)}</div>`;
     c+=`<div class="f"><span class="lb">${t('Quem faz')}</span>${seg('who',taskWhoOpts(),s.who)}</div>`;
@@ -18,17 +19,18 @@ function drawSheet(){
   $('shC').innerHTML=c;
 }
 function openSheet(s){
-  sh=s;const isT=s.kind==='task',isNew=!s.id;
-  $('shB').textContent=isT?t('Tarefa'):t('Evento');
-  $('shT').textContent=t(isNew?(isT?'Nova tarefa':'Novo evento'):(isT?'Editar tarefa':'Editar evento'));
-  $('shL').textContent=t(isT?'O que é preciso fazer?':'O quê?');
-  $('shI').placeholder=t(isT?'Ex.: pôr roupa a lavar':'Ex.: ginásio, escritório');
+  sh=s;const isT=s.kind==='task',isNew=!s.id,isS=s.kind==='shop';
+  $('shB').textContent=isS?t('Compras'):isT?t('Tarefa'):t('Evento');
+  $('shT').textContent=isS?t('Editar'):t(isNew?(isT?'Nova tarefa':'Novo evento'):(isT?'Editar tarefa':'Editar evento'));
+  $('shL').textContent=t(isT?'O que é preciso fazer?':isS?'O que falta?':'O quê?');
+  $('shI').placeholder=isS?'':t(isT?'Ex.: pôr roupa a lavar':'Ex.: ginásio, escritório');
   $('shI').value=s.title||'';
   $('shS').innerHTML=isNew?(isT?TQ:EQ).map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join(''):'';
   $('shOk').textContent=t(isNew?(isT?'Adicionar tarefa':'Adicionar evento'):'Guardar');
   let sec='';
   if(!isNew&&isT)sec+=`<button type="button" class="del" data-act="del">${t('Apagar tarefa')}</button>`;
-  if(!isNew&&!isT){
+  if(isS)sec+=`<button type="button" class="del" data-act="del">${t('Apagar')}</button>`;
+  if(!isNew&&!isT&&!isS){
     if(s.rep&&s.dayK){const d=parse(s.dayK);sec+=`<button type="button" data-act="skip">${t('Saltar só {d}',{d:DNL[dow(d)]+' '+d.getDate()})}</button>`}
     if(!s.rep&&s.dayK&&(s.dates||[]).length>1){const d=parse(s.dayK);sec+=`<button type="button" data-act="drop">${t('Apagar só {d}',{d:DNL[dow(d)]+' '+d.getDate()})}</button>`}
     sec+=`<button type="button" class="del" data-act="del">${t(s.rep?'Apagar de todas as semanas':'Apagar evento')}</button>`;
@@ -53,7 +55,8 @@ $('shS').onclick=e=>{const b=e.target.closest('[data-q]');if(b){$('shI').value=b
 $('shC').onclick=e=>{
   if(sh&&sh.kind==='event'){if(evFieldsClick(sh,e))drawSheet();return}
   const b=e.target.closest('[data-v]');if(!b)return;const n=b.closest('[data-n]').dataset.n,v=b.dataset.v;
-  if(n==='wd'){sh.date=nextDow(+v)}
+  if(n==='cw'){sh.when=v}
+  else if(n==='wd'){sh.date=nextDow(+v)}
   else if(n==='days'){const i=+v;sh.days=sh.days.includes(i)?sh.days.filter(x=>x!==i):[...sh.days,i];if(!sh.rep&&sh.days.length>1)sh.days=[i]}
   else if(n==='rep'){sh.rep=v==='1';if(!sh.rep&&sh.days.length>1)sh.days=sh.days.slice(-1)}
   else sh[n]=v;
@@ -61,13 +64,13 @@ $('shC').onclick=e=>{
 };
 $('shC').addEventListener('change',e=>{if(sh&&sh.kind==='event'&&evFieldsChange(sh,e))drawSheet()});
 $('shSec').onclick=e=>{
-  const b=e.target.closest('[data-act]');if(!b||!sh)return;const s=sh,col=s.kind==='task'?'items':'events';
+  const b=e.target.closest('[data-act]');if(!b||!sh)return;const s=sh,col={task:'items',event:'events',shop:'shop'}[s.kind];
   if(b.dataset.act==='del'){
-    const list=s.kind==='task'?items:events,old=list.find(x=>x.id===s.id);if(!old)return;
+    const get=()=>s.kind==='task'?items:s.kind==='shop'?shop:events,old=get().find(x=>x.id===s.id);if(!old)return;
     const{id,...data}=old;
-    if(s.kind==='task')items=items.filter(x=>x.id!==s.id);else events=events.filter(x=>x.id!==s.id);
+    if(s.kind==='task')items=items.filter(x=>x.id!==s.id);else if(s.kind==='shop')shop=shop.filter(x=>x.id!==s.id);else events=events.filter(x=>x.id!==s.id);
     closeSheet();render();db.doc(col+'/'+id).delete().catch(()=>toast(t('Não deu para apagar. Verifica a ligação e tenta outra vez.')));
-    toast(t(s.kind==='task'?'Apagada: {t}':'Apagado: {t}',{t:old.title}),()=>{(s.kind==='task'?items:events).push(old);render();db.doc(col+'/'+id).set(data)});
+    toast(t(s.kind==='task'?'Apagada: {t}':'Apagado: {t}',{t:old.title}),()=>{get().push(old);render();db.doc(col+'/'+id).set(data)});
   }else if(b.dataset.act==='drop'){
     const x=events.find(v=>v.id===s.id);if(!x)return;const k=s.dayK,before=[...(x.dates||[])];
     closeSheet();patch('events',x.id,{dates:before.filter(d=>d!==k)});
@@ -83,7 +86,8 @@ $('shF').onsubmit=e=>{
   const title=$('shI').value.trim();if(!title){$('shI').focus();toast(t('Escreve o que é'));return}
   if(!db){toast(t('Ainda a ligar… tenta daqui a uns segundos.'));return}
   const s=sh;
-  if(s.kind==='task'){
+  if(s.kind==='shop'){patch('shop',s.id,{title,when:s.when})}
+  else if(s.kind==='task'){
     const ch={title,part:s.part,owner:s.who};
     if(s.when==='date'&&!s.date){toast(t('Escolhe o dia'));return}
     if(s.when){ch.due=s.when==='date'?s.date:dueFor(s.when);ch.w=s.when}

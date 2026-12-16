@@ -6,6 +6,8 @@
 const CFG=self.CASA_CONFIG;
 firebase.initializeApp(CFG.firebase);
 const auth=firebase.auth(),fs=firebase.firestore();
+// guarda os dados no telemóvel: a app abre e funciona sem rede (ex.: no supermercado) e sincroniza depois
+try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 auth.languageCode=LANG;   // emails do Firebase (verificação, nova palavra-passe) no idioma da app
 let me='',hid='',unsub=[],onbPending=false,onbRole='';
 function gate(which){for(const id of ['gLogin','gHouse','gJoin','gName','gQuick','gInvite','gNotif','gInstall','gWait'])$(id).hidden=id!==which;$('gate').hidden=!which}
@@ -110,7 +112,7 @@ async function onAuth(u){
   authKnown=true;
   if(u)try{localStorage.setItem('rembit-signed','1')}catch(e){}
   unsub.forEach(f=>f());unsub=[];
-  if(!u){for(const id of ['gHName','gHHouse','gJName','gNName','gPass'])$(id).value='';$('gHouseBtn').disabled=false;$('gJoinBtn').disabled=false;items=[];events=[];HOUSE={members:{}};hid='';db=null;gate('gLogin');return}
+  if(!u){for(const id of ['gHName','gHHouse','gJName','gNName','gPass'])$(id).value='';$('gHouseBtn').disabled=false;$('gJoinBtn').disabled=false;items=[];events=[];shop=[];HOUSE={members:{}};hid='';db=null;gate('gLogin');return}
   gate('gWait');
   hid='';me='';onbPending=false;onbRole='';
   try{
@@ -140,6 +142,13 @@ function start(){
     renderQuick();renderEQuick();drawAdd();render();houseChanged();
     if(onbPending){onbPending=false;startOnboarding()}
     else if(!NAMES[me]&&$('gate').hidden)gate('gName');
+  },()=>{}));
+  unsub.push(db.collection('shop').onSnapshot(s=>{
+    shop=s.docs.map(x=>({id:x.id,...x.data()}));
+    const cut=Date.now()-60*864e5;   // comprados há mais de 60 dias saem de vez
+    for(const x of shop)if(x.bought&&x.boughtAt&&x.boughtAt<cut)db.doc('shop/'+x.id).delete().catch(()=>{});
+    if(view==='shop')render();
+    if(!$('cForm').classList.contains('min'))return;drawShopAdd();
   },()=>{}));
   unsub.push(db.collection('events').onSnapshot(s=>{events=s.docs.map(x=>({id:x.id,...x.data()}));render()},()=>{}));
   unsub.push(db.collection('items').onSnapshot(s=>{
