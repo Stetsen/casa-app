@@ -121,4 +121,4 @@ $('stCopy').onclick=copyMsg;
 $('stBack').onclick=()=>{$('stInvite').hidden=true;$('stMain').hidden=false;renderPartner()};
 
 /* ---------- terminar sessão ---------- */
-$('stOut').onclick=()=>{closeSettings();auth.signOut()};
+$('stOut').onclick=()=>{closeSettings();signOutNow()};

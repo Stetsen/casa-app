@@ -82,7 +82,7 @@ $('gJoinF').onsubmit=async e=>{
   catch(err){$('gJoinBtn').disabled=false;toast(t('Não deu para te juntar à casa. O convite pode ter expirado: pede um novo.'));return}
   hid=invite.household;me=invite.slot;clearJoin();invite=null;onbRole='partner';onbPending=true;start();
 };
-$('gJOut').onclick=()=>auth.signOut();
+$('gJOut').onclick=signOutNow;
 
 /* ---------- nome em falta (casas antigas) ---------- */
 $('gNameF').onsubmit=async e=>{
@@ -92,12 +92,23 @@ $('gNameF').onsubmit=async e=>{
 };
 
 /* ---------- arranque ---------- */
-// Rede de segurança: se o Firebase demorar mais de 5 s a responder, mostra o ecrã de entrada.
-let authKnown=false;
-setTimeout(()=>{if(!authKnown)gate('gLogin')},5000);
-auth.onAuthStateChanged(async u=>{
+// Quem já entrou neste telemóvel vê o logótipo até o Firebase confirmar a sessão.
+// Alguns telemóveis dizem primeiro "ninguém entrou" e só depois devolvem a sessão:
+// nesse caso esperamos até 3 s antes de mostrar o ecrã de entrada.
+const signedHere=()=>{try{return localStorage.getItem('rembit-signed')==='1'}catch(e){return false}};
+const forgetHere=()=>{try{localStorage.removeItem('rembit-signed')}catch(e){}};
+function signOutNow(){forgetHere();auth.signOut()}
+let authKnown=false,nullWait=null;
+// Rede de segurança: se o Firebase não responder em 10 s, mostra o ecrã de entrada.
+setTimeout(()=>{if(!authKnown)gate('gLogin')},10000);
+auth.onAuthStateChanged(u=>{
+  clearTimeout(nullWait);
+  if(!u&&!authKnown&&signedHere()){nullWait=setTimeout(()=>{forgetHere();onAuth(null)},3000);return}
+  onAuth(u);
+});
+async function onAuth(u){
   authKnown=true;
-  try{u?localStorage.setItem('rembit-signed','1'):localStorage.removeItem('rembit-signed')}catch(e){}
+  if(u)try{localStorage.setItem('rembit-signed','1')}catch(e){}
   unsub.forEach(f=>f());unsub=[];
   if(!u){for(const id of ['gHName','gHHouse','gJName','gNName','gPass'])$(id).value='';$('gHouseBtn').disabled=false;$('gJoinBtn').disabled=false;items=[];events=[];HOUSE={members:{}};hid='';db=null;gate('gLogin');return}
   gate('gWait');
@@ -114,7 +125,7 @@ auth.onAuthStateChanged(async u=>{
   if(hid){if(joinCode){clearJoin();toast(t('Já fazes parte de uma casa, por isso não usámos este convite.'))}start();return}
   if(joinCode){showJoin();return}
   gate('gHouse');
-});
+}
 function start(){
   gate('');
   const base='households/'+hid+'/';
