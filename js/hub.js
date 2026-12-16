@@ -15,43 +15,53 @@ function renderHub(){
   h+=evs.length?`<div class="hev">${evs.map(x=>evRow(x,t0)).join('')}</div>`:`<p class="hnone">${t('Nada marcado para hoje.')}</p>`;
   h+='</section>';
 
-  // tarefas de hoje e atrasadas, por pessoa: tu, o teu par, qualquer um
+  // tarefas de hoje e atrasadas: só as tuas e as de qualquer um (as do teu par estão no separador Tarefas)
+  const MAXT=5;
   const open=items.filter(i=>!i.done&&i.due&&i.due<=t0);
   const doneT=items.filter(i=>i.done&&i.doneAt>=sodT&&i.due&&i.due<=t0);
-  const other=who2().map(o=>o[0]).find(k=>k!==me);
   const sortF=(a,b)=>(a.due<b.due?-1:a.due>b.due?1:0)||(PO[a.part||'']-PO[b.part||''])||a.createdAt-b.createdAt;
-  const groups=[[me,t('Para ti')]];
-  if(other)groups.push([other,t('Para {name}',{name:NAMES[other]||t('O teu par')})]);
-  groups.push(['',t('Qualquer um')]);
-  const own=k=>i=>(i.owner||'')===k||(k===''&&i.owner&&!groups.some(g=>g[0]===i.owner));
+  const mine=i=>i.owner===me,any=i=>!i.owner||!who2().some(o=>o[0]===i.owner);
+  const oMe=open.filter(mine).sort(sortF),oAny=open.filter(any).sort(sortF);
+  const dMe=doneT.filter(mine).sort((a,b)=>a.doneAt-b.doneAt),dAny=doneT.filter(any).sort((a,b)=>a.doneAt-b.doneAt);
+  // no máximo 5: primeiro as por fazer (as atrasadas vêm primeiro), depois as feitas hoje se houver espaço
+  // se as tuas enchem tudo, guarda pelo menos um lugar para "qualquer um"
+  let nAny=oAny.length?Math.min(oAny.length,Math.max(1,MAXT-oMe.length)):0;
+  const nMe=Math.min(oMe.length,MAXT-nAny);nAny=Math.min(oAny.length,MAXT-nMe);
+  const shown=new Set([...oMe.slice(0,nMe),...oAny.slice(0,nAny)]);
+  for(const x of [...dMe,...dAny])if(shown.size<MAXT)shown.add(x);
   const sum=[];
+  if(oMe.length)sum.push(t('{n} para ti',{n:oMe.length}));
+  if(oAny.length)sum.push(t('{n} de qualquer um',{n:oAny.length}));
   let g='';
-  for(const[k,label]of groups){
-    const o=open.filter(own(k)).sort(sortF),d=doneT.filter(own(k)).sort((a,b)=>a.doneAt-b.doneAt);
-    if(o.length)sum.push(k===me?t('{n} para ti',{n:o.length}):k?t('{n} para {name}',{n:o.length,name:NAMES[k]||t('O teu par')}):t('{n} de qualquer um',{n:o.length}));
-    if(!o.length&&!d.length)continue;
-    g+=`<div class="hgrp"><p class="hglb"><span class="dot ${k||'none'}"></span>${esc(label)}</p><ul class="list hlist">${[...o,...d].map(i=>row({...i,owner:''},t0)).join('')}</ul></div>`;
+  for(const[k,label,list]of [[me,t('Para ti'),[...oMe,...dMe]],['',t('Qualquer um'),[...oAny,...dAny]]]){
+    const l=list.filter(x=>shown.has(x));if(!l.length)continue;
+    g+=`<div class="hgrp"><p class="hglb"><span class="dot ${k||'none'}"></span>${esc(label)}</p><ul class="list hlist">${l.map(i=>row({...i,owner:''},t0)).join('')}</ul></div>`;
   }
   const all=items.filter(i=>!i.done).length;
   h+=`<section class="hcard" aria-labelledby="hTk"><div class="hhead"><h2 id="hTk">${t('Tarefas')}</h2><button class="hplus" data-go="tasks" aria-label="${t('Nova tarefa')}">+</button></div>`;
   h+=sum.length?`<p class="hsum">${sum.join(' · ')}</p>`:'';
   h+=g||`<p class="hnone">${t('Tudo em dia.')}</p>`;
-  h+=`<button class="hlink" data-view="tasks">${t('Ver todas as tarefas ({n})',{n:all})}</button></section>`;
+  h+=`<button class="hlink" data-view="tasks">${t('Ver todas as tarefas ({n})',{n:all})} ›</button></section>`;
 
-  // faz falta: só o urgente, a um toque
+  // faz falta e paga o que deves, lado a lado
+  const MAXP=3;
   const next=shop.filter(x=>!x.bought&&x.when==='next').sort((a,b)=>a.createdAt-b.createdAt);
   const week=shop.filter(x=>!x.bought&&(x.when||'week')==='week').length;
-  h+=`<section class="hcard" aria-labelledby="hSh"><div class="hhead"><h2 id="hSh">${t('Faz falta')}</h2></div>`;
-  if(next.length)h+=`<p class="hglb">${t('Na próxima saída')}</p><div class="hpills">${next.map(x=>`<button class="hpill" data-buy="${esc(x.id)}" aria-label="${t('Comprado')}: ${esc(x.title)}"><span></span>${esc(x.title)}</button>`).join('')}</div>`;
-  else h+=`<p class="hnone">${t('Nada urgente.')}</p>`;
-  if(week)h+=`<p class="hsum">${t(next.length?'e mais {n} na compra da semana':'{n} na compra da semana',{n:week})}</p>`;
-  h+=`<button class="hadd" data-go="shop">${t('+ Adicionar')}</button></section>`;
-
-  // paga o que deves: só o saldo, a um toque de nova despesa
+  const extra=next.length-MAXP;
+  // a linha leva às Compras: urgentes que não cabem primeiro; a compra da semana só se não houver mais urgentes
+  const line=extra>0?t(week?'+{n} na próxima saída e outros':'+{n} na próxima saída',{n:extra})
+    :week?t(next.length?'+{n} na compra da semana':'{n} na compra da semana',{n:week}):'';
+  let f=`<section class="hcard hsmall" aria-labelledby="hSh"><h2 id="hSh">${t('Faz falta')}</h2>`;
+  f+=next.length?`<div class="hpills">${next.slice(0,MAXP).map(x=>`<button class="hpill" data-buy="${esc(x.id)}" aria-label="${t('Comprado')}: ${esc(x.title)}"><span class="sq"></span><span class="pt">${esc(x.title)}</span></button>`).join('')}</div>`:`<p class="hnone">${t('Nada urgente.')}</p>`;
+  if(line)f+=`<button class="hlink sm" data-view="shop">${esc(line)} ›</button>`;
+  f+=`<button class="hadd" data-go="shop">${t('+ Adicionar')}</button></section>`;
+  let m='';
   if(partner()){
-    const b=balance();
-    h+=`<section class="hcard" aria-labelledby="hMo"><div class="hhead"><h2 id="hMo">${t('Paga o que deves')}</h2></div><p class="mbig sm">${Math.abs(b)>=1?`<span class="dot ${b>0?partner():me}"></span>`:''}${esc(balanceText(b))}</p><button class="hadd" data-go="money">${t('+ Despesa')}</button></section>`;
+    const b=balance(),o=partner();
+    const top=Math.abs(b)<1?t('Contas em dia'):b>0?t('{name} deve-te',{name:esc(nm(o))}):t('Deves a {name}',{name:esc(nm(o))});
+    m=`<section class="hcard hsmall" aria-labelledby="hMo"><h2 id="hMo">${t('Paga o que deves')}</h2><p class="hbt">${Math.abs(b)>=1?`<span class="dot ${b>0?o:me}"></span>`:''}${top}</p>${Math.abs(b)>=1?`<p class="hbv">${eur(Math.abs(b))}</p>`:''}<button class="hadd" data-go="money">${t('+ Despesa')}</button></section>`;
   }
+  h+=`<div class="hgrid${m?'':' one'}">${f}${m}</div>`;
   $('hub').innerHTML=h;
 }
 $('hub').onclick=e=>{
