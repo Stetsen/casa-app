@@ -20,9 +20,8 @@ function renderHub(){
   const open=items.filter(i=>!i.done&&i.due&&i.due<=t0);
   const doneT=items.filter(i=>i.done&&i.doneAt>=sodT&&i.due&&i.due<=t0);
   const sortF=(a,b)=>(a.due<b.due?-1:a.due>b.due?1:0)||(PO[a.part||'']-PO[b.part||''])||a.createdAt-b.createdAt;
-  const mine=i=>i.owner===me,any=i=>!i.owner||!who2().some(o=>o[0]===i.owner);
-  const oMe=open.filter(mine).sort(sortF),oAny=open.filter(any).sort(sortF);
-  const dMe=doneT.filter(mine).sort((a,b)=>a.doneAt-b.doneAt),dAny=doneT.filter(any).sort((a,b)=>a.doneAt-b.doneAt);
+  const[[,lMe,oMe],[,lAny,oAny]]=personGroups(open,false).map(([k,l,g])=>[k,l,g.sort(sortF)]);
+  const[[,,dMe],[,,dAny]]=personGroups(doneT,false).map(([k,l,g])=>[k,l,g.sort((a,b)=>a.doneAt-b.doneAt)]);
   // no máximo 5: primeiro as por fazer (as atrasadas vêm primeiro), depois as feitas hoje se houver espaço
   // se as tuas enchem tudo, guarda pelo menos um lugar para "qualquer um"
   let nAny=oAny.length?Math.min(oAny.length,Math.max(1,MAXT-oMe.length)):0;
@@ -33,7 +32,7 @@ function renderHub(){
   if(oMe.length)sum.push(t('{n} para ti',{n:oMe.length}));
   if(oAny.length)sum.push(t('{n} de qualquer um',{n:oAny.length}));
   let g='';
-  for(const[k,label,list]of [[me,t('Para ti'),[...oMe,...dMe]],['',t('Qualquer um'),[...oAny,...dAny]]]){
+  for(const[k,label,list]of [[me,lMe,[...oMe,...dMe]],['',lAny,[...oAny,...dAny]]]){
     const l=list.filter(x=>shown.has(x));if(!l.length)continue;
     g+=`<div class="hgrp"><p class="hglb"><span class="dot ${k||'none'}"></span>${esc(label)}</p><ul class="list hlist">${l.map(i=>row({...i,owner:''},t0)).join('')}</ul></div>`;
   }

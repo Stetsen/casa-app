@@ -1,115 +1,85 @@
-# Casa: setup guide
+# Rembit
 
-Casa is a web app you install on your Android phones. It has the same Tarefas and Semana as the Claude version, plus real notifications.
+Shared household app for couples: today's view, tasks, calendar, shopping list and shared expenses, with phone notifications. Installable web app (PWA), in Portuguese, Spanish and English.
 
-- **App:** hosted free on GitHub Pages
-- **Shared data and logins:** Firebase (free plan, no card)
-- **Notifications:** a GitHub scheduled job that checks Casa every 30 minutes and notifies whoever has something due
-
-Total time: about 45 minutes, done once on a computer.
-
----
-
-## 1. Put the code on GitHub (5 min)
-
-1. Create a free account at github.com if you don't have one.
-2. Click **New repository**. Name it `casa`, set it to **Public** (free GitHub Pages needs that; no personal data lives in the code) and create it.
-3. Click **uploading an existing file** and drag in **everything from this folder except the `.github` folder**.
-4. Some computers hide or skip the `.github` folder, so create that file by hand: **Add file > Create new file**, type the name `.github/workflows/notify.yml`, paste the contents of that file from this folder, and commit.
-
-## 2. Create the Firebase project (15 min)
-
-1. Go to console.firebase.google.com, click **Create a project**, name it `casa`. You can turn Google Analytics off.
-2. On the project home, click the web icon **`</>`**, register the app as `casa`, skip hosting.
-3. Firebase shows a block with `apiKey`, `authDomain` and so on. Copy each value into **`config.js`** on GitHub (open the file, click the pencil icon, edit, commit).
-4. **Build > Authentication > Get started**, choose **Email/Password** and enable it.
-5. **Authentication > Settings > Authorized domains > Add domain**: add `YOURUSERNAME.github.io`.
-6. **Build > Firestore Database > Create database**. Pick a location in Europe (for example `europe-southwest1`, which is Madrid) and start in **production mode**.
-7. In Firestore, open the **Rules** tab, paste the contents of **`firestore.rules`** and click **Publish**. Each household can only see its own data.
-7b. **Authentication > Settings > User actions**: make sure **Email enumeration protection** is turned on.
-8. **Project settings (gear icon) > Cloud Messaging > Web Push certificates > Generate key pair**. Copy the key into `vapidKey` in `config.js`.
-
-## 3. Turn on the website (2 min)
-
-1. In the GitHub repo: **Settings > Pages**, set Source to **Deploy from a branch**, branch `main`, folder `/ (root)`, and save.
-2. After a minute your app is live at **`https://YOURUSERNAME.github.io/casa/`**.
-
-## 4. Turn on the notifications (5 min)
-
-1. Firebase: **Project settings > Service accounts > Generate new private key**. A `.json` file downloads.
-   This file is a password for your database. Never upload it to the repo or send it to anyone.
-2. GitHub repo: **Settings > Secrets and variables > Actions**.
-   - **Secrets** tab > **New repository secret**: name `FIREBASE_SERVICE_ACCOUNT`, value: open the `.json` file in a text editor and paste all of it.
-   - **Variables** tab > **New repository variable**: name `APP_URL`, value: your app link from step 3.
-3. Open the **Actions** tab. If GitHub asks, click to enable workflows. Then delete the `.json` file from your computer.
-
-## 5. On each phone (2 min each)
-
-1. Open the app link in **Chrome**.
-2. Type your email and a password, then tap **Criar conta**. Next time, use **Entrar**.
-3. Write your name (and a household name if you like) and tap **Criar casa**. Then tap **Convidar** on the yellow banner to send your partner an invite link.
-4. Tap **Ativar avisos** (the yellow button at the top) and allow notifications.
-5. Chrome menu (⋮) > **Install app** or **Add to home screen**.
-
-
-## 6. Test it
-
-GitHub repo > **Actions > Avisos (envio manual) > Run workflow**, choose `test` and run it. Both phones should get "Os avisos estão a funcionar" within a minute.
-
-Optional: once you've both created accounts, go to Firebase **Authentication > Settings > User actions** and turn off **Enable create (sign-up)**.
+- **App:** plain HTML, CSS and JavaScript, no build step, hosted on GitHub Pages.
+- **Data and sign-in:** Firebase (Auth + Firestore, compat SDK 10.14.1).
+- **Notifications:** Firebase Cloud Functions (Blaze plan) + Firebase Cloud Messaging.
+- **Waitlist site:** separate repo `rembit-site` (getrembit.com).
 
 ---
 
-## When notifications arrive (Madrid time)
+## Tabs (modules)
 
-| Time | What you get |
+| Tab | File | What it does |
+|---|---|---|
+| Hoje | `js/hub.js` | Today: events, your tasks and anyone's (max 5), urgent shopping, balance |
+| Tarefas | `js/tasks.js` | Tasks by day, then by person; add form with when / time of day / who |
+| Agenda | `js/week.js` | Events by week (ids still say `week`); one-off on several dates or weekly, optional time |
+| Compras | `js/shop.js` | Shopping list in two sections: next time out / weekly shop |
+| Contas | `js/money.js` | Shared expenses, balance and settle-up |
+
+To add a module: a button and a section in `index.html`, one line in `VIEWS` (`js/app.js`), and its render function.
+
+## Files
+
+| File | Role |
 |---|---|
-| 08:30 | Good morning summary: today's tasks plus your events (gym, office) |
-| 13:00 | Tasks marked "Ao almoço" |
-| 18:30 | Tasks marked "Fim do trabalho" |
-| 21:00 | Tasks marked "À noite", plus anything without a time of day still not done |
+| `index.html` | All screens. Scripts load in order; they share globals |
+| `config.js` | Firebase web config (real values live only in the deployed repo; never overwrite) |
+| `js/i18n.js` | Language detection, ES/EN dictionaries keyed by the PT text, `t()` and `applyI18n()` |
+| `js/splash.js` | Logo while the session loads (separate file because of the CSP) |
+| `js/util.js` | Dates, `esc()`, constants, `personGroups()`, `patch()`, `toast()` |
+| `js/sheet.js` | Edit panel for tasks, events, shopping items and expenses |
+| `js/firebase.js` | Sign-in, house creation, invites, data listeners (`listen()`), push setup |
+| `js/settings.js` | Settings: names, language, reminders, partner notifications, quick buttons, invite |
+| `js/onboarding.js` | First-run steps and tips |
+| `js/app.js` | Tabs (`VIEWS`, `setView`, `render`) and add forms |
+| `functions/` | Cloud Functions: `avisos`, `parEntrou`, `tarefaNova`, `tarefaFeita` (texts in `core.js`, per language) |
+| `firestore.rules` | Security rules (publish in the Firebase console after every change) |
+| `scripts/check-i18n.mjs` | Checks every `t('…')` has ES and EN; lists unused translations |
+| `scripts/notify.mjs`, `report.mjs` | Manual test notification and beta report (GitHub Actions) |
 
-- Each person only gets their own tasks and tasks for "qualquer um". Nothing is sent when there's nothing to do.
-- GitHub sometimes runs scheduled jobs a few minutes late, so a notification can arrive up to about 30 minutes after the time above.
-- Reminders are sent by the Cloud Function `avisos` (see section 7). To change the times, edit the `SLOTS` list at the top of `functions/core.js` and deploy again.
+## Data (Firestore)
 
-## If something doesn't work
+Everything lives under `households/{hid}`. Each house has two slots: **L** (who created it) and **S** (who joined with the invite). **A** means both (events only).
 
-- **"Esta conta não tem acesso"**: the email isn't in the Firestore rules, or has a typo there.
-- **No "Ativar avisos" button**: notifications are blocked for the site. In Chrome: site settings > Notifications > Allow.
-- **Test notification doesn't arrive**: open **Actions**, click the last run and read the log. It says how many phones it sent to and whether any failed.
+| Path | Fields |
+|---|---|
+| `households/{hid}` | `name`, `names{L,S}`, `members{uid:slot}`, `quick[]`, `equick[]`, `langs{slot}`, `repeat{slot}`, `pnotify{slot}`, onboarding dates |
+| `items/{id}` | tasks: `title`, `due`, `w`, `part`, `owner`, `done`, `doneAt`, `doneBy`, `createdAt`, `createdBy` |
+| `events/{id}` | `title`, `who`, `time`, `rep`, `days[]`, `dates[]`, `skip[]`, `createdAt` (`part` is legacy) |
+| `shop/{id}` | `title`, `when` (`next`/`week`), `bought`, `boughtAt`, `boughtBy`, `createdAt`, `createdBy` |
+| `money/{id}` | `title`, `amount` (cents), `paidBy`, `split` (`half`/`all`), `createdAt`, `createdBy`, `settleId` |
+| `settles/{id}` | `from`, `to`, `amount` (cents), `full`, `createdAt`, `createdBy`, `settleId` |
+| `tokens`, `invites`, `notifylog`, `notifystate` | push tokens, invite codes, notification dedupe (server only) |
 
-## 7. Reminders on Firebase Cloud Functions
+- The balance is computed on the phone from open expenses and partial payments (`settleId` empty). A full settle-up writes its id into every open expense and payment.
+- Clean-up on load: tasks done more than 30 days ago, shopping bought more than 60 days ago.
 
-Automatic reminders run on Firebase, not on GitHub. GitHub Actions is only used for manual tests.
+## Security
 
-**One-time setup**
-1. Firebase console > **Upgrade** > Blaze plan, add a card.
-2. Google Cloud console > **Billing > Budgets & alerts** > create a budget of 1 € with email alerts at 50 % and 100 %.
-3. The Firestore database is in `nam5` (United States), so the functions run in `us-central1` (`REGION` in `functions/index.js`). Firestore triggers must run in a region compatible with the database location.
+- Rules: only the two members of a house can read or write it; person fields only accept house slots; each person can only mark themselves (`createdBy`, `doneBy`, `boughtBy`); settled expenses can only change `settleId`.
+- Every place that writes HTML escapes user text with `esc()`.
+- Content-Security-Policy in `index.html`: scripts only from the app and `www.gstatic.com`, connections only to Google/Firebase. If a new Firebase feature is blocked, the browser console says "Refused to…": add that domain to the policy.
+- Emails stay in Firebase Auth. The service account lives only in the GitHub secret `FIREBASE_SERVICE_ACCOUNT`. The API key is restricted to the site.
 
-**Deploy (first time and after any change in `functions/`)**
-1. Open https://console.cloud.google.com, choose the project, and click the **Cloud Shell** icon (top right, `>_`).
-2. Run:
-   ```
-   git clone https://github.com/Stetsen/casa-app.git && cd casa-app/functions && npm install && cd ..
-   npx firebase-tools login --no-localhost
-   npx firebase-tools deploy --only functions --project casa-app-d7ea5
-   ```
-3. If it asks to enable APIs (Cloud Functions, Cloud Build, Artifact Registry, Cloud Scheduler, Eventarc), answer yes and run the deploy again if needed.
-4. Next time: `cd casa-app && git pull && cd functions && npm install && cd .. && npx firebase-tools deploy --only functions --project casa-app-d7ea5`
+## Releasing a change
 
-**Partner notifications**: `tarefaNova` and `tarefaFeita` tell the other person when a task is added for them (or for nobody), and when a task is done that was theirs, nobody's or created by them. Never between 22:30 and 8:00. Each person can turn them off in Definições.
+1. Bump the version in `index.html` (all `?v=` values) so phones load the new files.
+2. Run `node scripts/check-i18n.mjs` (must say 0 without translation).
+3. Merge the PR. If `firestore.rules` changed, publish it in the Firebase console. If `functions/` changed, deploy them (below).
 
-**Check it works**
-- Firebase console > **Functions**: `avisos`, `parEntrou`, `tarefaNova` and `tarefaFeita` are listed.
-- Google Cloud console > **Cloud Scheduler**: one job for `avisos`, running every 30 minutes from 8:00 to 22:30 (Madrid). Fixed reminders go out at 8:30, 13:00, 18:30 and 21:00 (up to 10 minutes after). People who turned on **Lembrar de novo** in Definições also get repeats between 9:00 and 22:30 (see `runRepeats` in `functions/core.js`).
-- Logs: Firebase console > Functions > `avisos` > Logs.
+## Cloud Functions
 
-## Languages (PT, ES, EN)
+Firestore is in `nam5` (United States), so functions run in `us-central1`.
 
-- The app picks the phone's language (Portuguese, Spanish or English; anything else gets English). Each person can change it in Settings › Language.
-- All app text lives in `js/i18n.js`. Portuguese is the source: the Spanish and English dictionaries are keyed by the Portuguese text. Missing keys fall back to Portuguese.
-- Each person's language is saved on the household as `langs.<slot>`, so the Cloud Functions send reminders in that person's language. The texts are in `functions/core.js` (object `L`).
-- Privacy note: `privacy.html`, `privacy-es.html`, `privacy-en.html`. The app links to the one that matches the language.
-- Quick tasks already saved in a household stay as they were typed. Only the suggestions for new households are translated.
+Deploy from Google Cloud Shell:
+```
+cd ~/casa-app && git pull && cd functions && npm install && cd .. && npx firebase-tools deploy --only functions --project casa-app-d7ea5
+```
+First time: `git clone https://github.com/Stetsen/casa-app.git`, then `npx firebase-tools login --no-localhost`. If the deploy says the account is missing permissions, give it the "Service Account User" role in IAM.
+
+**Reminders (`avisos`)**, Madrid time, only when there's something for that person: 8:30 morning summary (tasks and events with times), 13:00 lunch tasks, 18:30 after-work tasks, 21:00 evening and anything still open. Optional repeats ("Lembrar de novo") between 9:00 and 22:30.
+**Partner notifications (`tarefaNova`, `tarefaFeita`)**: when a task is added for you or for anyone, and when one that concerns you is done. Never between 22:30 and 8:00. Each person can turn them off.
+Each notification is sent in the recipient's language (`langs` on the house).

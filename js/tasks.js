@@ -3,61 +3,56 @@
 // Carregado como script normal: partilha variáveis com os outros ficheiros, pela ordem em index.html.
 
 /* ---------- lista ---------- */
-function taskMeta(it,t){
+// t0 = hoje (aaaa-mm-dd)
+function taskMeta(it,t0){
   const m=[];
-  if(it.done){const a=esc(ago(it.doneAt));m.push(it.doneBy===me?tr('Feita por ti {ago}',{ago:a}):it.doneBy&&NAMES[it.doneBy]?tr('Feita por {name} {ago}',{name:esc(NAMES[it.doneBy]),ago:a}):tr('Feita {ago}',{ago:a}))}
+  if(it.done){const a=esc(ago(it.doneAt));m.push(it.doneBy===me?t('Feita por ti {ago}',{ago:a}):it.doneBy&&NAMES[it.doneBy]?t('Feita por {name} {ago}',{name:esc(NAMES[it.doneBy]),ago:a}):t('Feita {ago}',{ago:a}))}
   else{
-    if(it.due&&it.due<t){const d=Math.round((parse(t)-parse(it.due))/864e5);m.push(`<span class="late">${d===1?tr('Atrasada desde ontem'):tr('Atrasada há {n} dias',{n:d})}</span>`)}
-    if(it.due&&it.due>ds(addDays(new Date(),1)))m.push(it.w==='week'?tr('Até {d}',{d:fmtD(it.due)}):fmtD(it.due));
+    if(it.due&&it.due<t0){const d=Math.round((parse(t0)-parse(it.due))/864e5);m.push(`<span class="late">${d===1?t('Atrasada desde ontem'):t('Atrasada há {n} dias',{n:d})}</span>`)}
+    if(it.due&&it.due>ds(addDays(new Date(),1)))m.push(it.w==='week'?t('Até {d}',{d:fmtD(it.due)}):fmtD(it.due));
     if(PL[it.part])m.push(PL[it.part]);
   }
-  if(it.owner)m.push(`<span class="tag"><i class="dot ${esc(it.owner)}"></i>${esc(NAMES[it.owner]||tr('Sem nome'))}</span>`);
+  if(it.owner)m.push(`<span class="tag"><i class="dot ${esc(it.owner)}"></i>${esc(NAMES[it.owner]||t('Sem nome'))}</span>`);
   return m.join(' · ');
 }
-function row(it,t){
-  return `<li class="it${it.done?' done':''}${!it.done&&it.due&&it.due<t?' overdue':''}"><button class="tick" data-tick="${esc(it.id)}" aria-label="${it.done?tr('Desmarcar'):tr('Marcar como feita')}: ${esc(it.title)}"><span></span></button>
-  <button class="open" data-task="${esc(it.id)}"><span class="t">${esc(it.title)}</span>${(()=>{const m=taskMeta(it,t);return m?`<span class="meta">${m}</span>`:''})()}</button></li>`;
+function row(it,t0){
+  const meta=taskMeta(it,t0);
+  return `<li class="it${it.done?' done':''}${!it.done&&it.due&&it.due<t0?' overdue':''}"><button class="tick" data-tick="${esc(it.id)}" aria-label="${it.done?t('Desmarcar'):t('Marcar como feita')}: ${esc(it.title)}"><span></span></button>
+  <button class="open" data-task="${esc(it.id)}"><span class="t">${esc(it.title)}</span>${meta?`<span class="meta">${meta}</span>`:''}</button></li>`;
 }
-// tarefas de um grupo separadas por pessoa: tu, o teu par, qualquer um (como no Hoje)
-function byPerson(list,t){
-  const other=who2().map(o=>o[0]).find(k=>k!==me);
-  const groups=[[me,tr('Para ti')]];
-  if(other)groups.push([other,tr('Para {name}',{name:NAMES[other]||tr('O teu par')})]);
-  groups.push(['',tr('Qualquer um')]);
-  const own=k=>i=>(i.owner||'')===k||(k===''&&i.owner&&!groups.some(g=>g[0]===i.owner));
+// grupo de tarefas separado por pessoa (tu, o teu par, qualquer um), como no Hoje
+function byPerson(list,t0){
   let h='';
-  for(const[k,label]of groups){
-    const g=list.filter(own(k));if(!g.length)continue;
-    h+=`<p class="hglb pg"><span class="dot ${k||'none'}"></span>${esc(label)}</p><ul class="list">${g.map(i=>row({...i,owner:''},t)).join('')}</ul>`;
+  for(const[k,label,g]of personGroups(list,true)){
+    if(!g.length)continue;
+    h+=`<p class="hglb pg"><span class="dot ${k||'none'}"></span>${esc(label)}</p><ul class="list">${g.map(i=>row({...i,owner:''},t0)).join('')}</ul>`;
   }
   return h;
 }
 function renderTasks(){
-  const t=todayK(),tom=ds(addDays(new Date(),1));
-  const open=items.filter(i=>!i.done&&showP(i.owner));
+  const t0=todayK(),tom=ds(addDays(new Date(),1));
+  const open=items.filter(i=>!i.done);
   const sortF=(a,b)=>(a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:(PO[a.part||'']-PO[b.part||''])||a.createdAt-b.createdAt;
-  const groups=[[tr('Hoje'),i=>i.due&&i.due<=t,true],[tr('Amanhã'),i=>i.due===tom],[tr('Mais à frente'),i=>i.due&&i.due>tom],[tr('Quando der'),i=>!i.due]];
+  const groups=[[t('Hoje'),i=>i.due&&i.due<=t0,true],[t('Amanhã'),i=>i.due===tom],[t('Mais à frente'),i=>i.due&&i.due>tom],[t('Quando der'),i=>!i.due]];
   const sod=new Date().setHours(0,0,0,0);
-  const doneToday=items.filter(i=>i.done&&i.doneAt>=sod&&showP(i.owner)).sort((a,b)=>a.doneAt-b.doneAt);
-  let h='',used=new Set();
-  let later=0,laterH='';
+  const doneToday=items.filter(i=>i.done&&i.doneAt>=sod).sort((a,b)=>a.doneAt-b.doneAt);
+  let h='',used=new Set(),later=0,laterH='';
   for(const[n,f,always]of groups){
     const g=open.filter(i=>!used.has(i.id)&&f(i)).sort(sortF);g.forEach(i=>used.add(i.id));
-    if(!always){if(g.length){later+=g.length;laterH+=`<h2>${n}<span>${g.length}</span></h2>${byPerson(g,t)}`}continue}
-    const dt=always?doneToday:[];
-    if(!g.length&&!dt.length&&!always)continue;
-    h+=`<h2>${n}<span>${dt.length?tr('{a} de {b} feitas',{a:dt.length,b:g.length+dt.length}):g.length||''}</span></h2>`;
-    h+=g.length||dt.length?byPerson([...g,...dt],t):`<div class="empty">${tr('Tudo em dia. Nada para lembrar.')}</div>`;
+    if(!always){if(g.length){later+=g.length;laterH+=`<h2>${n}<span>${g.length}</span></h2>${byPerson(g,t0)}`}continue}
+    const dt=doneToday;
+    h+=`<h2>${n}<span>${dt.length?t('{a} de {b} feitas',{a:dt.length,b:g.length+dt.length}):g.length||''}</span></h2>`;
+    h+=g.length||dt.length?byPerson([...g,...dt],t0):`<div class="empty">${t('Tudo em dia. Nada para lembrar.')}</div>`;
   }
-  if(later){h+=`<button class="more" id="tgNext" aria-expanded="${showNext}">${showNext?tr('Esconder próximos dias'):tr('Ver próximos dias ({n})',{n:later})}</button>`;if(showNext)h+=laterH}
-  const done=items.filter(i=>i.done&&i.doneAt<sod&&i.doneAt>Date.now()-7*864e5&&showP(i.owner)).sort((a,b)=>b.doneAt-a.doneAt);
+  if(later){h+=`<button class="more" id="tgNext" aria-expanded="${showNext}">${showNext?t('Esconder próximos dias'):t('Ver próximos dias ({n})',{n:later})}</button>`;if(showNext)h+=laterH}
+  const done=items.filter(i=>i.done&&i.doneAt<sod&&i.doneAt>Date.now()-7*864e5).sort((a,b)=>b.doneAt-a.doneAt);
   if(done.length){
-    h+=`<button class="more" id="tgDone" aria-expanded="${showDone}">${tr(showDone?'Esconder feitas nos últimos 7 dias ({n})':'Ver feitas nos últimos 7 dias ({n})',{n:done.length})}</button>`;
-    if(showDone)h+=`<ul class="list" style="margin-top:8px">${done.map(i=>row(i,t)).join('')}</ul>`;
+    h+=`<button class="more" id="tgDone" aria-expanded="${showDone}">${t(showDone?'Esconder feitas nos últimos 7 dias ({n})':'Ver feitas nos últimos 7 dias ({n})',{n:done.length})}</button>`;
+    if(showDone)h+=`<ul class="list" style="margin-top:8px">${done.map(i=>row(i,t0)).join('')}</ul>`;
   }
   $('list').innerHTML=h;
-  const n=items.filter(i=>!i.done&&i.due&&i.due<=t).length,late=items.filter(i=>!i.done&&i.due&&i.due<t&&showP(i.owner)).length;
-  $('sub').textContent=n?tr('{n} para hoje',{n})+(late?tr(late>1?' · {n} atrasadas':' · {n} atrasada',{n:late}):''):tr('Tudo em dia');
+  const n=items.filter(i=>!i.done&&i.due&&i.due<=t0).length,late=items.filter(i=>!i.done&&i.due&&i.due<t0).length;
+  $('sub').textContent=n?t('{n} para hoje',{n})+(late?t(late>1?' · {n} atrasadas':' · {n} atrasada',{n:late}):''):t('Tudo em dia');
 }
 $('list').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;

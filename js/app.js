@@ -3,23 +3,32 @@
 // Carregado como script normal: partilha variáveis com os outros ficheiros, pela ordem em index.html.
 
 /* ---------- navegação ---------- */
+// Um separador = uma linha: botão, secção, título, como desenhar e o que limpar ao entrar.
+// Para um módulo novo, junta aqui uma linha (e o botão e a secção no index.html).
+const VIEWS={
+  hub:  {tab:'tbH',sec:'vHub',  title:'Hoje',   draw:()=>renderHub()},
+  tasks:{tab:'tbT',sec:'vTasks',title:'Tarefas',draw:()=>{$('kick').textContent=(HOUSE.name||'').trim()||'Rembit';renderTasks()}},
+  week: {tab:'tbW',sec:'vWeek', title:'Agenda', draw:()=>renderWeek(),   enter:()=>resetAgenda()},
+  shop: {tab:'tbC',sec:'vShop', title:'Compras',draw:()=>renderShop(),   enter:()=>{showBought=false}},
+  money:{tab:'tbM',sec:'vMoney',title:'Contas', draw:()=>renderMoney(),  enter:()=>{mSettle=null;showOld=false;$('mForm').hidden=true}},
+};
+// desenha o separador aberto (chamado sempre que os dados mudam)
+function render(){if(db)VIEWS[view].draw()}
 function setView(v){
   view=v;document.body.classList.toggle('wk',v==='week');
-  for(const[id,k]of [['tbH','hub'],['tbT','tasks'],['tbW','week'],['tbC','shop'],['tbM','money']]){if(v===k)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
-  $('vHub').hidden=v!=='hub';$('vTasks').hidden=v!=='tasks';$('vWeek').hidden=v!=='week';$('vShop').hidden=v!=='shop';$('vMoney').hidden=v!=='money';$('wnav').hidden=true;
-  if(v==='week')resetAgenda();
-  syncTop();
-  $('h1').textContent=v==='hub'?t('Hoje'):v==='tasks'?t('Tarefas'):v==='shop'?t('Compras'):v==='money'?t('Contas'):t('Agenda');
-  if(v==='money'){mSettle=null;showOld=false;$('mForm').hidden=true}
-  if(v==='shop')showBought=false;
-  render();window.scrollTo(0,0);
+  for(const[k,x]of Object.entries(VIEWS)){
+    $(x.sec).hidden=k!==v;
+    if(k===v)$(x.tab).setAttribute('aria-current','page');else $(x.tab).removeAttribute('aria-current');
+  }
+  $('h1').textContent=t(VIEWS[v].title);
+  if(VIEWS[v].enter)VIEWS[v].enter();
+  syncTop();render();window.scrollTo(0,0);
 }
+for(const[k,x]of Object.entries(VIEWS))$(x.tab).onclick=()=>setView(k);
 // botão para voltar ao início da Agenda, depois de descer um ecrã
 function syncTop(){$('toTop').hidden=!(view==='week'&&window.scrollY>window.innerHeight*.8)}
 window.addEventListener('scroll',syncTop,{passive:true});
 $('toTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
-$('tbH').onclick=()=>setView('hub');$('tbM').onclick=()=>setView('money');$('tbT').onclick=()=>setView('tasks');$('tbC').onclick=()=>setView('shop');$('tbW').onclick=()=>setView('week');
-$('wPrev').onclick=()=>{weekOff--;drawAdd();render()};$('wNext').onclick=()=>{weekOff++;drawAdd();render()};$('wNow').onclick=()=>{weekOff=0;drawAdd();render()};
 
 /* ---------- formulários de adicionar ---------- */
 function drawAdd(){

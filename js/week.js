@@ -16,7 +16,7 @@ function evRow(x,k){
 // Agenda por semanas: esta semana (a partir de hoje) e a próxima.
 // "Ver mais" salta para a semana seguinte que tem eventos; as semanas vazias pelo meio ficam numa linha.
 const MAXAHEAD=26;   // procura eventos até ~6 meses à frente
-const evsOn=d=>{const k=ds(d),i=dow(d);return events.filter(x=>evOn(x,i,k)&&showP(x.who))};
+const evsOn=d=>{const k=ds(d),i=dow(d);return events.filter(x=>evOn(x,i,k))};
 function weekDays(off){const m=monday(off),now=new Date();now.setHours(0,0,0,0);return [...Array(7)].map((_,i)=>addDays(m,i)).filter(d=>off>0||d>=now)}
 const weekHas=off=>weekDays(off).some(d=>evsOn(d).length);
 function nextWithEvents(after){for(let o=after+1;o<=after+MAXAHEAD;o++)if(weekHas(o))return o;return -1}
@@ -31,17 +31,17 @@ function renderWeek(){
   const t0=todayK(),now=new Date();now.setHours(0,0,0,0);
   const last=agendaWeeks.filter(x=>x.w!==undefined).pop().w;
   $('kick').textContent=(HOUSE.name||'').trim()||'Rembit';
-  $('sub').textContent=tr('{a} a {b}',{a:fD(now),b:fD(addDays(monday(last),6))});
-  let h=`<button class="pastbtn" id="wPast" aria-expanded="${showPast}">${tr(showPast?'Esconder dias anteriores':'Ver dias anteriores')}</button>`;
-  if(showPast)h+=`<h3 class="wkt">${tr('Dias anteriores')}</h3>`+[...Array(7)].map((_,i)=>dayRow(addDays(now,i-7),t0)).join('');
+  $('sub').textContent=t('{a} a {b}',{a:fD(now),b:fD(addDays(monday(last),6))});
+  let h=`<button class="pastbtn" id="wPast" aria-expanded="${showPast}">${t(showPast?'Esconder dias anteriores':'Ver dias anteriores')}</button>`;
+  if(showPast)h+=`<h3 class="wkt">${t('Dias anteriores')}</h3>`+[...Array(7)].map((_,i)=>dayRow(addDays(now,i-7),t0)).join('');
   for(const x of agendaWeeks){
-    if(x.gap){h+=`<p class="wgap">${tr('Sem eventos de {a} a {b}',{a:fD(monday(x.gap[0])),b:fD(addDays(monday(x.gap[1]),6))})}</p>`;continue}
-    const off=x.w,title=off===0?tr('Esta semana'):off===1?tr('Próxima semana'):tr('Semana de {d}',{d:fD(monday(off))});
+    if(x.gap){h+=`<p class="wgap">${t('Sem eventos de {a} a {b}',{a:fD(monday(x.gap[0])),b:fD(addDays(monday(x.gap[1]),6))})}</p>`;continue}
+    const off=x.w,title=off===0?t('Esta semana'):off===1?t('Próxima semana'):t('Semana de {d}',{d:fD(monday(off))});
     h+=`<h3 class="wkt">${title}</h3>`;
-    h+=weekHas(off)?weekDays(off).map(d=>dayRow(d,t0)).join(''):`<p class="wnone">${tr(off===0?'Sem eventos esta semana':'Sem eventos nesta semana')}</p>`;
+    h+=weekHas(off)?weekDays(off).map(d=>dayRow(d,t0)).join(''):`<p class="wnone">${t(off===0?'Sem eventos esta semana':'Sem eventos nesta semana')}</p>`;
   }
   const nx=nextWithEvents(last);
-  h+=nx<0?`<p class="wend">${tr('Nada mais marcado')}</p>`:`<button class="more" id="wMore">${tr('Ver mais')}</button>`;
+  h+=nx<0?`<p class="wend">${t('Nada mais marcado')}</p>`:`<button class="more" id="wMore">${t('Ver mais')}</button>`;
   $('week').innerHTML=h;
 }
 $('week').onclick=e=>{
@@ -53,12 +53,6 @@ $('week').onclick=e=>{
     agendaWeeks.push({w:nx});renderWeek();return}
   if(b.dataset.ev)openEvent(b.dataset.ev,b.dataset.k);
 };
-
-function render(){
-  if(!db)return;
-  if(view==='hub')renderHub();
-  else if(view==='tasks'){$('kick').textContent=(HOUSE.name||'').trim()||'Rembit';renderTasks()}else if(view==='shop')renderShop();else if(view==='money')renderMoney();else renderWeek();
-}
 
 /* ---------- campos do evento (formulário e painel de editar) ----------
    Estado: {who, rep, dates:['aaaa-mm-dd'], days:[0..6], timeOn, time:'hh:mm', prev}

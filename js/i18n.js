@@ -2,7 +2,6 @@
 // Idiomas da app: português (base), espanhol e inglês.
 // As chaves são o texto em português; ES e EN traduzem. O que faltar fica em português.
 // Carregado antes de todos os outros scripts.
-
 const LANGS=['pt','es','en'];
 const LANG_NAMES={pt:'Português',es:'Español',en:'English'};
 const LANG=(()=>{
@@ -11,13 +10,11 @@ const LANG=(()=>{
   return LANGS.includes(n)?n:'en';
 })();
 function setLang(l){try{localStorage.setItem('rembit-lang',l)}catch(e){}}
-
 const DATES={
   pt:{DN:['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],DNL:['segunda','terça','quarta','quinta','sexta','sábado','domingo'],MES:['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez']},
   es:{DN:['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'],DNL:['lunes','martes','miércoles','jueves','viernes','sábado','domingo'],MES:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']},
   en:{DN:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DNL:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],MES:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']}
 }[LANG];
-
 const TR={
 es:{
 // contas
@@ -36,7 +33,7 @@ es:{
 'Ficas a dever <b>{v}</b> a {name} desta despesa.':'Le debes <b>{v}</b> a {name} de este gasto.','Escreve o que foi':'Escribe qué fue','Escreve quanto custou':'Escribe cuánto costó',
 'Quanto':'Cuánto','Quem pagou':'Quién pagó','Como dividir':'Cómo dividir','Adicionar despesa':'Añadir gasto','Paga o que deves':'Paga lo que debes',
 // compras
-'Hoje há…':'Hoy hay…','Nada marcado para hoje.':'Nada previsto para hoy.','Para ti':'Para ti','Para {name}':'Para {name}','{n} para ti':'{n} para ti','{n} para {name}':'{n} para {name}','{n} de qualquer um':'{n} de cualquiera','Tudo em dia.':'Todo al día.','Ver todas as tarefas ({n})':'Ver todas las tareas ({n})','Faz falta':'Hace falta','Nada urgente.':'Nada urgente.','e mais {n} na compra da semana':'y {n} más en la compra de la semana','{n} na compra da semana':'{n} en la compra de la semana','+ Adicionar':'+ Añadir',
+'Hoje há…':'Hoy hay…','Nada marcado para hoje.':'Nada previsto para hoy.','Para ti':'Para ti','Para {name}':'Para {name}','{n} para ti':'{n} para ti','{n} de qualquer um':'{n} de cualquiera','Tudo em dia.':'Todo al día.','Ver todas as tarefas ({n})':'Ver todas las tareas ({n})','Faz falta':'Hace falta','Nada urgente.':'Nada urgente.','{n} na compra da semana':'{n} en la compra de la semana','+ Adicionar':'+ Añadir',
 '(opcional)':'(opcional)','{name} recebe um aviso.':'{name} recibirá un aviso.',
 'Compras':'Compra','Compra da semana':'Compra de la semana','Na próxima saída':'Próxima salida','na próxima saída':'la próxima salida','na compra da semana':'en la compra de la semana',
 'Leite':'Leche','Pão':'Pan','Ovos':'Huevos','Papel higiénico':'Papel higiénico','Detergente':'Detergente','Fruta':'Fruta',
@@ -48,7 +45,7 @@ es:{
 'Editar':'Editar','Apagar':'Borrar',
 // agenda
 'Ver mais':'Ver más','Dias anteriores':'Días anteriores','Sem eventos esta semana':'Sin eventos esta semana','Sem eventos nesta semana':'Sin eventos esta semana','Sem eventos de {a} a {b}':'Sin eventos del {a} al {b}','Nada mais marcado':'Nada más previsto','Voltar ao início':'Volver arriba',
-'Agenda':'Agenda','Ver dias anteriores ({n})':'Ver días anteriores ({n})','Ver dias anteriores':'Ver días anteriores','Ver mais 7 dias':'Ver 7 días más','Esconder dias anteriores':'Ocultar días anteriores',
+'Agenda':'Agenda','Ver dias anteriores':'Ver días anteriores','Esconder dias anteriores':'Ocultar días anteriores',
 'Que dias':'Qué días','Outra data':'Otra fecha','{n} dias escolhidos':'{n} días elegidos','A que horas':'A qué hora','Hora certa':'Hora fija','Hora':'Hora',
 'Como da última vez: {s}':'Como la última vez: {s}','Apagar só {d}':'Borrar solo el {d}','Jantar fora':'Cenar fuera',
 // ecrãs de entrada
@@ -73,11 +70,11 @@ es:{
 'Fica como uma app normal, a um toque, e os avisos funcionam melhor.':'Queda como una app normal, a un toque, y los avisos funcionan mejor.',
 'Instalar':'Instalar','A carregar…':'Cargando…',
 // cabeçalho, separadores
-'Definições':'Ajustes','Tarefas':'Tareas','Semana':'Semana','Semana anterior':'Semana anterior','Semana seguinte':'Semana siguiente','Hoje':'Hoy','Ok':'Vale',
+'Definições':'Ajustes','Tarefas':'Tareas','Hoje':'Hoy','Ok':'Vale',
 'À espera do teu par':'Esperando a tu pareja','Convidar':'Invitar','Vistas':'Vistas',
 // adicionar
 'O que é preciso fazer?':'¿Qué hay que hacer?','O que é preciso fazer':'Qué hay que hacer','Nova tarefa':'Nueva tarea',
-'Ou escolhe uma tarefa rápida':'O elige una tarea rápida','Quando':'Cuándo','A que altura':'En qué momento','Adicionar tarefa':'Añadir tarea','Fechar':'Cerrar',
+'Quando':'Cuándo','A que altura':'En qué momento','Adicionar tarefa':'Añadir tarea','Fechar':'Cerrar',
 'Novo evento, ex.: ginásio':'Nuevo evento, ej.: gimnasio','O quê':'Qué','Novo evento':'Nuevo evento','Ou escolhe um evento rápido':'O elige un evento rápido',
 'Quem':'Quién','Que dias':'Qué días','Adicionar evento':'Añadir evento','Cancelar':'Cancelar',
 // definições
@@ -95,7 +92,7 @@ es:{
 'Amanhã':'Mañana','Outro dia':'Otro día','Quando der':'Cuando se pueda',
 'Qualquer altura':'Cualquier momento','Manhã':'Por la mañana','Almoço':'A mediodía','Fim do trabalho':'Al salir del trabajo','Noite':'Por la noche',
 'De manhã':'Por la mañana','Ao almoço':'A mediodía','À noite':'Por la noche',
-'Dia todo':'Todo el día','Tarde':'Por la tarde','Dia da semana':'Día de la semana','Escolher outro dia':'Elegir otro día',
+'Dia todo':'Todo el día','Dia da semana':'Día de la semana',
 'agora mesmo':'ahora mismo','há {n} min':'hace {n} min','há {n}h':'hace {n} h','ontem':'ayer','há {n} dias':'hace {n} días',
 'Não deu para guardar. Verifica a ligação e tenta outra vez.':'No se ha podido guardar. Revisa la conexión y vuelve a intentarlo.',
 // tarefas
@@ -110,12 +107,11 @@ es:{
 'Ainda a ligar… tenta daqui a uns segundos.':'Aún conectando… inténtalo en unos segundos.','Escolhe o dia':'Elige el día',
 'Adicionada: {t}':'Añadida: {t}','Adicionada para amanhã: {t}':'Añadida para mañana: {t}','Adicionada para {d}: {t}':'Añadida para el {d}: {t}',
 // semana
-'{a} a {b}':'{a} al {b}','Esta semana':'Esta semana','Próxima semana':'Próxima semana','Semana passada':'Semana pasada','Nada marcado':'Nada previsto',
+'{a} a {b}':'{a} al {b}','Esta semana':'Esta semana','Próxima semana':'Próxima semana',
 'Escreve ou escolhe o que é':'Escribe o elige qué es','Escolhe pelo menos um dia':'Elige al menos un día','Adicionado: {t}':'Añadido: {t}',
-'Repetir todas as semanas':'Repetir todas las semanas',
 // painel
 'Agora: {d}':'Ahora: {d}','Está marcada para {d}. Escolhe outra opção para mudar.':'Está prevista para el {d}. Elige otra opción para cambiarla.',
-'Quem faz':'Quién la hace','Repete':'Se repite','Todas as semanas':'Todas las semanas','Só uma vez':'Solo una vez','Em que dias':'Qué días','Que dia':'Qué día',
+'Quem faz':'Quién la hace','Todas as semanas':'Todas las semanas',
 'Semana de {d}':'Semana del {d}','Tarefa':'Tarea','Evento':'Evento','Editar tarefa':'Editar tarea','Editar evento':'Editar evento','O quê?':'¿Qué?',
 'Ex.: pôr roupa a lavar':'Ej.: poner la lavadora','Ex.: ginásio, escritório':'Ej.: gimnasio, oficina','Apagar tarefa':'Borrar tarea',
 'Saltar só {d}':'Saltar solo el {d}','Apagar de todas as semanas':'Borrar de todas las semanas','Apagar evento':'Borrar evento',
@@ -182,7 +178,7 @@ en:{
 'Escreve quanto foi pago':'Type how much was paid','Pagamento registado':'Payment recorded','{name} fica a dever-te <b>{v}</b> desta despesa.':'{name} owes you <b>{v}</b> for this.',
 'Ficas a dever <b>{v}</b> a {name} desta despesa.':'You owe {name} <b>{v}</b> for this.','Escreve o que foi':'Type what it was','Escreve quanto custou':'Type how much it cost',
 'Quanto':'How much','Quem pagou':'Who paid','Como dividir':'How to split','Adicionar despesa':'Add expense','Paga o que deves':'Who owes what',
-'Hoje há…':'Today…','Nada marcado para hoje.':'Nothing planned for today.','Para ti':'For you','Para {name}':'For {name}','{n} para ti':'{n} for you','{n} para {name}':'{n} for {name}','{n} de qualquer um':'{n} for anyone','Tudo em dia.':'All caught up.','Ver todas as tarefas ({n})':'See all tasks ({n})','Faz falta':'Running low','Nada urgente.':'Nothing urgent.','e mais {n} na compra da semana':'and {n} more in the weekly shop','{n} na compra da semana':'{n} in the weekly shop','+ Adicionar':'+ Add',
+'Hoje há…':'Today…','Nada marcado para hoje.':'Nothing planned for today.','Para ti':'For you','Para {name}':'For {name}','{n} para ti':'{n} for you','{n} de qualquer um':'{n} for anyone','Tudo em dia.':'All caught up.','Ver todas as tarefas ({n})':'See all tasks ({n})','Faz falta':'Running low','Nada urgente.':'Nothing urgent.','{n} na compra da semana':'{n} in the weekly shop','+ Adicionar':'+ Add',
 '(opcional)':'(optional)','{name} recebe um aviso.':'{name} will get a notification.',
 'Compras':'Shopping','Compra da semana':'Weekly shop','Na próxima saída':'Next time out','na próxima saída':'next time out','na compra da semana':'in the weekly shop',
 'Leite':'Milk','Pão':'Bread','Ovos':'Eggs','Papel higiénico':'Toilet paper','Detergente':'Washing-up liquid','Fruta':'Fruit',
@@ -193,7 +189,7 @@ en:{
 '{t} já está na lista, na próxima saída.':'{t} is already on the list, for next time out.','{t} já está na lista, na compra da semana.':'{t} is already on the list, in the weekly shop.',
 'Editar':'Edit','Apagar':'Delete',
 'Ver mais':'Show more','Dias anteriores':'Earlier days','Sem eventos esta semana':'Nothing on this week','Sem eventos nesta semana':'Nothing on that week','Sem eventos de {a} a {b}':'Nothing from {a} to {b}','Nada mais marcado':'Nothing else planned','Voltar ao início':'Back to top',
-'Agenda':'Calendar','Ver dias anteriores ({n})':'Show earlier days ({n})','Ver dias anteriores':'Show earlier days','Ver mais 7 dias':'Show 7 more days','Esconder dias anteriores':'Hide earlier days',
+'Agenda':'Calendar','Ver dias anteriores':'Show earlier days','Esconder dias anteriores':'Hide earlier days',
 'Que dias':'Which days','Outra data':'Another date','{n} dias escolhidos':'{n} days picked','A que horas':'What time','Hora certa':'Set time','Hora':'Time',
 'Como da última vez: {s}':'Same as last time: {s}','Apagar só {d}':'Delete just {d}','Jantar fora':'Dinner out',
 'Tens um convite à tua espera. Entra ou cria conta para te juntares.':'You have an invite waiting. Sign in or create an account to join.',
@@ -216,10 +212,10 @@ en:{
 'Agora não':'Not now','Põe o Rembit no ecrã inicial':'Add Rembit to your home screen',
 'Fica como uma app normal, a um toque, e os avisos funcionam melhor.':'It works like a normal app, one tap away, and reminders work better.',
 'Instalar':'Install','A carregar…':'Loading…',
-'Definições':'Settings','Tarefas':'Tasks','Semana':'Week','Semana anterior':'Previous week','Semana seguinte':'Next week','Hoje':'Today','Ok':'OK',
+'Definições':'Settings','Tarefas':'Tasks','Hoje':'Today','Ok':'OK',
 'À espera do teu par':'Waiting for your partner','Convidar':'Invite','Vistas':'Views',
 'O que é preciso fazer?':'What needs doing?','O que é preciso fazer':'What needs doing','Nova tarefa':'New task',
-'Ou escolhe uma tarefa rápida':'Or pick a quick task','Quando':'When','A que altura':'What time of day','Adicionar tarefa':'Add task','Fechar':'Close',
+'Quando':'When','A que altura':'What time of day','Adicionar tarefa':'Add task','Fechar':'Close',
 'Novo evento, ex.: ginásio':'New event, e.g. gym','O quê':'What','Novo evento':'New event','Ou escolhe um evento rápido':'Or pick a quick event',
 'Quem':'Who','Que dias':'Which days','Adicionar evento':'Add event','Cancelar':'Cancel',
 'O teu nome':'Your name','Lembrar de novo':'Remind me again',
@@ -235,7 +231,7 @@ en:{
 'Amanhã':'Tomorrow','Outro dia':'Another day','Quando der':'Whenever',
 'Qualquer altura':'Any time','Manhã':'Morning','Almoço':'Lunch','Fim do trabalho':'After work','Noite':'Night',
 'De manhã':'Morning','Ao almoço':'Lunch','À noite':'Night',
-'Dia todo':'All day','Tarde':'Afternoon','Dia da semana':'Day of the week','Escolher outro dia':'Pick another day',
+'Dia todo':'All day','Dia da semana':'Day of the week',
 'agora mesmo':'just now','há {n} min':'{n} min ago','há {n}h':'{n}h ago','ontem':'yesterday','há {n} dias':'{n} days ago',
 'Não deu para guardar. Verifica a ligação e tenta outra vez.':'Couldn’t save that. Check your connection and try again.',
 'Feita {ago}':'Done {ago}','Feita por ti {ago}':'Done by you {ago}','Feita por {name} {ago}':'Done by {name} {ago}',
@@ -248,11 +244,10 @@ en:{
 'Menos uma: {t}':'One less: {t}','Escreve ou escolhe o que é preciso fazer':'Type or pick what needs doing',
 'Ainda a ligar… tenta daqui a uns segundos.':'Still connecting… try again in a few seconds.','Escolhe o dia':'Pick the day',
 'Adicionada: {t}':'Added: {t}','Adicionada para amanhã: {t}':'Added for tomorrow: {t}','Adicionada para {d}: {t}':'Added for {d}: {t}',
-'{a} a {b}':'{a} to {b}','Esta semana':'This week','Próxima semana':'Next week','Semana passada':'Last week','Nada marcado':'Nothing planned',
+'{a} a {b}':'{a} to {b}','Esta semana':'This week','Próxima semana':'Next week',
 'Escreve ou escolhe o que é':'Type or pick what it is','Escolhe pelo menos um dia':'Pick at least one day','Adicionado: {t}':'Added: {t}',
-'Repetir todas as semanas':'Repeat every week',
 'Agora: {d}':'Now: {d}','Está marcada para {d}. Escolhe outra opção para mudar.':'It’s set for {d}. Pick another option to change it.',
-'Quem faz':'Who does it','Repete':'Repeats','Todas as semanas':'Every week','Só uma vez':'Just once','Em que dias':'Which days','Que dia':'Which day',
+'Quem faz':'Who does it','Todas as semanas':'Every week',
 'Semana de {d}':'Week of {d}','Tarefa':'Task','Evento':'Event','Editar tarefa':'Edit task','Editar evento':'Edit event','O quê?':'What?',
 'Ex.: pôr roupa a lavar':'E.g. start the laundry','Ex.: ginásio, escritório':'E.g. gym, office','Apagar tarefa':'Delete task',
 'Saltar só {d}':'Skip just {d}','Apagar de todas as semanas':'Delete from every week','Apagar evento':'Delete event',
@@ -300,16 +295,12 @@ en:{
 'Fazer compras':'Do the shopping','Encher o frigorífico':'Restock the fridge','Regar as plantas':'Water the plants','Aspirar':'Hoover',
 'Ginásio':'Gym','Escritório':'Office'
 }};
-
 // Texto traduzido. Variáveis entre chavetas: t('Feita {ago}',{ago:'…'})
 function t(s,v){
   let r=(LANG!=='pt'&&TR[LANG][s])||s;
   if(v)r=r.replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m);
   return r;
 }
-
-const tr=t;   // para usar onde existe uma variável local chamada t
-
 // Traduz o HTML estático: textos e atributos cujo texto em português é uma chave.
 function applyI18n(root){
   document.documentElement.lang={pt:'pt-PT',es:'es-ES',en:'en'}[LANG];

@@ -110,7 +110,7 @@ function finishOnboarding(){
   }
 }
 function tipAfterAdd(){if(tipStage==='add'){tipStage='done';setTimeout(()=>showTip(t('Quando a fizeres, toca no quadrado. O teu par vê logo.')),400)}}
-function showTip(t){$('tipT').textContent=t;$('tip').hidden=false}
+function showTip(msg){$('tipT').textContent=msg;$('tip').hidden=false}
 $('tipX').onclick=()=>{$('tip').hidden=true;if(tipStage==='done')tipStage=''};
 
 // dica da Semana, uma vez por telemóvel
