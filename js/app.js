@@ -5,11 +5,12 @@
 /* ---------- navegação ---------- */
 function setView(v){
   view=v;document.body.classList.toggle('wk',v==='week');
-  for(const[id,k]of [['tbH','hub'],['tbT','tasks'],['tbW','week'],['tbC','shop']]){if(v===k)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
-  $('vHub').hidden=v!=='hub';$('vTasks').hidden=v!=='tasks';$('vWeek').hidden=v!=='week';$('vShop').hidden=v!=='shop';$('wnav').hidden=true;
+  for(const[id,k]of [['tbH','hub'],['tbT','tasks'],['tbW','week'],['tbC','shop'],['tbM','money']]){if(v===k)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
+  $('vHub').hidden=v!=='hub';$('vTasks').hidden=v!=='tasks';$('vWeek').hidden=v!=='week';$('vShop').hidden=v!=='shop';$('vMoney').hidden=v!=='money';$('wnav').hidden=true;
   if(v==='week')resetAgenda();
   syncTop();
-  $('h1').textContent=v==='hub'?t('Hoje'):v==='tasks'?t('Tarefas'):v==='shop'?t('Compras'):t('Agenda');
+  $('h1').textContent=v==='hub'?t('Hoje'):v==='tasks'?t('Tarefas'):v==='shop'?t('Compras'):v==='money'?t('Contas'):t('Agenda');
+  if(v==='money'){mSettle=null;showOld=false;$('mForm').hidden=true}
   if(v==='shop')showBought=false;
   render();window.scrollTo(0,0);
 }
@@ -17,7 +18,7 @@ function setView(v){
 function syncTop(){$('toTop').hidden=!(view==='week'&&window.scrollY>window.innerHeight*.8)}
 window.addEventListener('scroll',syncTop,{passive:true});
 $('toTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
-$('tbH').onclick=()=>setView('hub');$('tbT').onclick=()=>setView('tasks');$('tbC').onclick=()=>setView('shop');$('tbW').onclick=()=>setView('week');
+$('tbH').onclick=()=>setView('hub');$('tbM').onclick=()=>setView('money');$('tbT').onclick=()=>setView('tasks');$('tbC').onclick=()=>setView('shop');$('tbW').onclick=()=>setView('week');
 $('wPrev').onclick=()=>{weekOff--;drawAdd();render()};$('wNext').onclick=()=>{weekOff++;drawAdd();render()};$('wNow').onclick=()=>{weekOff=0;drawAdd();render()};
 
 /* ---------- formulários de adicionar ---------- */

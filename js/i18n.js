@@ -20,6 +20,19 @@ const DATES={
 
 const TR={
 es:{
+// contas
+'Contas':'Cuentas','Contas em dia':'Cuentas al día','{name} deve-te {v}':'{name} te debe {v}','Deves {v} a {name}':'Debes {v} a {name}','Ontem':'Ayer',
+'{name} deve tudo':'{name} debe todo','a meias':'a medias','A meias':'A medias','Pagou {name}':'Pagó {name}','Pagamento':'Pago','{a} pagou a {b}':'{a} pagó a {b}',
+'Desde o último acerto, {d}':'Desde el último ajuste, {d}','Ainda sem acertos':'Aún sin ajustes','Convida o teu par para dividirem as contas.':'Invita a tu pareja para dividir las cuentas.',
+'Saldo':'Saldo','+ Despesa':'+ Gasto','Acertar contas':'Ajustar cuentas','Total desde {d}':'Total desde {d}','Total':'Total','Sem despesas por acertar.':'Sin gastos por ajustar.',
+'Esconder acertos anteriores':'Ocultar ajustes anteriores','Ver acertos anteriores ({n})':'Ver ajustes anteriores ({n})','{a} pagou {v} a {b}':'{a} pagó {v} a {b}','{n} despesas':'{n} gastos',
+'Nas despesas a meias, {a} pagou {x} e {b} pagou {y}.':'En los gastos a medias, {a} pagó {x} y {b} pagó {y}.','{name} deve metade da diferença: {v}.':'{name} debe la mitad de la diferencia: {v}.',
+'{name} deve tudo em {v} de despesas.':'{name} debe todo en {v} de gastos.','{a} já pagou {v}.':'{a} ya pagó {v}.','Pagas {v} a {name}':'Pagas {v} a {name}','{name} paga-te {v}':'{name} te paga {v}',
+'Quanto foi pago':'Cuánto se pagó','Tudo, {v}':'Todo, {v}','As despesas até hoje passam para "Acertos anteriores" e o saldo volta a zero.':'Los gastos hasta hoy pasan a "Ajustes anteriores" y el saldo vuelve a cero.',
+'O resto fica em dívida.':'El resto queda pendiente.','Registar pagamento':'Registrar pago','Como se chega a {v}':'Cómo se llega a {v}','Para pagar tudo, escolhe "Tudo".':'Para pagar todo, elige "Todo".',
+'Escreve quanto foi pago':'Escribe cuánto se pagó','Pagamento registado':'Pago registrado','{name} fica a dever-te <b>{v}</b> desta despesa.':'{name} te debe <b>{v}</b> de este gasto.',
+'Ficas a dever <b>{v}</b> a {name} desta despesa.':'Le debes <b>{v}</b> a {name} de este gasto.','Escreve o que foi':'Escribe qué fue','Escreve quanto custou':'Escribe cuánto costó',
+'Quanto':'Cuánto','Quem pagou':'Quién pagó','Como dividir':'Cómo dividir','Adicionar despesa':'Añadir gasto','Paga o que deves':'Paga lo que debes',
 // compras
 'Hoje há…':'Hoy hay…','Nada marcado para hoje.':'Nada previsto para hoy.','Para ti':'Para ti','Para {name}':'Para {name}','{n} para ti':'{n} para ti','{n} para {name}':'{n} para {name}','{n} de qualquer um':'{n} de cualquiera','Tudo em dia.':'Todo al día.','Ver todas as tarefas ({n})':'Ver todas las tareas ({n})','Faz falta':'Hace falta','Nada urgente.':'Nada urgente.','e mais {n} na compra da semana':'y {n} más en la compra de la semana','{n} na compra da semana':'{n} en la compra de la semana','+ Adicionar':'+ Añadir',
 '(opcional)':'(opcional)','{name} recebe um aviso.':'{name} recibirá un aviso.',
@@ -153,6 +166,18 @@ es:{
 'Ginásio':'Gimnasio','Escritório':'Oficina'
 },
 en:{
+'Contas':'Money','Contas em dia':'All settled','{name} deve-te {v}':'{name} owes you {v}','Deves {v} a {name}':'You owe {name} {v}','Ontem':'Yesterday',
+'{name} deve tudo':'{name} owes it all','a meias':'split 50/50','A meias':'Split 50/50','Pagou {name}':'{name} paid','Pagamento':'Payment','{a} pagou a {b}':'{a} paid {b}',
+'Desde o último acerto, {d}':'Since last settle-up, {d}','Ainda sem acertos':'Not settled yet','Convida o teu par para dividirem as contas.':'Invite your partner to split costs.',
+'Saldo':'Balance','+ Despesa':'+ Expense','Acertar contas':'Settle up','Total desde {d}':'Total since {d}','Total':'Total','Sem despesas por acertar.':'Nothing to settle.',
+'Esconder acertos anteriores':'Hide past settle-ups','Ver acertos anteriores ({n})':'Show past settle-ups ({n})','{a} pagou {v} a {b}':'{a} paid {b} {v}','{n} despesas':'{n} expenses',
+'Nas despesas a meias, {a} pagou {x} e {b} pagou {y}.':'On shared expenses, {a} paid {x} and {b} paid {y}.','{name} deve metade da diferença: {v}.':'{name} owes half the difference: {v}.',
+'{name} deve tudo em {v} de despesas.':'{name} owes all of {v} in expenses.','{a} já pagou {v}.':'{a} already paid {v}.','Pagas {v} a {name}':'You pay {name} {v}','{name} paga-te {v}':'{name} pays you {v}',
+'Quanto foi pago':'How much was paid','Tudo, {v}':'All, {v}','As despesas até hoje passam para "Acertos anteriores" e o saldo volta a zero.':'Expenses so far move to "Past settle-ups" and the balance goes back to zero.',
+'O resto fica em dívida.':'The rest stays owed.','Registar pagamento':'Record payment','Como se chega a {v}':'How we get to {v}','Para pagar tudo, escolhe "Tudo".':'To pay it all, pick "All".',
+'Escreve quanto foi pago':'Type how much was paid','Pagamento registado':'Payment recorded','{name} fica a dever-te <b>{v}</b> desta despesa.':'{name} owes you <b>{v}</b> for this.',
+'Ficas a dever <b>{v}</b> a {name} desta despesa.':'You owe {name} <b>{v}</b> for this.','Escreve o que foi':'Type what it was','Escreve quanto custou':'Type how much it cost',
+'Quanto':'How much','Quem pagou':'Who paid','Como dividir':'How to split','Adicionar despesa':'Add expense','Paga o que deves':'Who owes what',
 'Hoje há…':'Today…','Nada marcado para hoje.':'Nothing planned for today.','Para ti':'For you','Para {name}':'For {name}','{n} para ti':'{n} for you','{n} para {name}':'{n} for {name}','{n} de qualquer um':'{n} for anyone','Tudo em dia.':'All caught up.','Ver todas as tarefas ({n})':'See all tasks ({n})','Faz falta':'Running low','Nada urgente.':'Nothing urgent.','e mais {n} na compra da semana':'and {n} more in the weekly shop','{n} na compra da semana':'{n} in the weekly shop','+ Adicionar':'+ Add',
 '(opcional)':'(optional)','{name} recebe um aviso.':'{name} will get a notification.',
 'Compras':'Shopping','Compra da semana':'Weekly shop','Na próxima saída':'Next time out','na próxima saída':'next time out','na compra da semana':'in the weekly shop',

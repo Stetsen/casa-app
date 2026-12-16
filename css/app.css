@@ -228,3 +228,33 @@ header :focus-visible{outline-color:var(--butter)}
 .hpill{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 10px;border:1.5px solid var(--line);border-radius:999px;font-size:14px;font-weight:600}
 .hpill span{width:16px;height:16px;border-radius:4px;border:1.5px solid #B8AD9F;flex:none}
 .hadd{width:100%;margin-top:10px;border-radius:12px;background:var(--soft);font-weight:700;font-size:15px}
+
+/* Contas */
+#vMoney{padding-top:14px}
+.mform input{width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:0 14px;font-size:16px}
+.mform .lb{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 6px}
+.mamt{display:flex;align-items:center;gap:8px}.mamt input{font-size:22px;font-weight:700}.mamt span{font-size:22px;font-weight:700}
+.mhint{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px}
+.mform .cta{width:100%;margin-top:16px}
+.mbig{margin:2px 0 0;display:flex;align-items:center;gap:10px;font:400 24px/1.25 Caprasimo,Georgia,serif}
+.mbig.sm{font-size:19px;margin:8px 0 0}
+.mbig .dot{width:12px;height:12px;flex:none}
+.mbtns{display:flex;gap:8px;margin-top:12px}.mbtns .cta{flex:1;margin:0}
+.mset{flex:1;min-height:48px;border-radius:12px;background:var(--soft);font-weight:700;font-size:15px}
+.mset:disabled{opacity:.45;cursor:default}
+.mlist{padding-top:4px;padding-bottom:6px}
+.mday{margin:12px 0 0;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.mrow{width:100%;display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 0;border-bottom:1px solid var(--line);text-align:start}
+.mrow:disabled{cursor:default;opacity:1}
+.mrow .dot{flex:none}
+.mt{flex:1;min-width:0}.mt b{display:block;font-weight:600}.mt small{display:block;font-size:13px;color:var(--mute)}
+.ma{font-weight:700;flex:none}
+.mrow.pay .mt b{font-weight:600;color:var(--mute)}
+.mtot{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 6px;border-top:2px solid var(--line);margin-top:-1px;font-weight:700}
+.mtot b{font-size:18px}
+.mold summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;min-height:44px;justify-content:center}
+.mold summary small{color:var(--mute);font-size:13px}
+.msettle .seg{align-items:center}
+.msettle .tmi{width:120px}
+.mexp{margin:0;font-size:14px;line-height:1.6}
+.msettle .lb{font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 6px}

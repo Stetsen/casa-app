@@ -8,7 +8,8 @@ function seg(name,opts,val,multi){
 }
 function drawSheet(){
   const s=sh,isT=s.kind==='task';let c='';
-  if(s.kind==='shop'){c=`<div class="f"><span class="lb">${t('Para quando')}</span>${seg('cw',SHOP_WHEN,s.when)}</div>`}
+  if(s.kind==='money'){c=moneySheet(s)}
+  else if(s.kind==='shop'){c=`<div class="f"><span class="lb">${t('Para quando')}</span>${seg('cw',SHOP_WHEN,s.when)}</div>`}
   else if(isT){
     c+=`<div class="f"><span class="lb">${t('Quando')}</span>${seg('when',WHEN,s.when)}${s.when==='date'?wdSeg('wd',s.date)+(s.date&&s.date>ds(addDays(new Date(),7))?`<p class="hint">${t('Agora: {d}',{d:fmtD(s.date)})}</p>`:''):''}${s.when===''?(()=>{const o=items.find(x=>x.id===s.id);return o&&o.due?'<p class="hint">'+t('Está marcada para {d}. Escolhe outra opção para mudar.',{d:fmtD(o.due)})+'</p>':''})():''}</div>`;
     c+=`<div class="f"><span class="lb">${t('A que altura')} <span class="opt">${t('(opcional)')}</span></span>${seg('part',PARTS_OPT,s.part)}</div>`;
@@ -19,10 +20,10 @@ function drawSheet(){
   $('shC').innerHTML=c;
 }
 function openSheet(s){
-  sh=s;const isT=s.kind==='task',isNew=!s.id,isS=s.kind==='shop';
-  $('shB').textContent=isS?t('Compras'):isT?t('Tarefa'):t('Evento');
+  sh=s;const isT=s.kind==='task',isNew=!s.id,isM=s.kind==='money',isS=s.kind==='shop'||isM;
+  $('shB').textContent=isM?t('Contas'):isS?t('Compras'):isT?t('Tarefa'):t('Evento');
   $('shT').textContent=isS?t('Editar'):t(isNew?(isT?'Nova tarefa':'Novo evento'):(isT?'Editar tarefa':'Editar evento'));
-  $('shL').textContent=t(isT?'O que é preciso fazer?':isS?'O que falta?':'O quê?');
+  $('shL').textContent=t(isT?'O que é preciso fazer?':s.kind==='shop'?'O que falta?':'O quê?');
   $('shI').placeholder=isS?'':t(isT?'Ex.: pôr roupa a lavar':'Ex.: ginásio, escritório');
   $('shI').value=s.title||'';
   $('shS').innerHTML=isNew?(isT?TQ:EQ).map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join(''):'';
@@ -63,13 +64,14 @@ $('shC').onclick=e=>{
   else sh[n]=v;
   drawSheet();
 };
+$('shC').addEventListener('input',e=>{if(sh&&sh.kind==='money'&&e.target.id==='shAmt')sh.amount=e.target.value});
 $('shC').addEventListener('change',e=>{if(sh&&sh.kind==='event'&&evFieldsChange(sh,e))drawSheet()});
 $('shSec').onclick=e=>{
-  const b=e.target.closest('[data-act]');if(!b||!sh)return;const s=sh,col={task:'items',event:'events',shop:'shop'}[s.kind];
+  const b=e.target.closest('[data-act]');if(!b||!sh)return;const s=sh,col={task:'items',event:'events',shop:'shop',money:'money'}[s.kind];
   if(b.dataset.act==='del'){
-    const get=()=>s.kind==='task'?items:s.kind==='shop'?shop:events,old=get().find(x=>x.id===s.id);if(!old)return;
+    const get=()=>s.kind==='task'?items:s.kind==='shop'?shop:s.kind==='money'?money:events,old=get().find(x=>x.id===s.id);if(!old)return;
     const{id,...data}=old;
-    if(s.kind==='task')items=items.filter(x=>x.id!==s.id);else if(s.kind==='shop')shop=shop.filter(x=>x.id!==s.id);else events=events.filter(x=>x.id!==s.id);
+    if(s.kind==='task')items=items.filter(x=>x.id!==s.id);else if(s.kind==='money')money=money.filter(x=>x.id!==s.id);else if(s.kind==='shop')shop=shop.filter(x=>x.id!==s.id);else events=events.filter(x=>x.id!==s.id);
     closeSheet();render();db.doc(col+'/'+id).delete().catch(()=>toast(t('Não deu para apagar. Verifica a ligação e tenta outra vez.')));
     toast(t(s.kind==='task'?'Apagada: {t}':'Apagado: {t}',{t:old.title}),()=>{get().push(old);render();db.doc(col+'/'+id).set(data)});
   }else if(b.dataset.act==='drop'){
@@ -87,7 +89,8 @@ $('shF').onsubmit=e=>{
   const title=$('shI').value.trim();if(!title){$('shI').focus();toast(t('Escreve o que é'));return}
   if(!db){toast(t('Ainda a ligar… tenta daqui a uns segundos.'));return}
   const s=sh;
-  if(s.kind==='shop'){patch('shop',s.id,{title,when:s.when})}
+  if(s.kind==='money'){const amount=parseEur(s.amount);if(amount<1||amount>1e7){toast(t('Escreve quanto custou'));return}patch('money',s.id,{title,amount,paidBy:s.paidBy,split:s.split})}
+  else if(s.kind==='shop'){patch('shop',s.id,{title,when:s.when})}
   else if(s.kind==='task'){
     const ch={title,part:s.part,owner:s.who};
     if(s.when==='date'&&!s.date){toast(t('Escolhe o dia'));return}
