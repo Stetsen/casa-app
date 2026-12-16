@@ -23,7 +23,12 @@ $('wPrev').onclick=()=>{weekOff--;drawAdd();render()};$('wNext').onclick=()=>{we
 /* ---------- formulários de adicionar ---------- */
 function drawAdd(){
   $('tDay').innerHTML=seg('td',WHEN.slice(0,3),tDay)+(tDay==='date'?wdSeg('wd',tDate):'');
-  $('tPart').innerHTML=seg('tp',PARTS,tPart);
+  $('tPart').innerHTML=seg('tp',PARTS_OPT,tPart);
+  if(tWho&&!who2().some(o=>o[0]===tWho))tWho='';
+  $('tWho').innerHTML=seg('tw',whoDots(),tWho);
+  // aviso ao par: só se a tarefa é para o outro e ele não desligou os avisos
+  const warn=tWho&&tWho!==me&&(HOUSE.pnotify||{})[tWho]!==false;
+  $('tWhoHint').textContent=warn?t('{name} recebe um aviso.',{name:NAMES[tWho]||t('O teu par')}):'';$('tWhoHint').hidden=!warn;
   drawEForm();
 }
 

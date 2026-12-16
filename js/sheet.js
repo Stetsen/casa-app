@@ -11,8 +11,8 @@ function drawSheet(){
   if(s.kind==='shop'){c=`<div class="f"><span class="lb">${t('Para quando')}</span>${seg('cw',SHOP_WHEN,s.when)}</div>`}
   else if(isT){
     c+=`<div class="f"><span class="lb">${t('Quando')}</span>${seg('when',WHEN,s.when)}${s.when==='date'?wdSeg('wd',s.date)+(s.date&&s.date>ds(addDays(new Date(),7))?`<p class="hint">${t('Agora: {d}',{d:fmtD(s.date)})}</p>`:''):''}${s.when===''?(()=>{const o=items.find(x=>x.id===s.id);return o&&o.due?'<p class="hint">'+t('Está marcada para {d}. Escolhe outra opção para mudar.',{d:fmtD(o.due)})+'</p>':''})():''}</div>`;
-    c+=`<div class="f"><span class="lb">${t('A que altura')}</span>${seg('part',PARTS,s.part)}</div>`;
-    c+=`<div class="f"><span class="lb">${t('Quem faz')}</span>${seg('who',taskWhoOpts(),s.who)}</div>`;
+    c+=`<div class="f"><span class="lb">${t('A que altura')} <span class="opt">${t('(opcional)')}</span></span>${seg('part',PARTS_OPT,s.part)}</div>`;
+    c+=`<div class="f"><span class="lb">${t('Quem faz')} <span class="opt">${t('(opcional)')}</span></span>${seg('who',whoDots(),s.who)}</div>`;
   }else{
     c+=`<div class="f evf">${evFields(s)}</div>`;
   }
@@ -59,6 +59,7 @@ $('shC').onclick=e=>{
   else if(n==='wd'){sh.date=nextDow(+v)}
   else if(n==='days'){const i=+v;sh.days=sh.days.includes(i)?sh.days.filter(x=>x!==i):[...sh.days,i];if(!sh.rep&&sh.days.length>1)sh.days=[i]}
   else if(n==='rep'){sh.rep=v==='1';if(!sh.rep&&sh.days.length>1)sh.days=sh.days.slice(-1)}
+  else if(sh.kind==='task'&&(n==='part'||n==='who'))sh[n]=sh[n]===v?'':v;   // opcionais: tocar outra vez limpa
   else sh[n]=v;
   drawSheet();
 };

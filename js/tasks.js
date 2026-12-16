@@ -60,9 +60,10 @@ function toggleDone(id){
 
 
 /* ---------- adicionar tarefa ---------- */
-let tDay='today',tDate='',tPart='';
+let tDay='today',tDate='',tPart='',tWho='';
 $('tDay').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;if(b.closest('[data-n]').dataset.n==='wd')tDate=nextDow(+b.dataset.v);else{tDay=b.dataset.v;tDate=''}drawAdd()};
-$('tPart').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;tPart=b.dataset.v;drawAdd()};
+$('tPart').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;tPart=tPart===b.dataset.v?'':b.dataset.v;drawAdd()};
+$('tWho').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;tWho=tWho===b.dataset.v?'':b.dataset.v;drawAdd()};
 function renderQuick(){$('tQuick').innerHTML=TQ.map(q=>`<button type="button" data-q="${esc(q)}" aria-pressed="false">${esc(q)}</button>`).join('');syncQuick()}
 function syncQuick(){const v=$('tIn').value.trim();for(const b of $('tQuick').children)b.setAttribute('aria-pressed',b.dataset.q===v)}
 $('tQuick').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;$('tIn').value=$('tIn').value.trim()===b.dataset.q?'':b.dataset.q;syncQuick()};
@@ -71,5 +72,5 @@ $('tForm').onsubmit=e=>{e.preventDefault();const title=$('tIn').value.trim();if(
 function addTask(title){if(!db){toast(t('Ainda a ligar… tenta daqui a uns segundos.'));return}
   if(tDay==='date'&&!tDate){toast(t('Escolhe o dia'));return}
   const due=tDay==='date'?tDate:dueFor(tDay),w=tDay;
-  const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={title,due,w,part:tPart,owner:'',done:false,doneAt:0,createdAt:Date.now(),createdBy:me};
-  items.push({id,...doc});markFirst();tipAfterAdd();db.doc('items/'+id).set(doc).catch(()=>toast(t('Não deu para guardar. Verifica a ligação e tenta outra vez.')));tPart='';tDay='today';tDate='';drawAdd();render();toast(due===todayK()?t('Adicionada: {t}',{t:title}):w==='tomorrow'?t('Adicionada para amanhã: {t}',{t:title}):t('Adicionada para {d}: {t}',{d:fmtD(due),t:title}),()=>{items=items.filter(x=>x.id!==id);render();db.doc('items/'+id).delete()});return true}
+  const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const doc={title,due,w,part:tPart,owner:tWho,done:false,doneAt:0,createdAt:Date.now(),createdBy:me};
+  items.push({id,...doc});markFirst();tipAfterAdd();db.doc('items/'+id).set(doc).catch(()=>toast(t('Não deu para guardar. Verifica a ligação e tenta outra vez.')));tPart='';tWho='';tDay='today';tDate='';drawAdd();render();toast(due===todayK()?t('Adicionada: {t}',{t:title}):w==='tomorrow'?t('Adicionada para amanhã: {t}',{t:title}):t('Adicionada para {d}: {t}',{d:fmtD(due),t:title}),()=>{items=items.filter(x=>x.id!==id);render();db.doc('items/'+id).delete()});return true}

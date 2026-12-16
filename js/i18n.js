@@ -21,6 +21,7 @@ const DATES={
 const TR={
 es:{
 // compras
+'(opcional)':'(opcional)','{name} recebe um aviso.':'{name} recibirá un aviso.',
 'Compras':'Compra','Compra da semana':'Compra de la semana','Na próxima saída':'Próxima salida','na próxima saída':'la próxima salida','na compra da semana':'en la compra de la semana',
 'Leite':'Leche','Pão':'Pan','Ovos':'Huevos','Papel higiénico':'Papel higiénico','Detergente':'Detergente','Fruta':'Fruta',
 'Comprado':'Comprado','Comprado por ti':'Comprado por ti','Comprado por {name}':'Comprado por {name}','Não falta nada.':'No falta nada.',
@@ -151,6 +152,7 @@ es:{
 'Ginásio':'Gimnasio','Escritório':'Oficina'
 },
 en:{
+'(opcional)':'(optional)','{name} recebe um aviso.':'{name} will get a notification.',
 'Compras':'Shopping','Compra da semana':'Weekly shop','Na próxima saída':'Next time out','na próxima saída':'next time out','na compra da semana':'in the weekly shop',
 'Leite':'Milk','Pão':'Bread','Ovos':'Eggs','Papel higiénico':'Toilet paper','Detergente':'Washing-up liquid','Fruta':'Fruit',
 'Comprado':'Bought','Comprado por ti':'Bought by you','Comprado por {name}':'Bought by {name}','Não falta nada.':'Nothing missing.',
