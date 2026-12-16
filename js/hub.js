@@ -47,6 +47,11 @@ function renderHub(){
   if(week)h+=`<p class="hsum">${t(next.length?'e mais {n} na compra da semana':'{n} na compra da semana',{n:week})}</p>`;
   h+=`<button class="hadd" data-go="shop">${t('+ Adicionar')}</button></section>`;
 
+  // paga o que deves: só o saldo, a um toque de nova despesa
+  if(partner()){
+    const b=balance();
+    h+=`<section class="hcard" aria-labelledby="hMo"><div class="hhead"><h2 id="hMo">${t('Paga o que deves')}</h2></div><p class="mbig sm">${Math.abs(b)>=1?`<span class="dot ${b>0?partner():me}"></span>`:''}${esc(balanceText(b))}</p><button class="hadd" data-go="money">${t('+ Despesa')}</button></section>`;
+  }
   $('hub').innerHTML=h;
 }
 $('hub').onclick=e=>{
@@ -56,6 +61,7 @@ $('hub').onclick=e=>{
   else if(b.dataset.ev)openEvent(b.dataset.ev,b.dataset.k);
   else if(b.dataset.buy)toggleBought(b.dataset.buy);
   else if(b.dataset.view)setView(b.dataset.view);
+  else if(b.dataset.go==='money'){setView('money');openMForm()}
   else if(b.dataset.go){   // abre o módulo com o formulário de adicionar aberto
     const f={tasks:'tForm',week:'eForm',shop:'cForm'}[b.dataset.go];
     setView(b.dataset.go);$(f).classList.remove('min');$(f).querySelector('.top input').focus();

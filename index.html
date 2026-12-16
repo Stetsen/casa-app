@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rembit</title>
 <meta name="theme-color" content="#4F6B3A">
-<link rel="manifest" href="manifest.webmanifest?v=20261216-8">
+<link rel="manifest" href="manifest.webmanifest?v=20261216-9">
 <link rel="icon" href="icons/favicon-48.png" sizes="48x48">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/app.css?v=20261216-8">
+<link rel="stylesheet" href="css/app.css?v=20261216-9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -119,6 +119,18 @@ if(!on){document.getElementById('gWait').hidden=true;document.getElementById('gL
     </form>
     <div id="shop"></div>
   </section>
+  <section id="vMoney" aria-label="Contas" hidden>
+    <form class="hcard mform" id="mForm" hidden>
+      <label class="lb" for="mIn" style="margin-top:0">O quê?</label><input id="mIn" autocomplete="off" maxlength="80">
+      <label class="lb" for="mAmt">Quanto</label><div class="mamt"><input id="mAmt" inputmode="decimal" placeholder="0,00" autocomplete="off"><span>€</span></div>
+      <p class="lb">Quem pagou</p><div id="mPaid"></div>
+      <p class="lb">Como dividir</p><div id="mSplit"></div>
+      <p class="mhint" id="mHint" hidden></p>
+      <button class="cta">Adicionar despesa</button>
+      <button type="button" class="close" id="mClose">Fechar</button>
+    </form>
+    <div id="money"></div>
+  </section>
   <section id="vWeek" aria-label="Agenda" hidden>
     <form class="add min" id="eForm">
       <div class="top"><input id="eIn" placeholder="Novo evento, ex.: ginásio" autocomplete="off" maxlength="80" aria-label="O quê"><button type="button" class="plus" data-open aria-label="Novo evento">+</button></div>
@@ -137,6 +149,7 @@ if(!on){document.getElementById('gWait').hidden=true;document.getElementById('gL
   <button id="tbT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>Tarefas</button>
   <button id="tbW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Agenda</button>
   <button id="tbC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14l-1.5 10a2 2 0 0 1-2 1.7h-7a2 2 0 0 1-2-1.7z"/><path d="M9 9l3-5 3 5"/></svg>Compras</button>
+  <button id="tbM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>Contas</button>
 </nav>
 
 <div class="scrim" id="scrim" hidden></div>
@@ -204,17 +217,18 @@ if(!on){document.getElementById('gWait').hidden=true;document.getElementById('gL
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
-<script src="config.js?v=20261216-8"></script>
-<script src="js/i18n.js?v=20261216-8"></script>
-<script src="js/util.js?v=20261216-8"></script>
-<script src="js/sheet.js?v=20261216-8"></script>
-<script src="js/tasks.js?v=20261216-8"></script>
-<script src="js/week.js?v=20261216-8"></script>
-<script src="js/shop.js?v=20261216-8"></script>
-<script src="js/hub.js?v=20261216-8"></script>
-<script src="js/firebase.js?v=20261216-8"></script>
-<script src="js/settings.js?v=20261216-8"></script>
-<script src="js/onboarding.js?v=20261216-8"></script>
-<script src="js/app.js?v=20261216-8"></script>
+<script src="config.js?v=20261216-9"></script>
+<script src="js/i18n.js?v=20261216-9"></script>
+<script src="js/util.js?v=20261216-9"></script>
+<script src="js/sheet.js?v=20261216-9"></script>
+<script src="js/tasks.js?v=20261216-9"></script>
+<script src="js/week.js?v=20261216-9"></script>
+<script src="js/shop.js?v=20261216-9"></script>
+<script src="js/money.js?v=20261216-9"></script>
+<script src="js/hub.js?v=20261216-9"></script>
+<script src="js/firebase.js?v=20261216-9"></script>
+<script src="js/settings.js?v=20261216-9"></script>
+<script src="js/onboarding.js?v=20261216-9"></script>
+<script src="js/app.js?v=20261216-9"></script>
 </body>
 </html>

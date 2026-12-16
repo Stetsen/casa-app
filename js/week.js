@@ -57,7 +57,7 @@ $('week').onclick=e=>{
 function render(){
   if(!db)return;
   if(view==='hub')renderHub();
-  else if(view==='tasks'){$('kick').textContent=(HOUSE.name||'').trim()||'Rembit';renderTasks()}else if(view==='shop')renderShop();else renderWeek();
+  else if(view==='tasks'){$('kick').textContent=(HOUSE.name||'').trim()||'Rembit';renderTasks()}else if(view==='shop')renderShop();else if(view==='money')renderMoney();else renderWeek();
 }
 
 /* ---------- campos do evento (formulário e painel de editar) ----------

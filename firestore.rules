@@ -29,6 +29,25 @@ service cloud.firestore {
         && (!('done' in d) || d.done is bool);
     }
 
+    function cents(v) { return v is int && v >= 1 && v <= 10000000; }
+    function validMoney(d) {
+      return d.keys().hasOnly(['title', 'amount', 'paidBy', 'split', 'createdAt', 'createdBy', 'settleId'])
+        && text(d.title, 80) && d.title.size() > 0
+        && cents(d.amount) && text(d.paidBy, 2)
+        && d.split in ['half', 'all']
+        && text(d.settleId, 40);
+    }
+    function validSettle(d) {
+      return d.keys().hasOnly(['from', 'to', 'amount', 'full', 'createdAt', 'createdBy', 'settleId'])
+        && text(d.from, 2) && text(d.to, 2) && cents(d.amount) && d.full is bool
+        && text(d.settleId, 40);
+    }
+    // só muda o settleId (fechar ou reabrir um período de contas)
+    function onlySettleId() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['settleId'])
+        && text(request.resource.data.settleId, 40);
+    }
+
     function validShop(d) {
       return d.keys().hasOnly(['title', 'when', 'bought', 'boughtAt', 'boughtBy', 'createdAt', 'createdBy'])
         && text(d.title, 80) && d.title.size() > 0
@@ -155,6 +174,23 @@ service cloud.firestore {
           && request.resource.data.get('createdBy', null) == resource.data.get('createdBy', null)
           && (request.resource.data.get('doneBy', null) == resource.data.get('doneBy', null)
               || request.resource.data.get('doneBy', null) in [null, mine(hid)]);
+      }
+      match /money/{id} {
+        allow read: if member(hid);
+        allow create: if member(hid) && validMoney(request.resource.data)
+          && request.resource.data.createdBy == mine(hid) && request.resource.data.settleId == '';
+        // editar só enquanto está em aberto; fechar/reabrir mexe só no settleId
+        allow update: if member(hid) && (onlySettleId()
+          || (resource.data.settleId == '' && validMoney(request.resource.data)
+              && request.resource.data.createdBy == resource.data.createdBy
+              && request.resource.data.settleId == ''));
+        allow delete: if member(hid) && resource.data.settleId == '';
+      }
+      match /settles/{id} {
+        allow read, delete: if member(hid);
+        allow create: if member(hid) && validSettle(request.resource.data)
+          && request.resource.data.createdBy == mine(hid);
+        allow update: if member(hid) && onlySettleId();
       }
       match /shop/{id} {
         allow read, delete: if member(hid);

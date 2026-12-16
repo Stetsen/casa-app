@@ -112,7 +112,7 @@ async function onAuth(u){
   authKnown=true;
   if(u)try{localStorage.setItem('rembit-signed','1')}catch(e){}
   unsub.forEach(f=>f());unsub=[];
-  if(!u){for(const id of ['gHName','gHHouse','gJName','gNName','gPass'])$(id).value='';$('gHouseBtn').disabled=false;$('gJoinBtn').disabled=false;items=[];events=[];shop=[];HOUSE={members:{}};hid='';db=null;gate('gLogin');return}
+  if(!u){for(const id of ['gHName','gHHouse','gJName','gNName','gPass'])$(id).value='';$('gHouseBtn').disabled=false;$('gJoinBtn').disabled=false;items=[];events=[];shop=[];money=[];settles=[];HOUSE={members:{}};hid='';db=null;gate('gLogin');return}
   gate('gWait');
   hid='';me='';onbPending=false;onbRole='';
   try{
@@ -143,6 +143,8 @@ function start(){
     if(onbPending){onbPending=false;startOnboarding()}
     else if(!NAMES[me]&&$('gate').hidden)gate('gName');
   },()=>{}));
+  unsub.push(db.collection('money').onSnapshot(s=>{money=s.docs.map(x=>({id:x.id,...x.data()}));if(view==='money'||view==='hub')render()},()=>{}));
+  unsub.push(db.collection('settles').onSnapshot(s=>{settles=s.docs.map(x=>({id:x.id,...x.data()}));if(view==='money'||view==='hub')render()},()=>{}));
   unsub.push(db.collection('shop').onSnapshot(s=>{
     shop=s.docs.map(x=>({id:x.id,...x.data()}));
     const cut=Date.now()-60*864e5;   // comprados há mais de 60 dias saem de vez
