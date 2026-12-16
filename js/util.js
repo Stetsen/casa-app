@@ -22,25 +22,27 @@ let TQ=DEFAULT_TQ.slice(),EQ=DEFAULT_EQ.slice();   // a casa pode personalizar
 let HOUSE={members:{}};
 const slotsIn=()=>['L','S'].filter(x=>Object.values(HOUSE.members||{}).includes(x));
 const who2=()=>slotsIn().map(x=>[x,esc(NAMES[x]||t('Sem nome'))]);
-const taskWhoOpts=()=>[['',t('Qualquer um')],...who2()];
+// tarefas separadas por pessoa: tu, o teu par (withPartner) e qualquer um.
+// Uma tarefa de alguém que já não está na casa conta como "qualquer um".
+function personGroups(list,withPartner){
+  const known=k=>who2().some(o=>o[0]===k),other=who2().map(o=>o[0]).find(k=>k!==me);
+  const g=[[me,t('Para ti')]];
+  if(withPartner&&other)g.push([other,t('Para {name}',{name:NAMES[other]||t('O teu par')})]);
+  g.push(['',t('Qualquer um')]);
+  return g.map(([k,label])=>[k,label,list.filter(i=>k?i.owner===k:!i.owner||!known(i.owner))]);
+}
 const evWhoOpts=()=>{const m=who2();return m.length>1?[['A',t('Os dois')],...m]:m};
-const EPARTS=[['dia',t('Dia todo')],['manha',t('Manhã')],['tarde',t('Tarde')],['noite',t('Noite')]];
-const EPL={dia:t('Dia todo'),manha:t('Manhã'),tarde:t('Tarde'),noite:t('Noite')},EPO={dia:0,manha:1,tarde:2,noite:3};
-const epl=p=>EPL[p]||PL[p]||'';
 
-let showNext=false,view='hub',filter='all',weekOff=0,items=[],events=[],db=null,showDone=false,sh=null,undoFn=null,toastTimer;
+let showNext=false,view='hub',items=[],events=[],db=null,showDone=false,sh=null,undoFn=null,toastTimer;
 const todayK=()=>ds(new Date());
-const monday=off=>{const t=new Date();t.setHours(0,0,0,0);return addDays(t,-((t.getDay()+6)%7)+7*off)};
+const monday=off=>{const d=new Date();d.setHours(0,0,0,0);return addDays(d,-((d.getDay()+6)%7)+7*off)};
 const dow=d=>(d.getDay()+6)%7;
-function dueFor(w){const t=new Date();if(w==='today')return ds(t);if(w==='tomorrow')return ds(addDays(t,1));if(w==='week')return ds(addDays(t,6-dow(t)));return null}
-function whenOf(it){const t=todayK();if(!it.due)return'any';if(it.due===t)return'today';if(it.due===ds(addDays(new Date(),1)))return'tomorrow';if(it.due>t)return'date';return''}
-function nextDow(i){const t=new Date(),d=(i-dow(t)+7)%7||7;return ds(addDays(t,d))}
+function dueFor(w){const d=new Date();if(w==='today')return ds(d);if(w==='tomorrow')return ds(addDays(d,1));if(w==='week')return ds(addDays(d,6-dow(d)));return null}
+function whenOf(it){const t0=todayK();if(!it.due)return'any';if(it.due===t0)return'today';if(it.due===ds(addDays(new Date(),1)))return'tomorrow';if(it.due>t0)return'date';return''}
+function nextDow(i){const now=new Date(),d=(i-dow(now)+7)%7||7;return ds(addDays(now,d))}
 function wdSeg(n,date){return `<div class="seg days" data-n="${n}" role="group" aria-label="${t('Dia da semana')}" style="margin-top:8px">${DN.map((d,i)=>{const k=nextDow(i);return `<button type="button" data-v="${i}" aria-pressed="${date===k}">${d}<small>${parse(k).getDate()}</small></button>`}).join('')}</div>`}
-function pick(id,val,on){return `<label class="pick" aria-pressed="${on}"><span>${on&&val?fmtD(val):t('Outro dia')}</span><input type="date" id="${id}" min="${todayK()}" value="${esc(val||'')}" aria-label="${t('Escolher outro dia')}"></label>`}
-function daySeg(n,opts,val,id,date){return `<div class="seg" data-n="${n}" role="group">${opts.map(([v,l])=>v==='date'?pick(id,date,val==='date'):`<button type="button" data-v="${v}" aria-pressed="${val===v}">${l}</button>`).join('')}</div>`}
 const fmtD=k=>{const d=parse(k);return DN[dow(d)]+' '+d.getDate()+' '+MES[d.getMonth()]};
 function ago(ms){const m=Math.round((Date.now()-ms)/60000);if(m<1)return t('agora mesmo');if(m<60)return t('há {n} min',{n:m});const h=Math.round(m/60);if(h<24)return t('há {n}h',{n:h});const d=Math.round(h/24);return d===1?t('ontem'):t('há {n} dias',{n:d})}
-const showP=()=>true;
 
 /* ---------- dados ---------- */
 function patch(col,id,ch){
@@ -48,8 +50,8 @@ function patch(col,id,ch){
   Object.assign(it,ch);render();
   db.doc(col+'/'+id).update(ch).catch(()=>toast(t('Não deu para guardar. Verifica a ligação e tenta outra vez.')));
 }
-function toast(t,undo){
-  $('toastT').textContent=t;undoFn=undo||null;$('undo').hidden=!undo;$('toast').hidden=false;
+function toast(msg,undo){
+  $('toastT').textContent=msg;undoFn=undo||null;$('undo').hidden=!undo;$('toast').hidden=false;
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true},4500);
 }
 $('undo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('toast').hidden=true};

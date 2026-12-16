@@ -143,22 +143,17 @@ function start(){
     if(onbPending){onbPending=false;startOnboarding()}
     else if(!NAMES[me]&&$('gate').hidden)gate('gName');
   },()=>{}));
-  unsub.push(db.collection('money').onSnapshot(s=>{money=s.docs.map(x=>({id:x.id,...x.data()}));if(view==='money'||view==='hub')render()},()=>{}));
-  unsub.push(db.collection('settles').onSnapshot(s=>{settles=s.docs.map(x=>({id:x.id,...x.data()}));if(view==='money'||view==='hub')render()},()=>{}));
-  unsub.push(db.collection('shop').onSnapshot(s=>{
-    shop=s.docs.map(x=>({id:x.id,...x.data()}));
-    const cut=Date.now()-60*864e5;   // comprados há mais de 60 dias saem de vez
-    for(const x of shop)if(x.bought&&x.boughtAt&&x.boughtAt<cut)db.doc('shop/'+x.id).delete().catch(()=>{});
-    if(view==='shop'||view==='hub')render();
-    if(!$('cForm').classList.contains('min'))return;drawShopAdd();
-  },()=>{}));
-  unsub.push(db.collection('events').onSnapshot(s=>{events=s.docs.map(x=>({id:x.id,...x.data()}));render()},()=>{}));
-  unsub.push(db.collection('items').onSnapshot(s=>{
-    items=s.docs.map(x=>({id:x.id,...x.data()}));
-    const cut=Date.now()-30*864e5;
-    for(const i of items)if(i.done&&i.doneAt&&i.doneAt<cut)db.doc('items/'+i.id).delete().catch(()=>{});
-    render();
-  },()=>{$('sub').textContent=t('Não deu para carregar a lista. Fecha a app e abre outra vez.')}));
+  // cada coleção da casa: guarda a lista, limpa o que é antigo e redesenha
+  const listen=(col,set,opt={})=>unsub.push(db.collection(col).onSnapshot(s=>{
+    const list=s.docs.map(x=>({id:x.id,...x.data()}));set(list);
+    if(opt.old){const cut=Date.now()-opt.days*864e5;for(const x of list)if(opt.old(x)&&opt.old(x)<cut)db.doc(col+'/'+x.id).delete().catch(()=>{})}
+    render();if(opt.after)opt.after();
+  },opt.err||(()=>{})));
+  listen('items',v=>{items=v},{old:x=>x.done&&x.doneAt,days:30,err:()=>{$('sub').textContent=t('Não deu para carregar a lista. Fecha a app e abre outra vez.')}});
+  listen('events',v=>{events=v});
+  listen('shop',v=>{shop=v},{old:x=>x.bought&&x.boughtAt,days:60,after:()=>{if($('cForm').classList.contains('min'))drawShopAdd()}});
+  listen('money',v=>{money=v});
+  listen('settles',v=>{settles=v});
   setupPush(false);
 }
 
