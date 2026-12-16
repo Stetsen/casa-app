@@ -105,3 +105,11 @@ Automatic reminders run on Firebase, not on GitHub. GitHub Actions is only used 
 - Firebase console > **Functions**: `avisos`, `parEntrou`, `tarefaNova` and `tarefaFeita` are listed.
 - Google Cloud console > **Cloud Scheduler**: one job for `avisos`, running every 30 minutes from 8:00 to 22:30 (Madrid). Fixed reminders go out at 8:30, 13:00, 18:30 and 21:00 (up to 10 minutes after). People who turned on **Lembrar de novo** in Definições also get repeats between 9:00 and 22:30 (see `runRepeats` in `functions/core.js`).
 - Logs: Firebase console > Functions > `avisos` > Logs.
+
+## Languages (PT, ES, EN)
+
+- The app picks the phone's language (Portuguese, Spanish or English; anything else gets English). Each person can change it in Settings › Language.
+- All app text lives in `js/i18n.js`. Portuguese is the source: the Spanish and English dictionaries are keyed by the Portuguese text. Missing keys fall back to Portuguese.
+- Each person's language is saved on the household as `langs.<slot>`, so the Cloud Functions send reminders in that person's language. The texts are in `functions/core.js` (object `L`).
+- Privacy note: `privacy.html`, `privacy-es.html`, `privacy-en.html`. The app links to the one that matches the language.
+- Quick tasks already saved in a household stay as they were typed. Only the suggestions for new households are translated.
